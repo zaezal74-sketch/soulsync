@@ -1369,23 +1369,23 @@
   /* -------------------------------------------------------- Heart challenges
      Three lengths of the same daily promise. The stake and the reward are
      fixed here so the screen, the payment sheet and the reward claim can never
-     disagree about a number: one week of 1 Pi returns 1.1 (+10%), two weeks of
-     2 Pi returns 2.3 (+15%), one month of 5 Pi returns 6.0 (+20%). */
+     disagree about a number: one week of 0.1 Pi returns 0.11 (+10%), two weeks
+     of 0.3 Pi returns 0.35 (+17%), one month of 0.5 Pi returns 0.6 (+20%). */
   var CHALLENGES = [
     {
-      id: "week", days: 7, emoji: "🌱", cost: 1, reward: 1.1, bonus: 10,
+      id: "week", days: 7, emoji: "🌱", cost: 0.1, reward: 0.11, bonus: 10,
       name: { ko: "1주 작은 마음 챌린지", en: "1-week small heart challenge" },
       desc: { ko: "일주일 동안 하루 한 번, 작은 루틴 하나.",
         en: "One small routine a day for a week." }
     },
     {
-      id: "fortnight", days: 14, emoji: "🌿", cost: 2, reward: 2.3, bonus: 15,
+      id: "fortnight", days: 14, emoji: "🌿", cost: 0.3, reward: 0.35, bonus: 17,
       name: { ko: "2주 깊은 호흡 챌린지", en: "2-week deep breath challenge" },
       desc: { ko: "보름 동안 호흡을 깊게, 하루를 천천히.",
         en: "Fifteen days of deeper breath and a slower day." }
     },
     {
-      id: "month", days: 30, emoji: "🌳", cost: 5, reward: 6.0, bonus: 20,
+      id: "month", days: 30, emoji: "🌳", cost: 0.5, reward: 0.6, bonus: 20,
       name: { ko: "한 달 라이프 케어 챌린지", en: "One-month life care challenge" },
       desc: { ko: "한 달 동안 삶의 리듬을 함께 돌봐요.",
         en: "A whole month of caring for the rhythm of your life." }

@@ -123,7 +123,7 @@ localStorage, and `?` in the header brings the same guide back.
 | Sign in | `Pi.authenticate(["username", "payments"], onIncompletePaymentFound)` → username is shown as `@handle` |
 | Offering | `Pi.createPayment({ amount, memo, metadata }, callbacks)` with `onReadyForServerApproval` → `POST /api/pi/approve`, `onReadyForServerCompletion` → `POST /api/pi/complete` |
 | Cancellation / errors | `onCancel` and `onError` are surfaced in the UI; nothing is recorded as paid |
-| Heart challenges | A 1-week (1 π → 1.1), 2-week (2 π → 2.3) or 1-month (5 π → 6.0) challenge entry is a normal Pi payment with `metadata.kind: "challenge"`; one routine check-in per day fills the bar |
+| Heart challenges | A 1-week (0.1 π → 0.11), 2-week (0.3 π → 0.35) or 1-month (0.5 π → 0.6) challenge entry is a normal Pi payment with `metadata.kind: "challenge"`; one routine check-in per day fills the bar |
 | Reward claim | A finished challenge records `리워드 청구 완료 · A2U 지급 대기` and posts the claim to `POST /api/pi/reward`. The A2U transfer itself is sent by the app wallet (`PI_WALLET_SEED`); the card only says paid when a transfer actually went out |
 | Outside Pi | Demo mode with identical UI flow; every result is labelled `mode: "demo"` and the screen says no real payment occurs |
 

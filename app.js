@@ -1815,16 +1815,22 @@
     return challengeDays(rec).length >= def.days;
   }
 
-  function rewardText(n) {
+  /* Pi amounts carry at most two decimals (0.1 stake, 0.11 reward). One
+     decimal would round 0.35 up to 0.4 and 0.11 down to 0.1, so the trailing
+     zero is trimmed instead: 0.6, not 0.60. */
+  function amountText(n) {
     var v = Number(n);
-    return (isFinite(v) ? v : 0).toFixed(1);
+    if (!isFinite(v)) v = 0;
+    v = Math.round(v * 100) / 100;
+    return v % 1 === 0 ? String(v) : v.toFixed(2).replace(/0$/, "");
+  }
+
+  function rewardText(n) {
+    return amountText(n);
   }
 
   function piText(n) {
-    var v = Number(n || 0);
-    if (!isFinite(v)) v = 0;
-    v = Math.round(v * 100) / 100;
-    return v % 1 === 0 ? String(v) : v.toFixed(1);
+    return amountText(n || 0);
   }
 
   // How many challenges have been finished, and how much reward is waiting to

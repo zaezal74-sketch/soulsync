@@ -43,7 +43,7 @@ function textOf(value) {
 function amountOf(value) {
   const n = Number(value);
   if (!isFinite(n) || n <= 0 || n > MAX_REWARD) return 0;
-  // Two decimals is all a reward ever has (1.1 / 2.3 / 6.0).
+  // Two decimals is all a reward ever has (0.11 / 0.35 / 0.6).
   return Math.round(n * 100) / 100;
 }
 
