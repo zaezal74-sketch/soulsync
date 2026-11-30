@@ -38,6 +38,14 @@ both the Korean community the app was written for and the global Pi community.
 
 ## 3. Core features
 
+**Two modes, chosen on the first visit.** The app opens in a wide, non-religious
+mind-care mode (mood check, one-minute breathing, meditation, mind-care coach)
+and offers a Catholic mode (verse of the day, Rosary with recorded voice,
+gratitude offering), switchable any time from the bar on Home. A first visit
+shows both as two cards over the softly dimmed home, with a ten-second,
+three-step guide underneath; the answer — or a dismissal — is remembered in
+localStorage, and `?` in the header brings the same guide back.
+
 ### 3.1 Home — the emotional entry point
 - Six feeling chips with an immediate, non-judgmental AI response (not a daily
   quote, but a response to *this* feeling).
@@ -152,10 +160,11 @@ endpoints and a minimal Node/Express reference implementation are documented in
   padding for notched devices; `prefers-reduced-motion` respected.
 - Accessibility: semantic landmarks, `aria-pressed` toggles, keyboard-operable
   checklist items, visible focus rings, `aria-live` status regions.
-- Local smoke test: 61 checks (engine maths, rendering, mood → mystery mapping,
+- Local smoke test: 96 checks (engine maths, rendering, mood → mystery mapping,
   decade recording, KR/EN, coach — including the family theme and chip — Pi demo,
   1-minute prayer, the selected mood chip's emphasis, the top chip row's order
-  and wrapping, persistence, reset).
+  and wrapping, the two modes, the first-visit welcome and its guide,
+  persistence, reset).
 
 ---
 
