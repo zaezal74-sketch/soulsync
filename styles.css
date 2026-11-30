@@ -1777,18 +1777,21 @@ body[data-mode="mind"][data-hero="evening"] { --hero-photo: url("assets/hero-min
 /* ============================================================ welcome once */
 /* The first visit opens on a choice: the two modes as cards over the home
    that is still there behind them, softly blurred, with the ten-second guide
-   underneath. The same panel comes back from the header's ? at any time. */
+   underneath. The same panel comes back from the header's "안내" at any time. */
 
-/* The ? itself is the language toggle's twin, one size smaller: the header
-   keeps its two pills and gains a third hatch into the guide. */
+/* The guide pill is the language toggle's twin: same 30px height, same ink and
+   ground, so the header keeps one row of matching pills instead of a lone ?
+   button. The width follows the word — "안내" in Korean, "Guide" in English. */
 .help-btn {
   flex: 0 0 auto;
-  width: 28px; height: 28px;
-  display: grid; place-items: center;
-  padding: 0;
-  font-size: 13.5px;
+  height: 30px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 11px;
+  font-size: 12px;
   font-weight: 800;
+  letter-spacing: .02em;
   line-height: 1;
+  white-space: nowrap;
   color: var(--violet);
   background: var(--violet-soft);
   border: 1px solid color-mix(in srgb, var(--violet) 22%, transparent);

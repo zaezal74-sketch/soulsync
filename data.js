@@ -51,7 +51,11 @@
     "welcome.switchHint": { ko: "고른 모드는 홈 위쪽 바에서 언제든 바꿀 수 있어요.",
       en: "Change modes any time from the bar at the top of Home." },
     "welcome.close": { ko: "안내 닫기", en: "Close the guide" },
-    "guide.open": { ko: "사용 안내", en: "How to use" },
+    /* The header's guide pill is a word now: the label and the longer name a
+       screen reader hears. Both carry the visible word, so "안내" / "Guide"
+       can be spoken to the app by name. */
+    "guide.label": { ko: "안내", en: "Guide" },
+    "guide.open": { ko: "사용 안내", en: "How to use the guide" },
 
     "nav.home": { ko: "홈", en: "Home" },
     "nav.rosary": { ko: "묵주기도", en: "Rosary" },

@@ -44,7 +44,8 @@ and offers a Catholic mode (verse of the day, Rosary with recorded voice,
 gratitude offering), switchable any time from the bar on Home. A first visit
 shows both as two cards over the softly dimmed home, with a ten-second,
 three-step guide underneath; the answer — or a dismissal — is remembered in
-localStorage, and `?` in the header brings the same guide back.
+localStorage, and the header's `Guide` pill (it reads `안내` in Korean) brings the
+same guide back.
 
 ### 3.1 Home — the emotional entry point
 - Six feeling chips with an immediate, non-judgmental AI response (not a daily
