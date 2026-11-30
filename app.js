@@ -1934,9 +1934,14 @@
       el.challengeList.appendChild(challengeCard(def));
     });
     var totals = challengeTotals();
-    el.challengeSummary.textContent = (totals.finished || totals.pending)
-      ? t("challenge.summary", { done: totals.finished, pi: piText(totals.pending) })
-      : t("challenge.summaryNone");
+    var joined = Object.keys(state.challenges).length > 0;
+    if (!joined) {
+      el.challengeSummary.textContent = t("challenge.summaryNone");
+    } else if (totals.pending > 0) {
+      el.challengeSummary.textContent = t("challenge.summary", { done: totals.finished, pi: piText(totals.pending) });
+    } else {
+      el.challengeSummary.textContent = t("challenge.summaryDone", { done: totals.finished });
+    }
   }
 
   function joinChallenge(id) {

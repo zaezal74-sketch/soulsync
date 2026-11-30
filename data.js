@@ -323,6 +323,7 @@
       en: "Claimed rewards will be paid out to your Pi wallet via A2U."
     },
     "challenge.summary": { ko: "완주 {done}회 · 지급 대기 {pi} Pi", en: "{done} finished · {pi} Pi pending" },
+    "challenge.summaryDone": { ko: "완주 {done}회", en: "{done} finished" },
     "challenge.summaryNone": { ko: "아직 참여한 챌린지가 없어요", en: "No challenge joined yet" },
     "challenge.reward": { ko: "{cost} Pi → {reward} Pi (+{bonus}%)", en: "{cost} Pi → {reward} Pi (+{bonus}%)" },
     "challenge.progress": { ko: "{done} / {days}일", en: "{done} / {days} days" },
