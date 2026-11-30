@@ -32,7 +32,11 @@
     endpoints: {
       approve: "/api/pi/approve",
       complete: "/api/pi/complete",
-      incomplete: "/api/pi/incomplete"
+      incomplete: "/api/pi/incomplete",
+      // A finished challenge's reward claim is handed over here; the A2U
+      // transfer itself is sent by the app wallet (PI_WALLET_SEED), never by
+      // this page.
+      reward: "/api/pi/reward"
     },
     // Wallet/app memo shown in the Pi payment sheet.
     memoPrefix: "SoulSync gratitude offering",
@@ -451,13 +455,17 @@
     },
 
     /** Real Pi payment. Only called once the approval backend has answered. */
-    _piPay: function (amount, userMemo, paymentMemo) {
+    _piPay: function (amount, userMemo, paymentMemo, kind, metadata) {
       var self = this;
       return new Promise(function (resolve, reject) {
+        var meta = { app: "soulsync", kind: kind || "gratitude", note: userMemo, ts: Date.now() };
+        if (metadata && typeof metadata === "object") {
+          Object.keys(metadata).forEach(function (k) { if (meta[k] === undefined) meta[k] = metadata[k]; });
+        }
         var paymentData = {
           amount: amount,
           memo: paymentMemo,
-          metadata: { app: "soulsync", kind: "gratitude", note: userMemo, ts: Date.now() }
+          metadata: meta
         };
         var callbacks = {
           // 1) ask our backend to approve the payment with the Pi API
@@ -507,15 +515,18 @@
     },
 
     /**
-     * Pay a small gratitude offering.
-     * @param {{amount:number, memo:string, metadata?:object}} opts
+     * Pay a small offering — a gratitude offering, or a challenge entry.
+     * @param {{amount:number, memo:string, prefix?:string, kind?:string, metadata?:object}} opts
      * @returns {Promise<{identifier:string, txid?:string, amount:number, memo:string, mode:string}>}
      */
     pay: function (opts) {
       var self = this;
       var amount = Number(opts && opts.amount);
       var userMemo = (opts && opts.memo) || "";
-      var paymentMemo = CONFIG.memoPrefix + (userMemo ? " · " + userMemo : "");
+      var prefix = (opts && opts.prefix) || CONFIG.memoPrefix;
+      var kind = (opts && opts.kind) || "gratitude";
+      var metadata = (opts && opts.metadata) || null;
+      var paymentMemo = prefix + (userMemo ? " · " + userMemo : "");
       if (!isFinite(amount) || amount <= 0) {
         return Promise.reject(new Error("invalid_amount"));
       }
@@ -527,7 +538,45 @@
           self._setPaymentMode("demo", "no_backend");
           return self._demoPay(amount, userMemo, "no_backend");
         }
-        return self._piPay(amount, userMemo, paymentMemo);
+        return self._piPay(amount, userMemo, paymentMemo, kind, metadata);
+      });
+    },
+
+    /**
+     * Hand a finished challenge's reward claim to the server so the app wallet
+     * (PI_WALLET_SEED) can send it as an A2U transfer. This page never sends
+     * coins: `paid` is only true when the server says the wallet actually paid,
+     * and until then the claim stays visibly "지급 대기".
+     * @param {{challengeId:string, amount:number, days?:number, paymentId?:string, username?:string}} opts
+     * @returns {Promise<{ok:boolean, paid:boolean, mode:string, payout?:string, error?:string}>}
+     */
+    requestReward: function (opts) {
+      var self = this;
+      var payload = {
+        challengeId: (opts && opts.challengeId) || "",
+        amount: Number(opts && opts.amount),
+        days: (opts && opts.days) || 0,
+        paymentId: (opts && opts.paymentId) || null,
+        username: (opts && opts.username) || null
+      };
+      if (!isFinite(payload.amount) || payload.amount <= 0) {
+        return Promise.resolve({ ok: false, paid: false, mode: self.mode, error: "invalid_amount" });
+      }
+      // A plain browser has no wallet behind the claim: keep it an honest
+      // local record, the same way its demo entry payment works.
+      if (self.mode !== "pi") {
+        return Promise.resolve({ ok: true, paid: false, mode: "demo", payout: "pending" });
+      }
+      return sendJSON(endpointUrl("reward"), payload).then(function (res) {
+        var body = res.data || {};
+        return {
+          ok: res.kind === "live" && !!(body.ok || body.accepted),
+          paid: !!body.paid,
+          mode: "pi",
+          status: res.status,
+          payout: body.payout || "pending",
+          error: body.error || null
+        };
       });
     },
 

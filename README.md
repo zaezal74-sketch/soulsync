@@ -88,6 +88,7 @@ python3 -m http.server 4300
 - 답변은 언어를 바꾸면 함께 번역됩니다(테마 + 원문을 저장하고 다시 렌더링).
 
 ### 📊 루틴 · Pi
+- **마음 챌린지 · Pi 리워드**(탭 맨 위): 🌱 1주(1 Pi → 1.1 Pi, +10%) · 🌿 2주(2 Pi → 2.3 Pi, +15%) · 🌳 한 달(5 Pi → 6.0 Pi, +20%). 참여 Pi는 하나의 챌린지 리워드 풀에 모여 매일 루틴을 완주한 사람에게 보너스와 함께 돌아갑니다. 참여는 기존 Pi 결제(`createPayment` → `/api/pi/approve` → `/api/pi/complete`)로 진행되고, 하루 한 번 `오늘 루틴 인증하기`로 진행률이 차며(같은 날 중복 불가), 100%에서 `리워드 청구하기`가 열립니다. 청구 기록은 `리워드 청구 완료 · A2U 지급 대기`로 남고(`/api/pi/reward`), 실제 A2U 송금은 서버 `PI_WALLET_SEED`를 연결한 앱 지갑이 맡습니다.
 - 연속 달성 Streak, 최고 기록, 최근 7일 기록(기도·묵주·말씀 / 마음 돌봄 모드는 호흡·명상·기록 3색 점)
 - 오늘 체크 상태 + 흐름 피드백(3일 이상 쉬면 "1분 기도부터" 제안)
 - **Pi 연동 카드**: Pi 로그인(또는 데모), 감사 봉헌(0.1 / 1 / 3.14 π), 최근 봉헌 내역
@@ -208,7 +209,7 @@ projects/soulsync/
 ├── rosary.js           # 묵주기도 진행 엔진(순수 로직, Node로 단위 테스트 가능)
 ├── coach.js            # 키워드 기반 코치 엔진(추후 LLM으로 교체 가능한 응답 형태)
 ├── pi-adapter.js       # Pi Browser / 데모 모드 어댑터
-├── api/pi/             # Vercel 결제 승인 서버 (approve·complete·incomplete)
+├── api/pi/             # Vercel 결제 승인 서버 (approve·complete·incomplete·reward)
 ├── tests/smoke.test.js # jsdom 기반 스모크 테스트 (선택)
 ├── tests/pi-browser.test.js # Pi Browser + 정적 호스팅 폴백 시나리오 테스트 (선택)
 ├── tests/api-pi.test.js # api/pi 핸들러 단위 테스트(가짜 req/res·fetch, 선택)
@@ -222,15 +223,17 @@ projects/soulsync/
 
 ```bash
 for f in data.js rosary.js coach.js pi-adapter.js app.js; do node --check "$f"; done   # 문법 검사
-node tests/smoke.test.js                                                               # 96개 항목 통과
-node tests/pi-browser.test.js                                                          # Pi Browser 4개 시나리오 12개 항목 통과
+node tests/smoke.test.js                                                               # 106개 항목 통과
+node tests/pi-browser.test.js                                                          # Pi Browser 7개 시나리오 13개 항목 통과
+node tests/api-pi.test.js                                                              # api/pi 핸들러 19개 항목 통과
 ```
 
 - `node --check`: 5개 JS 파일 모두 통과
 - `tests/pi-browser.test.js`: Pi Browser 스텁 + 네트워크 스텁으로 ① 정적 호스팅(405)에서 결제창 없이 데모 기록 ② 승인 서버가 있으면 실제 `createPayment` 경로 ③ `Pi.authenticate` 거부 시 데모 파이오니어 폴백 ④ 네트워크 실패 시 데모 — 를 확인
 - HTML 구조 검사: 미닫힘 태그 0, 중복 id 0 (72개 id)
 - CSS: 중괄호 균형 통과, 외부 폰트·CDN 의존 없음(오프라인 동작)
-- 스모크 테스트 96개 통과 항목: 묵주 엔진(기도 순서·10알·5단·진행 표시), 코치 분류(지침/불안/감사/외로움/가족/미분류),
+- 스모크 테스트 106개 통과 항목: 1주·2주·한 달 마음 챌린지(3종 카드 렌더, 참여 결제 기록, 하루 1회 인증, 같은 날 중복 방지, 완주 시 리워드 청구, A2U 지급 대기, KR/EN, 새로고침 유지),
+  묵주 엔진(기도 순서·10알·5단·진행 표시), 코치 분류(지침/불안/감사/외로움/가족/미분류),
   홈 렌더링(감정 6종·루틴 3개·말씀), 1단 기록·연속 달성 표시, 집중 모드 토글, 신비 전환,
   KR↔EN 전환(기도문·동적 문구 포함), 코치 응답 렌더링·번역, 가족 칩 응답(민수기 축복·환희의 신비), Pi 데모 로그인·3.14 π 봉헌 기록,
   1분 기도 완료 기록, 마음별 1분 기도 4단계(6종 × KR/EN)와 시트의 감정 연동,
@@ -257,6 +260,7 @@ node tests/pi-browser.test.js
 | --- | --- | --- |
 | AI 코치 | 기기 안에서 도는 키워드·감정 규칙 엔진 (네트워크 없음) | 서버 LLM 연결. `coach.js`의 응답 형태(공감/행동/구절/신비)를 그대로 유지 |
 | Pi 결제 | 데모 시뮬레이션 / 실결제는 승인 서버 필요 | 승인·완료 서버 + 봉헌 내역 원장(공개 대시보드) |
+| 챌린지 리워드 | 참여 결제·일일 인증·청구까지 동작. 청구는 `A2U 지급 대기`로 남음 | 서버 `PI_WALLET_SEED`를 연결해 앱 지갑에서 A2U 자동 송금(`/api/pi/reward`가 청구 접수점) |
 | 연대 카운터 | 데모용 예시 숫자 + 내 기도 횟수 | 서버 집계(오늘 함께 기도한 파이오니어 수) |
 | 음성 안내 | 한국어 여성·남성은 녹음 음성, 영어는 Web Speech API(기기 음성) | 영어 녹음 음성과 여러 속도의 프리미엄 음성 팩 |
 | 데이터 | localStorage | Pi 계정 기반 동기화, 성당/본당 연동 |

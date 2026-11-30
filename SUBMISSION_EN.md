@@ -123,6 +123,8 @@ localStorage, and `?` in the header brings the same guide back.
 | Sign in | `Pi.authenticate(["username", "payments"], onIncompletePaymentFound)` → username is shown as `@handle` |
 | Offering | `Pi.createPayment({ amount, memo, metadata }, callbacks)` with `onReadyForServerApproval` → `POST /api/pi/approve`, `onReadyForServerCompletion` → `POST /api/pi/complete` |
 | Cancellation / errors | `onCancel` and `onError` are surfaced in the UI; nothing is recorded as paid |
+| Heart challenges | A 1-week (1 π → 1.1), 2-week (2 π → 2.3) or 1-month (5 π → 6.0) challenge entry is a normal Pi payment with `metadata.kind: "challenge"`; one routine check-in per day fills the bar |
+| Reward claim | A finished challenge records `리워드 청구 완료 · A2U 지급 대기` and posts the claim to `POST /api/pi/reward`. The A2U transfer itself is sent by the app wallet (`PI_WALLET_SEED`); the card only says paid when a transfer actually went out |
 | Outside Pi | Demo mode with identical UI flow; every result is labelled `mode: "demo"` and the screen says no real payment occurs |
 
 The approval server is intentionally **not** shipped in this prototype; the
@@ -160,11 +162,12 @@ endpoints and a minimal Node/Express reference implementation are documented in
   padding for notched devices; `prefers-reduced-motion` respected.
 - Accessibility: semantic landmarks, `aria-pressed` toggles, keyboard-operable
   checklist items, visible focus rings, `aria-live` status regions.
-- Local smoke test: 96 checks (engine maths, rendering, mood → mystery mapping,
+- Local smoke test: 106 checks (engine maths, rendering, mood → mystery mapping,
   decade recording, KR/EN, coach — including the family theme and chip — Pi demo,
   1-minute prayer, the selected mood chip's emphasis, the top chip row's order
-  and wrapping, the two modes, the first-visit welcome and its guide,
-  persistence, reset).
+  and wrapping, the two modes, the first-visit welcome and its guide, the three
+  heart challenges — render, join, daily check-in, no double count, finish,
+  reward claim, A2U pending, KR/EN, reload — persistence, reset).
 
 ---
 

@@ -57,6 +57,9 @@
       moodByDate: {},
       routine: {},
       coach: [],
+      // One record per challenge id: { status, startedOn, checkedDays[],
+      // amount, reward, paymentId, txid, mode, claimedAt, payout }.
+      challenges: {},
       pi: { connected: false, username: null, offerings: [], mine: 0 },
       settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true },
       rosary: { mystery: "joyful" },
@@ -82,6 +85,18 @@
       merged.routine = saved.routine || {};
       merged.coach = Array.isArray(saved.coach) ? saved.coach : [];
       merged.pi.offerings = Array.isArray(merged.pi.offerings) ? merged.pi.offerings : [];
+      // Challenge records from an older save: drop anything that is not a
+      // usable record, and never let a broken day list break the progress bar.
+      merged.challenges = (saved.challenges && typeof saved.challenges === "object") ? saved.challenges : {};
+      Object.keys(merged.challenges).forEach(function (id) {
+        var rec = merged.challenges[id];
+        if (!rec || typeof rec !== "object") { delete merged.challenges[id]; return; }
+        if (!Array.isArray(rec.checkedDays)) rec.checkedDays = [];
+        rec.checkedDays = rec.checkedDays.filter(function (k) {
+          return typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k);
+        });
+        if (rec.status !== "active" && rec.status !== "claimed") rec.status = "active";
+      });
       if (D.langs.indexOf(merged.lang) === -1) merged.lang = "ko";
       if (merged.mode !== "mind" && merged.mode !== "catholic") merged.mode = base.mode;
       if (!D.mysteries[merged.rosary.mystery]) merged.rosary.mystery = "joyful";
@@ -141,7 +156,7 @@
       "bgmBtn", "bgmState", "resetBtn", "focusBtn", "rosaryDone",
       "doneAgainBtn", "doneRoutineBtn", "coachThread", "coachChips", "coachInput",
       "coachSend", "streakValue", "bestValue", "weekGrid", "routineTodayList",
-      "routineFeedback", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn",
+      "challengeSummary", "challengeList", "routineFeedback", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn",
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentList",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
@@ -1718,6 +1733,8 @@
     el.streakValue.textContent = streak;
     el.bestValue.textContent = state.best;
 
+    renderChallenges();
+
     // last 7 days
     el.weekGrid.innerHTML = "";
     var today = new Date();
@@ -1769,6 +1786,272 @@
     el.routineFeedback.textContent = t(key);
 
     renderPi();
+  }
+
+  /* --------------------------------------------------------------- CHALLENGE */
+  /* The 1-week / 2-week / 1-month heart challenges. A challenge is joined with
+     a real Pi payment (the same approve/complete pair the gratitude offering
+     uses), then one routine check-in per day fills its bar. Finishing lets the
+     pioneer claim the stake back with its bonus; the claim is recorded here and
+     handed to the server so an A2U transfer can follow once the app wallet is
+     wired (PI_WALLET_SEED). Nothing in this file sends coins. */
+
+  // Payments still in the Pi sheet, per challenge, so a card can say so.
+  var joining = {};
+
+  function challengeById(id) {
+    var list = D.challenges || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function challengeDays(rec) {
+    return Array.isArray(rec && rec.checkedDays) ? rec.checkedDays : [];
+  }
+
+  function challengeDone(rec, def) {
+    return challengeDays(rec).length >= def.days;
+  }
+
+  function rewardText(n) {
+    var v = Number(n);
+    return (isFinite(v) ? v : 0).toFixed(1);
+  }
+
+  function piText(n) {
+    var v = Number(n || 0);
+    if (!isFinite(v)) v = 0;
+    v = Math.round(v * 100) / 100;
+    return v % 1 === 0 ? String(v) : v.toFixed(1);
+  }
+
+  // How many challenges have been finished, and how much reward is waiting to
+  // be paid out (claimed but not yet sent).
+  function challengeTotals() {
+    var finished = 0;
+    var pending = 0;
+    (D.challenges || []).forEach(function (def) {
+      var rec = state.challenges[def.id];
+      if (!rec) return;
+      if (challengeDone(rec, def)) finished += 1;
+      if (rec.status === "claimed" && rec.payout !== "paid") {
+        pending += Number(rec.reward !== undefined ? rec.reward : def.reward) || 0;
+      }
+    });
+    return { finished: finished, pending: pending };
+  }
+
+  function challengeCard(def) {
+    var rec = state.challenges[def.id] || null;
+    var days = challengeDays(rec);
+    var progress = Math.min(days.length, def.days);
+    var complete = progress >= def.days;
+    var phase = !rec ? "idle" : (rec.status === "claimed" ? "claimed" : (complete ? "ready" : "active"));
+    var checkedToday = days.indexOf(todayKey()) !== -1;
+    var pct = Math.round((progress / def.days) * 100);
+    var paying = !!joining[def.id];
+
+    var card = document.createElement("div");
+    card.className = "chal is-" + phase;
+    card.setAttribute("data-challenge", def.id);
+    card.setAttribute("data-state", phase);
+
+    var flagKey = "challenge.flag.active";
+    if (phase === "ready") flagKey = "challenge.flag.ready";
+    else if (phase === "claimed") flagKey = "challenge.flag.claimed";
+    var flag = phase === "idle" ? "+" + def.bonus + "%" : t(flagKey);
+
+    card.innerHTML =
+      '<div class="chal-top">' +
+        '<span class="chal-emoji" aria-hidden="true">' + def.emoji + "</span>" +
+        '<div class="chal-id">' +
+          '<b class="chal-name">' + escapeHtml(L(def.name)) + "</b>" +
+          '<span class="chal-desc">' + escapeHtml(L(def.desc)) + "</span>" +
+        "</div>" +
+        '<span class="chal-flag">' + escapeHtml(flag) + "</span>" +
+      "</div>" +
+      '<div class="chal-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + def.days +
+        '" aria-valuenow="' + progress + '" aria-label="' + escapeHtml(L(def.name)) + '">' +
+        '<span class="chal-fill" style="width:' + pct + '%"></span>' +
+      "</div>" +
+      '<div class="chal-meta">' +
+        '<span class="chal-progress">' + escapeHtml(t("challenge.progress", { done: progress, days: def.days })) + "</span>" +
+        '<span class="chal-pi">' + escapeHtml(t("challenge.reward", {
+          cost: piText(def.cost), reward: rewardText(def.reward), bonus: def.bonus
+        })) + "</span>" +
+      "</div>";
+
+    var foot = document.createElement("div");
+    foot.className = "chal-foot";
+
+    if (phase === "claimed") {
+      var note = document.createElement("p");
+      note.className = "chal-note" + (rec.payout === "paid" ? " is-paid" : " is-pending");
+      note.textContent = rec.payout === "paid" ? t("challenge.paid") : t("challenge.claimed");
+      foot.appendChild(note);
+      var again = document.createElement("button");
+      again.type = "button";
+      again.className = "text-link subtle chal-again";
+      again.setAttribute("data-act", "join");
+      again.textContent = t("challenge.again");
+      foot.appendChild(again);
+    } else if (phase === "ready") {
+      var claim = document.createElement("button");
+      claim.type = "button";
+      claim.className = "btn btn-gold btn-sm chal-btn";
+      claim.setAttribute("data-act", "claim");
+      claim.textContent = t("challenge.claim", {
+        n: rewardText(rec && rec.reward !== undefined ? rec.reward : def.reward)
+      });
+      foot.appendChild(claim);
+    } else if (phase === "active") {
+      var check = document.createElement("button");
+      check.type = "button";
+      check.className = "btn btn-sm chal-btn " + (checkedToday ? "btn-ghost is-checked" : "btn-primary");
+      check.setAttribute("data-act", "checkin");
+      check.textContent = checkedToday ? t("challenge.checkInDone") : t("challenge.checkIn");
+      foot.appendChild(check);
+    } else {
+      var join = document.createElement("button");
+      join.type = "button";
+      join.className = "btn btn-gold btn-sm chal-btn";
+      join.setAttribute("data-act", "join");
+      join.disabled = paying;
+      join.textContent = paying ? t("challenge.joining") : t("challenge.join", { n: piText(def.cost) });
+      foot.appendChild(join);
+    }
+
+    card.appendChild(foot);
+    return card;
+  }
+
+  function renderChallenges() {
+    if (!el.challengeList) return;
+    el.challengeList.innerHTML = "";
+    (D.challenges || []).forEach(function (def) {
+      el.challengeList.appendChild(challengeCard(def));
+    });
+    var totals = challengeTotals();
+    el.challengeSummary.textContent = (totals.finished || totals.pending)
+      ? t("challenge.summary", { done: totals.finished, pi: piText(totals.pending) })
+      : t("challenge.summaryNone");
+  }
+
+  function joinChallenge(id) {
+    var def = challengeById(id);
+    if (!def || joining[id]) return;
+    if (!state.pi.connected) {
+      toast(t("challenge.needConnect"));
+      return;
+    }
+    var previous = state.challenges[id] || null;
+    joining[id] = true;
+    renderChallenges();
+    window.SS_PI.pay({
+      amount: def.cost,
+      memo: L(def.name),
+      prefix: "SoulSync heart challenge",
+      kind: "challenge",
+      metadata: { challengeId: id, days: def.days, reward: def.reward }
+    }).then(function (res) {
+      delete joining[id];
+      state.challenges[id] = {
+        id: id,
+        status: "active",
+        round: previous && previous.round ? previous.round + 1 : 1,
+        startedOn: todayKey(),
+        startedAt: new Date().toISOString(),
+        checkedDays: [],
+        days: def.days,
+        amount: def.cost,
+        reward: def.reward,
+        paymentId: res.identifier || null,
+        txid: res.txid || null,
+        mode: res.mode,
+        claimedAt: null,
+        payout: null
+      };
+      save();
+      renderChallenges();
+      renderPi();
+      chime("finish");
+      toast(res.mode === "pi"
+        ? t("challenge.joined", { name: L(def.name), days: def.days })
+        : t("challenge.joinDemo"));
+    }).catch(function (err) {
+      delete joining[id];
+      renderChallenges();
+      renderPi();
+      var code = err && (err.code || String(err.message || ""));
+      toast(code.indexOf("cancelled") === 0 ? t("challenge.joinCancelled") : t("challenge.joinFailed"));
+    });
+  }
+
+  /** One check-in per day. `dayOverride` exists for the tests, which cannot
+   *  wait a week for a week-long bar to fill. */
+  function checkInChallenge(id, dayOverride) {
+    var def = challengeById(id);
+    var rec = state.challenges[id];
+    if (!def || !rec || rec.status === "claimed") return false;
+    var list = challengeDays(rec);
+    var key = dayOverride || todayKey();
+    if (list.indexOf(key) !== -1) {
+      toast(t("challenge.checkInAgain"));
+      return false;
+    }
+    if (list.length >= def.days) return false;
+    list.push(key);
+    list.sort();
+    save();
+    renderChallenges();
+    if (!dayOverride) {
+      buzz(8);
+      if (list.length >= def.days) {
+        chime("finish");
+        toast(t("challenge.completeToast", { name: L(def.name) }));
+      } else {
+        toast(t("challenge.checkInToast", { done: list.length, days: def.days }));
+      }
+    }
+    return true;
+  }
+
+  function claimChallenge(id) {
+    var def = challengeById(id);
+    var rec = state.challenges[id];
+    if (!def || !rec || rec.status === "claimed") return false;
+    if (!challengeDone(rec, def)) return false;
+    rec.status = "claimed";
+    rec.claimedAt = new Date().toISOString();
+    rec.payout = "pending";
+    save();
+    renderChallenges();
+    chime("finish");
+    toast(t("challenge.claimToast", {
+      n: rewardText(rec.reward !== undefined ? rec.reward : def.reward)
+    }));
+    // Hand the claim to the server. It answers whether a wallet is configured;
+    // until an A2U transfer is actually sent, the card keeps saying
+    // "지급 대기" rather than pretending the coins moved.
+    if (window.SS_PI && typeof window.SS_PI.requestReward === "function") {
+      window.SS_PI.requestReward({
+        challengeId: id,
+        amount: rec.reward !== undefined ? rec.reward : def.reward,
+        days: def.days,
+        paymentId: rec.paymentId || null,
+        username: state.pi.username || null
+      }).then(function (res) {
+        if (res && res.paid) {
+          rec.payout = "paid";
+          rec.paidAt = new Date().toISOString();
+          save();
+          renderChallenges();
+        }
+      }, function () { /* the claim stays pending; it is kept locally */ });
+    }
+    return true;
   }
 
   /* -------------------------------------------------------------------- PI */
@@ -2335,6 +2618,22 @@
       if (e.target === el.minuteSheet) closeMinute();
     });
 
+    // The three challenge cards are rendered, so one delegated handler serves
+    // join / check-in / claim for all of them.
+    if (el.challengeList) {
+      el.challengeList.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        var card = btn.closest("[data-challenge]");
+        if (!card) return;
+        var id = card.getAttribute("data-challenge");
+        var act = btn.getAttribute("data-act");
+        if (act === "join") joinChallenge(id);
+        else if (act === "checkin") checkInChallenge(id);
+        else if (act === "claim") claimChallenge(id);
+      });
+    }
+
     el.piConnectBtn.addEventListener("click", connectPi);
     el.piLogoutBtn.addEventListener("click", disconnectPi);
     el.piOfferBtn.addEventListener("click", offerPi);
@@ -2438,6 +2737,13 @@
     setMedTopic: setMedTopic,
     setMedMinutes: setMedMinutes,
     selectMood: selectMood,
+    // The challenge loop: records, the join payment, the daily check-in and
+    // the reward claim.
+    challenges: function () { return state.challenges; },
+    joinChallenge: joinChallenge,
+    checkInChallenge: checkInChallenge,
+    claimChallenge: claimChallenge,
+    challengeTotals: challengeTotals,
     advanceRosary: advanceRosary,
     startAuto: startAuto,
     stopAuto: stopAuto,

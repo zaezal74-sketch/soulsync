@@ -308,6 +308,48 @@
     "pi.solidTitleMind": { ko: "글로벌 마음 돌봄", en: "Global Mind Care" },
     "pi.solidDescMind": { ko: "오늘 함께 마음을 돌본 파이오니어", en: "Pioneers caring for their minds today" },
 
+    /* The three heart challenges. The loop they describe is the point: the Pi
+       a pioneer joins with gathers in one reward pool, and every pioneer who
+       finishes their daily routine gets their stake back with a completion
+       bonus on top. The percentages are the whole story, so they live in the
+       card's flag rather than in a paragraph. */
+    "challenge.eyebrow": { ko: "마음 챌린지 · Pi 리워드", en: "Heart challenge · Pi reward" },
+    "challenge.pool": {
+      ko: "참여 Pi는 챌린지 리워드 풀에 모여, 매일 루틴을 완주한 분들에게 보너스와 함께 돌아갑니다.",
+      en: "Joining Pi gathers in the Challenge Reward Pool and returns — stake plus a completion bonus — to everyone who finishes their daily routine."
+    },
+    "challenge.note": {
+      ko: "청구한 리워드는 앱 지갑에서 A2U로 지급될 예정이에요.",
+      en: "Claimed rewards will be paid out to your Pi wallet via A2U."
+    },
+    "challenge.summary": { ko: "완주 {done}회 · 지급 대기 {pi} Pi", en: "{done} finished · {pi} Pi pending" },
+    "challenge.summaryNone": { ko: "아직 참여한 챌린지가 없어요", en: "No challenge joined yet" },
+    "challenge.reward": { ko: "{cost} Pi → {reward} Pi (+{bonus}%)", en: "{cost} Pi → {reward} Pi (+{bonus}%)" },
+    "challenge.progress": { ko: "{done} / {days}일", en: "{done} / {days} days" },
+    "challenge.flag.active": { ko: "진행 중", en: "Active" },
+    "challenge.flag.ready": { ko: "완주", en: "Complete" },
+    "challenge.flag.claimed": { ko: "청구 완료", en: "Claimed" },
+    "challenge.join": { ko: "{n} Pi로 참여하기", en: "Join with {n} Pi" },
+    "challenge.joining": { ko: "결제 확인 중…", en: "Confirming payment…" },
+    "challenge.joined": { ko: "{name}에 참여했어요. 오늘부터 {days}일이에요.", en: "Joined {name}. {days} days start today." },
+    "challenge.joinDemo": { ko: "데모 모드로 챌린지에 참여했어요 (실제 결제 없음)", en: "Challenge joined in demo mode (no real payment)" },
+    "challenge.joinCancelled": { ko: "참여 결제가 취소되었어요", en: "Join payment cancelled" },
+    "challenge.joinFailed": { ko: "참여 결제를 마치지 못했어요. 잠시 후 다시 시도해 주세요.", en: "The join payment did not complete. Please try again shortly." },
+    "challenge.needConnect": {
+      ko: "먼저 Pi로 로그인해 주세요. 아래 'Pi와 연결'에서 한 번이면 돼요.",
+      en: "Sign in with Pi first — the Pi connection card below takes one tap."
+    },
+    "challenge.checkIn": { ko: "오늘 루틴 인증하기", en: "Check in today's routine" },
+    "challenge.checkInDone": { ko: "오늘 인증 완료 ✓", en: "Checked in today ✓" },
+    "challenge.checkInAgain": { ko: "오늘은 이미 인증했어요. 내일 또 만나요.", en: "You're checked in for today. See you tomorrow." },
+    "challenge.checkInToast": { ko: "오늘 인증을 남겼어요 ({done}/{days})", en: "Today is checked in ({done}/{days})" },
+    "challenge.completeToast": { ko: "{name} 완주! 리워드를 청구할 수 있어요.", en: "{name} complete! Your reward is ready to claim." },
+    "challenge.claim": { ko: "리워드 청구하기 ({n} Pi)", en: "Claim reward ({n} Pi)" },
+    "challenge.claimToast": { ko: "리워드 {n} Pi를 청구했어요. A2U 지급을 기다립니다.", en: "Claimed {n} Pi. Your A2U payout is pending." },
+    "challenge.claimed": { ko: "리워드 청구 완료 · A2U 지급 대기", en: "Reward claimed · A2U payout pending" },
+    "challenge.paid": { ko: "리워드가 지갑으로 지급되었어요", en: "Reward paid to your wallet" },
+    "challenge.again": { ko: "다시 참여하기", en: "Join again" },
+
     "minute.title": { ko: "1분 기도", en: "One-minute prayer" },
     "minute.start": { ko: "1분 시작하기", en: "Begin one minute" },
     "minute.step": { ko: "{n} / {total}", en: "{n} / {total}" },
@@ -1323,6 +1365,32 @@
     ]
   };
 
+  /* -------------------------------------------------------- Heart challenges
+     Three lengths of the same daily promise. The stake and the reward are
+     fixed here so the screen, the payment sheet and the reward claim can never
+     disagree about a number: one week of 1 Pi returns 1.1 (+10%), two weeks of
+     2 Pi returns 2.3 (+15%), one month of 5 Pi returns 6.0 (+20%). */
+  var CHALLENGES = [
+    {
+      id: "week", days: 7, emoji: "🌱", cost: 1, reward: 1.1, bonus: 10,
+      name: { ko: "1주 작은 마음 챌린지", en: "1-week small heart challenge" },
+      desc: { ko: "일주일 동안 하루 한 번, 작은 루틴 하나.",
+        en: "One small routine a day for a week." }
+    },
+    {
+      id: "fortnight", days: 14, emoji: "🌿", cost: 2, reward: 2.3, bonus: 15,
+      name: { ko: "2주 깊은 호흡 챌린지", en: "2-week deep breath challenge" },
+      desc: { ko: "보름 동안 호흡을 깊게, 하루를 천천히.",
+        en: "Fifteen days of deeper breath and a slower day." }
+    },
+    {
+      id: "month", days: 30, emoji: "🌳", cost: 5, reward: 6.0, bonus: 20,
+      name: { ko: "한 달 라이프 케어 챌린지", en: "One-month life care challenge" },
+      desc: { ko: "한 달 동안 삶의 리듬을 함께 돌봐요.",
+        en: "A whole month of caring for the rhythm of your life." }
+    }
+  ];
+
   /* The four steps for a given heart; the generic set when none is chosen. */
   function minuteStepsFor(moodKey) {
     var set = moodKey ? MINUTE_PRAYER.byMood[moodKey] : null;
@@ -1342,6 +1410,7 @@
     mindfulMinute: MINDFUL_MINUTE,
     mindLines: MIND_LINES,
     meditation: MEDITATION,
+    challenges: CHALLENGES,
     langs: ["ko", "en"],
     defaults: { lang: "ko", mystery: "joyful", piAmount: 1 }
   };
