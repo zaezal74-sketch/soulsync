@@ -2067,9 +2067,11 @@
     el.welcomeOverlay.hidden = false;
     document.body.classList.add("welcome-open");
     renderWelcome();
-    var first = el.welcomeCards ? el.welcomeCards.querySelector("[data-welcome-mode]") : null;
-    if (first && first.focus) {
-      try { first.focus({ preventScroll: true }); } catch (err) { first.focus(); }
+    // Focus the panel itself, not a card: a card that takes focus also takes
+    // the violet focus ring, and on a first visit that reads as "already
+    // chosen" when nothing has been.
+    if (el.welcomePanel && el.welcomePanel.focus) {
+      try { el.welcomePanel.focus({ preventScroll: true }); } catch (err) { el.welcomePanel.focus(); }
     }
   }
 
@@ -2155,6 +2157,25 @@
         if (!card) return;
         buzz(10);
         chooseWelcomeMode(card.getAttribute("data-welcome-mode"));
+      });
+    }
+    if (el.welcomePanel) {
+      // Tab stays inside the dialog while it is up: the page behind is not
+      // part of the question the visitor is answering.
+      el.welcomePanel.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab") return;
+        var items = el.welcomePanel.querySelectorAll(
+          "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+        if (!items.length) return;
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === el.welcomePanel)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       });
     }
 
