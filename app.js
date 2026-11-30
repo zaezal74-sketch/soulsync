@@ -125,6 +125,7 @@
   function cacheEls() {
     [
       "phoneFrame", "langToggle", "streakPill", "appMain", "todayLabel", "greeting",
+      "guideBtn", "welcomeOverlay", "welcomePanel", "welcomeClose", "welcomeCards",
       "modeBar", "modeMindBtn", "modeCatholicBtn",
       "moodChips", "moodMessage", "homeMinuteLink", "homeVerseText", "homeVerseRef",
       "homeMindLineText",
@@ -2016,6 +2017,7 @@
 
     applyI18n();
     renderAll();
+    renderWelcome();
     if (leaving) switchTab("home");
 
     if (opts && opts.toast && changed) {
@@ -2023,6 +2025,80 @@
         t(mode === "mind" ? "mode.switchedMind" : "mode.switchedCatholic"));
     }
     return changed;
+  }
+
+  /* --------------------------------------------------------------- welcome */
+  // A first visit opens on a choice rather than on a default: the same two
+  // modes the bar offers, as two cards over the softly dimmed home, with a
+  // ten-second guide under them. Two flags remember the answer —
+  // `soulsync_mode_chosen` what was picked, `soulsync_welcome_seen` that the
+  // dialog was answered (a × without choosing counts) — so it never returns on
+  // its own. The header's ? opens the same panel at any time; on that path the
+  // card of the mode in use carries a ring, and × closes without changing it.
+  var WELCOME_SEEN_KEY = "soulsync_welcome_seen";
+  var MODE_CHOSEN_KEY = "soulsync_mode_chosen";
+  var welcome = { open: false, mark: false };
+
+  function readFlag(key) {
+    try { return window.localStorage.getItem(key); } catch (err) { return null; }
+  }
+  function writeFlag(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (err) { /* private mode */ }
+  }
+  function welcomeWanted() { return readFlag(WELCOME_SEEN_KEY) !== "1"; }
+
+  function renderWelcome() {
+    if (!el.welcomeCards) return;
+    var cards = el.welcomeCards.querySelectorAll("[data-welcome-mode]");
+    for (var i = 0; i < cards.length; i++) {
+      var on = cards[i].getAttribute("data-welcome-mode") === mode;
+      // The ring belongs to a revisit: on a first visit neither card may look
+      // as if it had already been chosen for the visitor.
+      cards[i].classList.toggle("is-current", on && welcome.mark);
+      if (on) cards[i].setAttribute("aria-current", "true");
+      else cards[i].removeAttribute("aria-current");
+    }
+  }
+
+  function openWelcome(opts) {
+    if (!el.welcomeOverlay) return;
+    welcome.open = true;
+    welcome.mark = !!(opts && opts.mark);
+    el.welcomeOverlay.hidden = false;
+    document.body.classList.add("welcome-open");
+    renderWelcome();
+    var first = el.welcomeCards ? el.welcomeCards.querySelector("[data-welcome-mode]") : null;
+    if (first && first.focus) {
+      try { first.focus({ preventScroll: true }); } catch (err) { first.focus(); }
+    }
+  }
+
+  function closeWelcome() {
+    if (!el.welcomeOverlay) return;
+    welcome.open = false;
+    welcome.mark = false;
+    el.welcomeOverlay.hidden = true;
+    document.body.classList.remove("welcome-open");
+    writeFlag(WELCOME_SEEN_KEY, "1");
+    if (el.guideBtn && el.guideBtn.focus) {
+      try { el.guideBtn.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+    }
+  }
+
+  function chooseWelcomeMode(next) {
+    var want = next === "catholic" ? "catholic" : "mind";
+    writeFlag(MODE_CHOSEN_KEY, want);
+    writeFlag(WELCOME_SEEN_KEY, "1");
+    welcome.open = false;
+    welcome.mark = false;
+    if (el.welcomeOverlay) el.welcomeOverlay.hidden = true;
+    document.body.classList.remove("welcome-open");
+    var changed = applyMode(want, { toast: true });
+    // Picking the mode the app already opened in has nothing to announce to
+    // applyMode, but the tap should still get its answer.
+    if (!changed) toast(t(want === "mind" ? "mode.switchedMind" : "mode.switchedCatholic"));
+    switchTab("home");
+    return want;
   }
 
   /* ------------------------------------------------------------------ init */
@@ -2058,6 +2134,29 @@
       buzz(8);
       applyMode(btn.getAttribute("data-mode"), { toast: true });
     });
+
+    // The welcome dialog: ? opens it, × (or a tap outside the panel) closes it,
+    // and a card is the choice itself.
+    if (el.guideBtn) {
+      el.guideBtn.addEventListener("click", function () {
+        buzz(8);
+        openWelcome({ mark: true });
+      });
+    }
+    if (el.welcomeClose) el.welcomeClose.addEventListener("click", function () { buzz(6); closeWelcome(); });
+    if (el.welcomeOverlay) {
+      el.welcomeOverlay.addEventListener("click", function (e) {
+        if (e.target === el.welcomeOverlay) closeWelcome();
+      });
+    }
+    if (el.welcomeCards) {
+      el.welcomeCards.addEventListener("click", function (e) {
+        var card = e.target.closest("[data-welcome-mode]");
+        if (!card) return;
+        buzz(10);
+        chooseWelcomeMode(card.getAttribute("data-welcome-mode"));
+      });
+    }
 
     el.tabbar.addEventListener("click", function (e) {
       var btn = e.target.closest(".tab");
@@ -2239,7 +2338,10 @@
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && minute.open) closeMinute();
+      if (e.key !== "Escape") return;
+      // The welcome panel sits on top of everything, so it takes the key first.
+      if (welcome.open) { closeWelcome(); return; }
+      if (minute.open) closeMinute();
     });
   }
 
@@ -2262,6 +2364,8 @@
     switchTab("home");
     // Reflect the live/demo Pi environment in the routine header.
     renderPi();
+    // First visit: the choice comes first, over the home it lands on.
+    if (welcomeWanted()) openWelcome();
   }
 
   // This script sits at the end of <body>, so the markup above it is parsed and
@@ -2282,6 +2386,18 @@
     mode: function () { return mode; },
     applyMode: applyMode,
     switchTab: switchTab,
+    // The welcome dialog, its remembered answer, and the way back into it.
+    welcome: function () {
+      return {
+        open: welcome.open,
+        marked: welcome.mark,
+        seen: !welcomeWanted(),
+        chosen: readFlag(MODE_CHOSEN_KEY)
+      };
+    },
+    openWelcome: openWelcome,
+    closeWelcome: closeWelcome,
+    chooseWelcomeMode: chooseWelcomeMode,
     // The meditation session, so a check can read the breath and the clock
     // without waiting ten real minutes.
     meditation: function () {

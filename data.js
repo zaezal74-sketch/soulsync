@@ -22,6 +22,37 @@
     "mode.switchedMind": { ko: "마음 돌봄 모드로 열었어요", en: "Mind Care mode" },
     "mode.switchedCatholic": { ko: "천주교 · 묵상·묵주기도 모드로 열었어요", en: "Catholic · Rosary mode" },
 
+    /* The first visit's welcome dialog: the same two ways in, as two cards
+       over the softly dimmed home, with a ten-second guide under them. The
+       copy has to be readable by someone who has never heard of the app, so
+       every line names what the screen in question actually does. */
+    "welcome.eyebrow": { ko: "SOULSYNC 시작하기", en: "WELCOME TO SOULSYNC" },
+    "welcome.title": { ko: "어떤 마음으로 시작할까요?", en: "How would you like to begin?" },
+    "welcome.sub": { ko: "편한 쪽을 고르면 그 마음에 맞춰 열어 드려요. 언제든 바꿀 수 있어요.",
+      en: "Pick whichever feels like you — you can switch whenever you like." },
+    "welcome.tap": { ko: "카드를 누르면 바로 시작해요", en: "Tap a card to start" },
+    "welcome.mindTitle": { ko: "모두를 위한 마음 돌봄", en: "Mind Care" },
+    "welcome.mindDesc": { ko: "감정 체크 · 1분 호흡 명상 · 마음챙김",
+      en: "Mood check · 1-minute breathing · mindfulness" },
+    "welcome.catholicTitle": { ko: "천주교 신자 · 묵상·묵주기도", en: "Catholic · Rosary" },
+    "welcome.catholicDesc": { ko: "오늘의 말씀 · 성당 묵상 · 묵주기도 음성 안내",
+      en: "Daily scripture · chapel reflection · rosary voice guide" },
+    "welcome.guideTitle": { ko: "이렇게 써요", en: "How it works" },
+    "welcome.guideTag": { ko: "10초 안내", en: "10-second guide" },
+    "welcome.step1Title": { ko: "지금 내 마음 고르기", en: "Pick your heart" },
+    "welcome.step1Body": { ko: "감정 칩을 누르면 맞춤 한마디와 추천 루틴이 와요.",
+      en: "Tap a mood chip for a line and a routine that fit." },
+    "welcome.step2Title": { ko: "1분 호흡 · 명상 / 묵주기도 듣기", en: "A minute of breath · meditation / rosary" },
+    "welcome.step2Body": { ko: "소리와 함께 천천히 마음을 가다듬어요.",
+      en: "A voice and quiet music to settle yourself with." },
+    "welcome.step3Title": { ko: "AI 코치 & 하루 루틴·Pi", en: "AI coach & the daily routine" },
+    "welcome.step3Body": { ko: "짧은 대화를 남기고 스트릭을 이어가요.",
+      en: "Leave a short note and keep the streak going." },
+    "welcome.switchHint": { ko: "고른 모드는 홈 위쪽 바에서 언제든 바꿀 수 있어요.",
+      en: "Change modes any time from the bar at the top of Home." },
+    "welcome.close": { ko: "안내 닫기", en: "Close the guide" },
+    "guide.open": { ko: "사용 안내", en: "How to use" },
+
     "nav.home": { ko: "홈", en: "Home" },
     "nav.rosary": { ko: "묵주기도", en: "Rosary" },
     "nav.meditation": { ko: "마음 명상", en: "Meditation" },
