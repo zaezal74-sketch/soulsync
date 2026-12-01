@@ -15,7 +15,8 @@ Breaks:
   * at the stanza break after "복되시나이다." / "이루어지소서.": 6 silent
     MPEG-2 Layer III frames (6 x 24ms = 0.144s ~= 0.15s).
 
-These are the same voices and settings as tools/make-voice-audio.py; use that
+These are the same voices and settings as tools/make-voice-audio.py (-22% rate,
+-30 Hz / -28 Hz pitch, the calm priest register the user asked for); use that
 script for every other recording.
 """
 import asyncio
@@ -25,8 +26,8 @@ import sys
 import edge_tts
 
 VOICES = {
-    "male": {"voice": "ko-KR-HyunsuMultilingualNeural", "rate": "-20%", "pitch": "-15Hz", "dir": "ko-male"},
-    "female": {"voice": "ko-KR-SunHiNeural", "rate": "-20%", "pitch": "-14Hz", "dir": "ko-female"},
+    "male": {"voice": "ko-KR-HyunsuMultilingualNeural", "rate": "-22%", "pitch": "-30Hz", "dir": "ko-male"},
+    "female": {"voice": "ko-KR-SunHiNeural", "rate": "-22%", "pitch": "-28Hz", "dir": "ko-female"},
 }
 
 # (phrases, indexes after which a stanza break follows)

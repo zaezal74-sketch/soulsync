@@ -13,9 +13,14 @@ audio/ko-female/ from the text the app shows. Needs `pip install edge-tts`
     # --only re-records just the named files, e.g. after a prayer text edit:
     python3 tools/make-voice-audio.py --only=creed.mp3,hailMary.mp3
 
-Each voice is slowed to -20% so it reads as a calm prayer rather than a
-newsreader; the pitch is lowered a little further for the male voice so it
-sits under the device's default register.
+Each voice is slowed to -22% and its pitch lowered by 28-30 Hz, so it reads as
+a calm prayer in a priest's low register rather than a newsreader's bright one.
+The user listened and asked for two more steps down ("아직 넘 높고 경쾌하다 ...
+신부님 미사처럼 중저음"), so the earlier -20% / -15 Hz (male) and -20% / -14 Hz
+(female) became the values below. Measured on a prayer phrase: the male median
+pitch goes 119 Hz to 106 Hz and the female 202 Hz to 181 Hz, about two
+semitones each. Deeper than this (male under 100 Hz) turns thick and boomy
+instead of calm, which the user rejected before.
 
 hailMary.mp3 and ourFather.mp3 are recorded a phrase at a time by
 tools/make-phrase-audio.py, so the prayer breathes at its own commas; do not
@@ -29,8 +34,8 @@ import sys
 import edge_tts
 
 VOICES = {
-    "male": {"voice": "ko-KR-HyunsuMultilingualNeural", "rate": "-20%", "pitch": "-15Hz", "dir": "ko-male"},
-    "female": {"voice": "ko-KR-SunHiNeural", "rate": "-20%", "pitch": "-14Hz", "dir": "ko-female"},
+    "male": {"voice": "ko-KR-HyunsuMultilingualNeural", "rate": "-22%", "pitch": "-30Hz", "dir": "ko-male"},
+    "female": {"voice": "ko-KR-SunHiNeural", "rate": "-22%", "pitch": "-28Hz", "dir": "ko-female"},
 }
 HERE = os.path.dirname(os.path.abspath(__file__))
 JOBS = os.path.join(HERE, "voices.json")
