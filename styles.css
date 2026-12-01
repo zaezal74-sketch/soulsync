@@ -123,20 +123,36 @@
   --tabbar-face: rgba(255, 255, 255, .96);
   --tabbar-line: rgba(100, 68, 159, .18);
   --tabbar-shadow: 0 -10px 24px -18px rgba(60, 44, 96, .45);
-  /* Air under the tab labels. Android's 3-button navigation bar (~48dp) is
-     drawn OVER an edge-to-edge WebView while env(safe-area-inset-bottom)
-     still reports 0px — measured at ~45px on the Pi Browser screenshot — so
-     the floor sits just above it and only grows with a real inset (iOS home
-     indicator, etc.). */
-  --tabbar-pad-b: max(48px, calc(8px + env(safe-area-inset-bottom, 0px)));
+  /* Air under the tab labels. Two hosts sit under this bar and they need very
+     different room:
+       • A normal mobile browser (Samsung Internet, Chrome, Safari) keeps its
+         own toolbar OUTSIDE the viewport, so the bar only needs one breath of
+         air below the labels. The old 48px floor was written for the Pi
+         Browser case below and read as a thick white band here (2026-12-01
+         Samsung Internet screenshot).
+       • Android Pi Browser paints its 3-button navigation bar OVER an
+         edge-to-edge WebView while env(safe-area-inset-bottom) still reports
+         0px — measured at ~45px on the Pi Browser screenshot — so that host
+         keeps the deep floor, stated in the html.is-pi-android block below. */
+  --tabbar-pad-b: max(10px, calc(6px + env(safe-area-inset-bottom, 0px)));
 
-  /* Bottom sheets sit on the viewport's bottom edge, so they face the same
-     Android 3-button navigation bar the tab bar does — and lose the same way:
-     the bar is painted OVER an edge-to-edge WebView while
-     env(safe-area-inset-bottom) still reports 0px (~45px measured on the Pi
-     Browser screenshot). 18px of padding put "1분 시작하기" half under it, so
-     the sheet's paper now keeps a 56px floor below whatever it holds, and only
-     grows where a real inset is reported (iOS home indicator, etc.). */
+  /* Bottom sheets sit on the viewport's bottom edge, so they face whatever is
+     under the bar above. In a normal browser 18px is enough and reads as the
+     card's own margin; on Android Pi Browser the system navigation bar is
+     painted OVER the page and 18px put "1분 시작하기" half under it, so that
+     host keeps the 56px floor (html.is-pi-android below). */
+  --sheet-pad-b: max(18px, calc(16px + env(safe-area-inset-bottom, 0px)));
+}
+
+/* --------------------------------------------------- Android Pi Browser floor
+   The one host whose bottom ~48px are drawn over the page: the app cannot see
+   the system navigation bar through env(), so the deep floor it was originally
+   tuned to stays here, and only here. html.is-pi-android is stamped by the
+   inline script in index.html (before the first paint) and again by
+   pi-adapter.js if the Pi host is only recognised a moment later. A Pi Browser
+   on iOS reports a real safe-area inset instead, so it takes the slim floor. */
+html.is-pi-android {
+  --tabbar-pad-b: max(48px, calc(8px + env(safe-area-inset-bottom, 0px)));
   --sheet-pad-b: max(56px, calc(24px + env(safe-area-inset-bottom, 0px)));
 }
 
@@ -1690,8 +1706,9 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
 
 /* ------------------------------------------------------------------- toast */
 .toast {
-  /* Above the tab bar, whose own safe-area floor (--tabbar-pad-b) is now deep
-     enough that 84px from the window edge would have put the toast behind it. */
+  /* Rides on the tab bar's own floor (--tabbar-pad-b) plus the bar's height, so
+     it clears the labels in both hosts: the slim floor leaves the bar ending
+     ~74px up, the Android Pi floor ~112px. */
   position: fixed; left: 50%; bottom: calc(var(--tabbar-pad-b) + 77px);
   transform: translateX(-50%);
   z-index: 60;

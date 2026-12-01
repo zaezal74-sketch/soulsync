@@ -102,6 +102,20 @@
     return CONFIG.apiBase + CONFIG.endpoints[name];
   }
 
+  /* The page's own bottom clearance depends on the host (see --tabbar-pad-b in
+     styles.css): only Android Pi Browser has its system navigation bar painted
+     over the page. index.html's inline script already stamps that class before
+     the first paint from the user agent and the injected SDK; this repeats it
+     for a Pi Browser that only reveals itself when its SDK answers. Adding a
+     class that is already there costs nothing. */
+  function markPiChrome() {
+    var doc = root.document;
+    if (!doc || !doc.documentElement || !doc.documentElement.classList) return;
+    var nav = root.navigator || {};
+    doc.documentElement.classList.add("is-pi-browser");
+    if (/Android/i.test(nav.userAgent || "")) doc.documentElement.classList.add("is-pi-android");
+  }
+
   function isMissingStatus(status) {
     return MISSING_STATUS.indexOf(status) !== -1;
   }
@@ -244,6 +258,7 @@
     },
 
     _enablePi: function () {
+      markPiChrome();
       if (this.mode === "pi") return this.mode;
       try {
         var started = root.Pi.init({ version: CONFIG.version, sandbox: CONFIG.sandbox });

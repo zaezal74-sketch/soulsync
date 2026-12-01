@@ -11,8 +11,22 @@
 <link rel="stylesheet" href="styles.css" />
 <!-- Pi Browser injects its own SDK before our scripts run; remember that, so
      pi-adapter.js can tell a real Pi host from a plain browser that merely
-     loaded the SDK tag at the bottom of this page. -->
-<script>window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);</script>
+     loaded the SDK tag at the bottom of this page. The same two signs (the
+     injected SDK, and the host's own user agent) also stamp the page before
+     the first paint, because the bottom clearance differs by host: only
+     Android Pi Browser paints its 3-button navigation bar over the page, so
+     only that host keeps the deep floor under the tab bar (--tabbar-pad-b in
+     styles.css). A plain browser gets the slim one and no white band. -->
+<script>
+window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
+(function () {
+  var ua = navigator.userAgent || "";
+  if (!window.__SS_PI_INJECTED && !/PiBrowser/i.test(ua)) return;
+  var root = document.documentElement;
+  root.className += " is-pi-browser";
+  if (/Android/i.test(ua)) root.className += " is-pi-android";
+})();
+</script>
 </head>
 <body data-mode="mind" data-tab="home">
 <div class="ambient" aria-hidden="true"><span class="glow glow-a"></span><span class="glow glow-b"></span><span class="glow glow-c"></span></div>
