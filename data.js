@@ -118,6 +118,11 @@
     "med.doneNote": { ko: "3분도 10분도 같은 마음이에요. 앉았다는 것만으로 충분해요.", en: "Three minutes or ten — the same heart. Sitting down was enough." },
     "med.again": { ko: "한 번 더", en: "Go again" },
     "med.routine": { ko: "루틴 보기", en: "See my routine" },
+    "med.soundLabel": { ko: "잔잔한 배경음", en: "Soft background sound" },
+    "med.soundOn": { ko: "켜짐", en: "On" },
+    "med.soundOff": { ko: "꺼짐", en: "Off" },
+    "med.soundToastOn": { ko: "잔잔한 배경음 켜짐", en: "Soft background sound on" },
+    "med.soundToastOff": { ko: "배경음 꺼짐", en: "Background sound off" },
 
     "greet.morning": { ko: "좋은 아침이에요", en: "Good morning" },
     "greet.afternoon": { ko: "오후도 잘 보내고 계신가요?", en: "How is your afternoon going?" },

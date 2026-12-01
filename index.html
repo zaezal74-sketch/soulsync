@@ -264,6 +264,10 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <div class="med-actions">
           <button class="btn btn-primary" id="medStartBtn" type="button" data-i18n="med.start">시작하기</button>
           <button class="chip-btn" id="medResetBtn" type="button"><span aria-hidden="true">↺</span> <span data-i18n="med.reset">처음부터</span></button>
+          <button class="chip-btn bgm-chip med-sound-chip" id="medSoundBtn" type="button" aria-pressed="true" aria-label="배경음">
+            <span class="bgm-icon" aria-hidden="true">🌿</span>
+            <span class="bgm-state" id="medSoundState">켜짐</span>
+          </button>
         </div>
         <p class="card-note" data-i18n="med.doneNote">3분도 10분도 같은 마음이에요. 앉았다는 것만으로 충분해요.</p>
       </article>
@@ -524,6 +528,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
 <script src="data.js"></script>
 <script src="rosary.js"></script>
 <script src="organ.js"></script>
+<script src="pad.js"></script>
 <script src="coach.js"></script>
 <script src="pi-adapter.js"></script>
 <script src="app.js"></script>

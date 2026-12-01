@@ -2169,6 +2169,18 @@ body.welcome-open { overflow: hidden; }
 .med-actions { display: flex; align-items: center; gap: 8px; }
 .med-actions .btn { flex: 1 1 auto; }
 .med-actions .chip-btn { flex: 0 0 auto; }
+/* The pad's own switch, drawn like the cathedral's ⛪ chip so the two sounds
+   read as one family: an icon with its state under it, narrow enough that the
+   start button keeps its width. */
+.med-actions .med-sound-chip {
+  flex-direction: column;
+  gap: 0;
+  min-width: 44px;
+  padding: 0 4px;
+  line-height: 1;
+}
+.med-actions .med-sound-chip[aria-pressed="false"] { opacity: .55; }
+.med-actions .med-sound-chip[aria-pressed="false"] .bgm-icon { filter: grayscale(1); }
 .phone-frame.focus-mode .med-topic-label,
 .phone-frame.focus-mode .med-topics,
 .phone-frame.focus-mode .med-durations { display: none; }

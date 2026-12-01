@@ -61,7 +61,7 @@
       // amount, reward, paymentId, txid, mode, claimedAt, payout }.
       challenges: {},
       pi: { connected: false, username: null, offerings: [], mine: 0 },
-      settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true },
+      settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true, mindSound: true },
       rosary: { mystery: "joyful" },
       best: 0
     };
@@ -149,6 +149,7 @@
       "medTopics", "medGuide", "medOrb", "medTime", "medPhase", "medBreathCount",
       "medRhythm", "medRhythmFill", "medDurations", "medStartBtn", "medResetBtn",
       "medDone", "medAgainBtn", "medRoutineBtn", "medFocusBtn",
+      "medSoundBtn", "medSoundState",
       "mysteryTabs", "rosaryRecNote", "mysteryStrip", "decadeDots", "rosaryStepInfo",
       "beads", "prayerLabel", "beadCounter", "prayerText", "stepProgress", "beadBtn",
       "seekBar", "seekThumb", "prevStepBtn", "nextStepBtn",
@@ -1098,6 +1099,43 @@
     }
   }
 
+  /* ----------------------------------------------------- meditation pad */
+  // The mind mode's own background sound: a warm Cmaj9 → Am9 → Fmaj7 pad drawn
+  // live with Web Audio (pad.js), under the 1-minute breath sheet and under a
+  // 마음 명상 session. It has nothing to do with the cathedral organ above: that
+  // one belongs to the Catholic mode, keeps its ⛪ switch and its own rules, and
+  // the two never play at once. The pad follows the session — in when the breath
+  // starts, out on pause, finish, 마치기, closing the sheet, leaving the screen —
+  // and its own 🌿 switch on the meditation card, which is its mute.
+  function mindPadLive() {
+    if (mode !== "mind" || document.hidden) return false;
+    if (!state.settings.mindSound) return false;
+    if (minute.open && minute.running && !minute.finished) return true;
+    return activeTab === "meditation" && med.running && !med.finished;
+  }
+
+  function syncMindPad() {
+    if (!window.SS_PAD) return;
+    if (mindPadLive()) {
+      var ctx = ensureAudioCtx();
+      if (!ctx) return;
+      window.SS_PAD.play(ctx);
+    } else {
+      window.SS_PAD.stop();
+    }
+  }
+
+  function toggleMindSound() {
+    state.settings.mindSound = !state.settings.mindSound;
+    save();
+    buzz(8);
+    ensureAudioCtx(); // the tap itself is the gesture a phone needs
+    syncMindPad();
+    toast((state.settings.mindSound ? "🌿 " : "") +
+      t(state.settings.mindSound ? "med.soundToastOn" : "med.soundToastOff"));
+    renderMeditation();
+  }
+
   function toggleAmbient() {
     state.settings.ambient = !state.settings.ambient;
     save();
@@ -1341,6 +1379,7 @@
     el.breathRing.classList.remove("is-breathing");
     renderMinute();
     syncAmbient(); // opening the sheet alone is silent; a leftover pad lets go
+    syncMindPad();
   }
 
   function closeMinute() {
@@ -1350,6 +1389,7 @@
     el.minuteSheet.hidden = true;
     stopSpeech();
     syncAmbient();
+    syncMindPad();
   }
 
   function startMinute() {
@@ -1359,6 +1399,7 @@
     buzz(10);
     chime("soft");
     syncAmbient(); // the tap is the gesture: the pad swells in under the voice
+    syncMindPad(); // the mind mode's own pad swells in with the first bell
     speakMinute();
     clearInterval(minute.timer);
     minute.timer = setInterval(function () {
@@ -1400,6 +1441,7 @@
     el.minuteDoneBtn.hidden = true;
     el.breathRing.classList.remove("is-breathing");
     syncAmbient();
+    syncMindPad();
     if (completed) {
       recordRoutine(mode === "mind" ? "breath" : "prayer", { silent: true });
       chime(mode === "mind" ? "soft" : "finish");
@@ -1530,6 +1572,11 @@
     }
 
     el.medGuide.textContent = t(medTopic(med.topic).guide);
+    if (el.medSoundBtn) {
+      el.medSoundBtn.setAttribute("aria-pressed", state.settings.mindSound ? "true" : "false");
+      el.medSoundBtn.setAttribute("aria-label", t("med.soundLabel"));
+      el.medSoundState.textContent = t(state.settings.mindSound ? "med.soundOn" : "med.soundOff");
+    }
     el.medFocusBtn.setAttribute("aria-pressed", state.settings.focus ? "true" : "false");
     el.medFocusBtn.setAttribute("aria-label", t(state.settings.focus ? "rosary.focusOff" : "rosary.focusOn"));
     el.phoneFrame.classList.toggle("focus-mode", !!state.settings.focus);
@@ -1556,6 +1603,7 @@
     ensureAudioCtx(); // the tap itself is the gesture the first quiet bell needs
     chime("soft");
     buzz(10);
+    syncMindPad(); // the pad swells in under the breath and stays for the sit
     clearInterval(med.timer);
     med.timer = setInterval(medTick, 100);
     paintMeditation();
@@ -1566,6 +1614,7 @@
     med.running = false;
     clearInterval(med.timer);
     med.timer = null;
+    syncMindPad();
     paintMeditation();
   }
 
@@ -1575,6 +1624,7 @@
     med.running = false;
     med.finished = false;
     med.elapsed = 0;
+    syncMindPad();
     paintMeditation();
   }
 
@@ -1585,6 +1635,7 @@
     med.finished = true;
     med.elapsed = medTotal();
     paintMeditation();
+    syncMindPad(); // the sit is over, so the pad lets go with the closing bell
     chime("finish");
     recordRoutine("meditation", { silent: true });
     toast("🌿 " + t("med.doneTitle"));
@@ -1607,6 +1658,7 @@
     med.running = false;
     med.finished = false;
     med.elapsed = 0;
+    syncMindPad();
     renderMeditation();
   }
 
@@ -2238,7 +2290,8 @@
         syncAmbient();
       }
     }
-    // A meditation paused on the way out keeps its place the same way.
+    // A meditation paused on the way out keeps its place the same way — and
+    // takes its pad with it.
     if (activeTab === "meditation" && name !== "meditation") pauseMeditation();
     activeTab = name;
     // The mode bar belongs to the first screen: hiding it elsewhere gives the
@@ -2313,6 +2366,8 @@
     renderAll();
     renderWelcome();
     if (leaving) switchTab("home");
+    syncAmbient(); // a mode change is also a change of room
+    syncMindPad();
 
     if (opts && opts.toast && changed) {
       toast((mode === "mind" ? "🌿 " : "✝ ") +
@@ -2537,6 +2592,7 @@
     });
     el.medRoutineBtn.addEventListener("click", function () { switchTab("routine"); });
     el.medFocusBtn.addEventListener("click", toggleFocus);
+    if (el.medSoundBtn) el.medSoundBtn.addEventListener("click", toggleMindSound);
 
     el.beadBtn.addEventListener("click", function () {
       var btn = el.beadBtn;
@@ -2661,8 +2717,10 @@
       // humming unseen; it comes back with the screen.
       if (document.hidden) {
         if (window.SS_ORGAN) window.SS_ORGAN.stop();
+        if (window.SS_PAD) window.SS_PAD.stop();
       } else {
         syncAmbient();
+        syncMindPad();
         // Coming back after dark or after dawn: the plate should match the sky.
         paintHeroSlot();
       }
@@ -2783,6 +2841,15 @@
           live: minuteAmbientLive()
         },
         organ: window.SS_ORGAN ? window.SS_ORGAN.status() : null
+      };
+    },
+    // The mind mode's own pad, read the same way: whether a session should
+    // have it, whether the switch is on, and what the sound graph reports.
+    meditationPad: function () {
+      return {
+        setting: !!state.settings.mindSound,
+        live: mindPadLive(),
+        pad: window.SS_PAD ? window.SS_PAD.status() : null
       };
     },
     // The live audio objects, so a browser check can read the voice's real
