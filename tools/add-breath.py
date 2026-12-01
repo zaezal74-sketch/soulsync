@@ -18,12 +18,6 @@ the prayer opens on a short "오," and the following "예수님," starts 0.54 s
 later, with the gap full of the encoder's low hiss instead of quiet. The tool
 lets the "오" settle, holds a real 0.65 s of silence, and brings "예수님" back
 in softly.
-
-Glory Be (영광송) — the user asked for a 0.63 s hold after "성령께": edge-tts
-gives that break only as a side effect of the line break, and the length moves
-with the voice and rate (at -26 Hz / -22% the female reading stretches it to
-1.29 s). The tool measures the break and rewrites it to exactly 0.63 s, cutting
-or adding silence, so both voices hold the same breath the user tuned by ear.
 """
 import os
 import subprocess
@@ -47,13 +41,6 @@ BREATHS = {
     "audio/ko-male/fatima.mp3": (0.30, 1.30),
     "audio/ko-female/fatima.mp3": (0.20, 1.30),
 }
-
-# Glory Be: the hold after "성령께", measured and set to exactly 0.63 s.
-HOLDS = {
-    "audio/ko-male/glory.mp3": (1.80, 5.20),
-    "audio/ko-female/glory.mp3": (1.40, 4.80),
-}
-HOLD_PAUSE = 0.63
 
 
 def ffmpeg():
@@ -148,17 +135,6 @@ def rms_db(pcm):
     return 20 * np.log10(max(float(np.sqrt((pcm ** 2).mean())), 1e-9))
 
 
-def speech_rms(pcm, sr, frame=0.02, thr_db=-45.0):
-    """Level of the words only, ignoring the silence the edit added."""
-    hop = max(1, int(sr * frame))
-    n = len(pcm) // hop
-    rms = np.sqrt((pcm[: n * hop].reshape(n, hop) ** 2).mean(axis=1))
-    keep = rms[20 * np.log10(np.maximum(rms, 1e-9)) > thr_db]
-    if not len(keep):
-        return float(np.sqrt((pcm ** 2).mean()))
-    return float(np.sqrt((keep ** 2).mean()))
-
-
 def level_ratio(old, new, sr, at=5.0, span=1.0):
     """How much quieter or louder the encoded body is, by correlation."""
     a = old[int(at * sr):int((at + span) * sr)]
@@ -178,29 +154,6 @@ def level_ratio(old, new, sr, at=5.0, span=1.0):
     return float(np.sqrt((b ** 2).sum() / max((a ** 2).sum(), 1e-12)))
 
 
-def rematch(pcm, sr, out, path):
-    """Encode, then nudge the gain so the encoded words meet the source level.
-
-    The words survive the edit unchanged, only their timing moves, so the
-    level is compared over speech frames — a correlation window would miss a
-    file whose words shifted by half a second.
-    """
-    target = speech_rms(pcm, sr)
-    encode(out, sr, path)
-    new, sr2 = decode(path)
-    for _ in range(3):
-        got = speech_rms(new, sr2)
-        gain_db = 20 * np.log10(got / max(target, 1e-9))
-        if abs(gain_db) < 0.05:
-            break
-        out = out * (target / max(got, 1e-9))
-        if abs(out).max() > 0.999:
-            out = out / abs(out).max() * 0.999
-        encode(out, sr, path)
-        new, sr2 = decode(path)
-    return new, sr2
-
-
 def main(argv):
     dry = "--dry-run" in argv
     wanted = [a for a in argv if not a.startswith("--")]
@@ -218,32 +171,24 @@ def main(argv):
             print("   would hold %.2fs of silence after the syllable" % PAUSE)
             continue
         out = build(pcm, sr, cut, back)
-        new, sr2 = rematch(pcm, sr, out, path)
+        encode(out, sr, path)
+        # the encoder lands a touch under the source: measure and match it
+        new, sr2 = decode(path)
+        for _ in range(2):
+            ratio = level_ratio(pcm, new, sr2)
+            gain_db = 20 * np.log10(ratio)
+            if abs(gain_db) < 0.05:
+                break
+            out = out * (1.0 / ratio) if ratio > 0 else out
+            if abs(out).max() > 0.999:
+                out = out / abs(out).max() * 0.999
+            encode(out, sr, path)
+            new, sr2 = decode(path)
         ncut, nback, ncut_s, nback_s = find_breath(new, sr2, cut_s - 0.1, back_s + 0.7)
         print("   wrote %.2fs (+%.2fs)  pause %.3fs (%.2f-%.2fs)  level %+.2f dB vs source"
               % (len(new) / sr2, (len(new) - len(pcm)) / sr,
                  (nback - ncut) / sr2, ncut_s, nback_s,
-                 20 * np.log10(speech_rms(new, sr2) / max(speech_rms(pcm, sr), 1e-9))))
-
-    for rel, (start, end) in HOLDS.items():
-        if not any("ko-%s/" % gender in rel for gender in only):
-            continue
-        path = os.path.join(ROOT, rel)
-        pcm, sr = decode(path)
-        cut, back, cut_s, back_s = find_breath(pcm, sr, start, end)
-        print("%-24s %.3fs  hold after the word %.3fs (%.2f-%.2fs)"
-              % (rel, len(pcm) / sr, (back - cut) / sr, cut_s, back_s))
-        if dry:
-            print("   would set the hold to %.2fs" % HOLD_PAUSE)
-            continue
-        # only silence is rewritten; the words on either side are untouched
-        out = build(pcm, sr, cut, back, pause=HOLD_PAUSE, tail=0.0, lead=0.0)
-        new, sr2 = rematch(pcm, sr, out, path)
-        ncut, nback, ncut_s, nback_s = find_breath(new, sr2, max(0.0, cut_s - 0.5), back_s + 0.5)
-        print("   wrote %.2fs (%+.2fs)  hold %.3fs (%.2f-%.2fs)  level %+.2f dB vs source"
-              % (len(new) / sr2, (len(new) - len(pcm)) / sr,
-                 (nback - ncut) / sr2, ncut_s, nback_s,
-                 20 * np.log10(speech_rms(new, sr2) / max(speech_rms(pcm, sr), 1e-9))))
+                 20 * np.log10(level_ratio(pcm, new, sr2))))
     return 0
 
 
