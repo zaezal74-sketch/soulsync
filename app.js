@@ -299,11 +299,11 @@
     journal: "home.todo.journal"
   };
   function todoMeta(key) {
-    if (key === "rosary") return "10 " + (lang === "ko" ? "알" : "beads");
-    if (key === "word") return lang === "ko" ? "말씀" : "verse";
-    if (key === "meditation") return "10 " + (lang === "ko" ? "분" : "min");
+    if (key === "rosary") return lang === "ko" ? "10알" : "10 beads";
+    if (key === "meditation") return lang === "ko" ? "10분" : "10 min";
     if (key === "journal") return lang === "ko" ? "한 줄" : "1 line";
-    return "1 min";
+    // 무의 크기는 이미 이름 안에 있어요("1분 호흡 1회", "말씀 1개"), 그래서 한번 더 적지 않습니다.
+    return "";
   }
   function todoKeys() { return TODO_KEYS[mode] || TODO_KEYS.mind; }
 

@@ -2226,6 +2226,10 @@ body.welcome-open { overflow: hidden; }
   .rosary-controls { gap: 4px; }
   .rosary-controls .chip-btn { padding: 0 4px; gap: 3px; font-size: 11px; }
   .rosary-controls .bgm-chip { min-width: 40px; padding: 0 3px; }
+  /* Four mystery names, and the four mind-care topics, in English need a hair
+     less side padding to stay on one row on a 360px phone instead of taking a
+     sideways scroll: "Luminous" and "Sorrowful" are the long ones. */
+  .seg-row .seg { padding: 9px 8px; font-size: 12px; }
 }
 
 /* ====================================================== touch & transitions
