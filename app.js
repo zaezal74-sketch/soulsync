@@ -299,11 +299,11 @@
     journal: "home.todo.journal"
   };
   function todoMeta(key) {
-    if (key === "rosary") return lang === "ko" ? "10알" : "10 beads";
-    if (key === "meditation") return lang === "ko" ? "10분" : "10 min";
-    if (key === "journal") return lang === "ko" ? "한 줄" : "1 line";
-    // 무의 크기는 이미 이름 안에 있어요("1분 호흡 1회", "말씀 1개"), 그래서 한번 더 적지 않습니다.
-    return "";
+    // The size appears only where the label does not already carry it: the
+    // rosary's label says "1단" / "one decade", and ten beads is what a decade
+    // is. Everything else would repeat its own label ("마음 명상 10분 10분",
+    // "One minute of breathing 1 min").
+    return key === "rosary" ? (lang === "ko" ? "10알" : "10 beads") : "";
   }
   function todoKeys() { return TODO_KEYS[mode] || TODO_KEYS.mind; }
 
