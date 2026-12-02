@@ -19,8 +19,8 @@
     "mode.label": { ko: "모드 선택", en: "Choose a mode" },
     "mode.mind": { ko: "모두를 위한 마음 돌봄", en: "Mind Care" },
     "mode.catholic": { ko: "천주교 신자 · 묵상·묵주기도", en: "Catholic · Rosary" },
-    "mode.switchedMind": { ko: "마음 돌봄 모드로 열었어요", en: "Mind Care mode" },
-    "mode.switchedCatholic": { ko: "천주교 · 묵상·묵주기도 모드로 열었어요", en: "Catholic · Rosary mode" },
+    "mode.switchedMind": { ko: "마음 돌봄 모드로 열었어요", en: "In Mind Care now" },
+    "mode.switchedCatholic": { ko: "천주교 · 묵상·묵주기도 모드로 열었어요", en: "In Catholic · Rosary now" },
 
     /* The first visit's welcome dialog: the same two ways in, as two cards
        over the softly dimmed home, with a ten-second guide under them. The
@@ -29,33 +29,33 @@
     "welcome.eyebrow": { ko: "SOULSYNC 시작하기", en: "WELCOME TO SOULSYNC" },
     "welcome.title": { ko: "어떤 마음으로 시작할까요?", en: "How would you like to begin?" },
     "welcome.sub": { ko: "편한 쪽을 고르면 그 마음에 맞춰 열어 드려요. 언제든 바꿀 수 있어요.",
-      en: "Pick whichever feels like you — you can switch whenever you like." },
+      en: "Choose the one that feels right today — you can change it any time." },
     "welcome.tap": { ko: "카드를 누르면 바로 시작해요", en: "Tap a card to start" },
-    "welcome.mindTitle": { ko: "모두를 위한 마음 돌봄", en: "Mind Care" },
+    "welcome.mindTitle": { ko: "모두를 위한 마음 돌봄", en: "Mind care for everyone" },
     "welcome.mindDesc": { ko: "감정 체크 · 1분 호흡 명상 · 마음챙김",
-      en: "Mood check · 1-minute breathing · mindfulness" },
-    "welcome.catholicTitle": { ko: "천주교 신자 · 묵상·묵주기도", en: "Catholic · Rosary" },
+      en: "A mood check · a minute of breathing · a mindful line" },
+    "welcome.catholicTitle": { ko: "천주교 신자 · 묵상·묵주기도", en: "Catholic · Reflection & Rosary" },
     "welcome.catholicDesc": { ko: "오늘의 말씀 · 성당 묵상 · 묵주기도 음성 안내",
-      en: "Daily scripture · chapel reflection · rosary voice guide" },
+      en: "Today's scripture · chapel reflection · rosary with voice" },
     "welcome.guideTitle": { ko: "이렇게 써요", en: "How it works" },
     "welcome.guideTag": { ko: "10초 안내", en: "10-second guide" },
-    "welcome.step1Title": { ko: "지금 내 마음 고르기", en: "Pick your heart" },
+    "welcome.step1Title": { ko: "지금 내 마음 고르기", en: "Choose how you feel" },
     "welcome.step1Body": { ko: "감정 칩을 누르면 맞춤 한마디와 추천 루틴이 와요.",
-      en: "Tap a mood chip for a line and a routine that fit." },
-    "welcome.step2Title": { ko: "1분 호흡 · 명상 / 묵주기도 듣기", en: "A minute of breath · meditation / rosary" },
+      en: "Tap a mood, and a line and a small routine will follow." },
+    "welcome.step2Title": { ko: "1분 호흡 · 명상 / 묵주기도 듣기", en: "A minute of breathing, or the rosary" },
     "welcome.step2Body": { ko: "소리와 함께 천천히 마음을 가다듬어요.",
-      en: "A voice and quiet music to settle yourself with." },
-    "welcome.step3Title": { ko: "AI 코치 & 하루 루틴·Pi", en: "AI coach & the daily routine" },
+      en: "A voice and soft music to settle by." },
+    "welcome.step3Title": { ko: "AI 코치 & 하루 루틴·Pi", en: "The AI coach and your daily routine" },
     "welcome.step3Body": { ko: "짧은 대화를 남기고 스트릭을 이어가요.",
       en: "Leave a short note and keep the streak going." },
     "welcome.switchHint": { ko: "고른 모드는 홈 위쪽 바에서 언제든 바꿀 수 있어요.",
-      en: "Change modes any time from the bar at the top of Home." },
+      en: "You can change modes any time from the bar at the top of Home." },
     "welcome.close": { ko: "안내 닫기", en: "Close the guide" },
     /* The header's guide pill is a word now: the label and the longer name a
        screen reader hears. Both carry the visible word, so "안내" / "Guide"
        can be spoken to the app by name. */
     "guide.label": { ko: "안내", en: "Guide" },
-    "guide.open": { ko: "사용 안내", en: "How to use the guide" },
+    "guide.open": { ko: "사용 안내", en: "Open the guide" },
 
     "nav.home": { ko: "홈", en: "Home" },
     "nav.rosary": { ko: "묵주기도", en: "Rosary" },
@@ -79,20 +79,20 @@
     "minute.doneTitleMind": { ko: "1분을 마쳤어요", en: "One minute, complete" },
     "minute.doneBodyMind": {
       ko: "짧아도 괜찮아요. 고른 숨 한 번이 오늘의 중심이 됩니다.",
-      en: "Short is fine. One chosen breath becomes the center of the day."
+      en: "Short is fine. One breath, taken on purpose, becomes the center of the day."
     },
 
     /* --- mind mode: the meditation screen -------------------------------- */
     "med.title": { ko: "마음 명상", en: "Meditation" },
     "med.sub": { ko: "호흡에 머물고, 마음으로 돌아오는 시간", en: "Rest in your breath, return to your heart" },
-    "med.topicLabel": { ko: "무엇에 머물까요", en: "What shall we rest on" },
+    "med.topicLabel": { ko: "무엇에 머물까요", en: "What would you like to rest on?" },
     "med.topic.breath": { ko: "호흡", en: "Breath" },
     "med.topic.mindful": { ko: "마음챙김", en: "Mindfulness" },
     "med.topic.body": { ko: "바디스캔", en: "Body scan" },
     "med.topic.gratitude": { ko: "감사 묵상", en: "Gratitude" },
     "med.guide.breath": { ko: "숨이 들어오고 나가는 것을 알아차려요", en: "Notice the breath coming in and going out" },
     "med.guide.mindful": { ko: "떠오르는 생각을 밀어내지 말고 바라봐요", en: "Watch thoughts arrive without pushing them away" },
-    "med.guide.body": { ko: "머리부터 발끝까지 천천히 살펴봐요", en: "Move slowly from head to toe" },
+    "med.guide.body": { ko: "머리부터 발끝까지 천천히 살펴봐요", en: "Travel slowly from head to toe" },
     "med.guide.gratitude": { ko: "지금 감사한 것 하나를 마음에 담아요", en: "Hold one thing you are grateful for" },
     "med.durationLabel": { ko: "시간", en: "Length" },
     "med.min3": { ko: "3분", en: "3 min" },
@@ -114,7 +114,7 @@
     "med.breathCount": { ko: "{n}번째 호흡", en: "Breath {n}" },
     "med.remaining": { ko: "{time} 남음", en: "{time} left" },
     "med.doneTitle": { ko: "명상을 마쳤어요", en: "Meditation complete" },
-    "med.doneBody": { ko: "지금의 호흡과 마음을 그대로 안고 가요. 오늘의 명상이 기록됐어요.", en: "Carry this breath and this heart with you. Today's session is recorded." },
+    "med.doneBody": { ko: "지금의 호흡과 마음을 그대로 안고 가요. 오늘의 명상이 기록됐어요.", en: "Carry this breath and this heart with you. Today's meditation is noted." },
     "med.doneNote": { ko: "3분도 10분도 같은 마음이에요. 앉았다는 것만으로 충분해요.", en: "Three minutes or ten — the same heart. Sitting down was enough." },
     "med.again": { ko: "한 번 더", en: "Go again" },
     "med.routine": { ko: "루틴 보기", en: "See my routine" },
@@ -143,7 +143,7 @@
     "home.todoAllDone": { ko: "오늘의 루틴을 모두 채웠어요", en: "Today's routine is complete" },
     "home.todoProgress": { ko: "{done}/{total}", en: "{done}/{total}" },
     "home.moodPrompt": { ko: "지금 마음에 가까운 것을 눌러 주세요", en: "Tap what feels closest" },
-    "home.pickMoodFirst": { ko: "먼저 마음을 골라 주세요. 그 마음에 맞춰 드릴게요.", en: "Pick your heart first — I'll follow it." },
+    "home.pickMoodFirst": { ko: "먼저 마음을 골라 주세요. 그 마음에 맞춰 드릴게요.", en: "Choose how you feel first — I'll follow from there." },
     "home.weekVerse": { ko: "이번 주 묵상", en: "This week's reflection" },
 
     "mood.tired": { ko: "지침", en: "Tired" },
@@ -190,7 +190,7 @@
     "rosary.reset": { ko: "처음부터", en: "Start over" },
     "rosary.progress": { ko: "{cur} / {total}", en: "{cur} / {total}" },
     "rosary.note": { ko: "10알을 마치면 오늘의 묵주기도 1단이 자동으로 기록돼요.", en: "Finishing a decade records today's Rosary automatically." },
-    "rosary.decadeDone": { ko: "{n}단을 마쳤어요. 수고하셨어요.", en: "Decade {n} complete. Nicely done." },
+    "rosary.decadeDone": { ko: "{n}단을 마쳤어요. 수고하셨어요.", en: "Decade {n} complete. Stay here a moment." },
     "rosary.doneTitle": { ko: "5단을 모두 마쳤어요", en: "You have prayed all five decades" },
     "rosary.doneBody": { ko: "지금 이 마음을 주님께 그대로 맡겨 두세요. 오늘의 기도는 이미 마음 곁에 남아 있어요.", en: "Leave this heart with the Lord as it is. Today's prayer stays with you." },
     "rosary.doneAgain": { ko: "다시 기도하기", en: "Pray again" },
@@ -250,11 +250,12 @@
     "routine.title": { ko: "루틴 · Pi", en: "Routine & Pi" },
     "routine.streakLabel": { ko: "연속", en: "Streak" },
     "routine.dayUnit": { ko: "일", en: "days" },
+    "routine.dayUnitOne": { ko: "일", en: "day" },
     "routine.best": { ko: "최고 기록", en: "Best" },
     "routine.weekTitle": { ko: "최근 7일", en: "Last 7 days" },
     "routine.todayTitle": { ko: "오늘의 체크", en: "Today's check" },
     "routine.feedbackTitle": { ko: "흐름 피드백", en: "How your flow looks" },
-    "routine.fb.good": { ko: "아주 좋은 흐름이에요. 이 결을 오래 지켜 가요.", en: "This is a good flow. Keep this thread." },
+    "routine.fb.good": { ko: "아주 좋은 흐름이에요. 이 결을 오래 지켜 가요.", en: "This is a good flow. Keep it going." },
     "routine.fb.steady": { ko: "꾸준히 오고 계세요. 오늘 한 가지만 더 채워 볼까요?", en: "You've been steady. One more small thing today?" },
     "routine.fb.restart": { ko: "잠시 쉬어 갔네요. 오늘은 1분 기도부터 다시 시작해요.", en: "You rested for a while. Start again with one minute today." },
     "routine.fb.start": { ko: "오늘 첫걸음을 아직 안 뗐어요. 1분이면 충분해요.", en: "Today's first step is still waiting. One minute is enough." },
@@ -265,14 +266,14 @@
     "routine.fb.restartMind": { ko: "잠시 쉬어 갔네요. 오늘은 1분 호흡부터 다시 시작해요.", en: "You rested for a while. Start again with one minute of breathing." },
     "routine.fb.noneMind": { ko: "아직 기록이 없어요. 오늘 마음을 고르고 1분 호흡으로 시작해 보세요.", en: "No record yet. Pick your heart and begin with one minute of breathing." },
 
-    "pi.title": { ko: "Pi와 연결", en: "Connected to Pi" },
-    "pi.sub": { ko: "기도 기록은 내 계정에, 작은 감사는 투명하게.", en: "Your prayer record on your account, small thanks given transparently." },
+    "pi.title": { ko: "Pi와 연결", en: "Pi connection" },
+    "pi.sub": { ko: "기도 기록은 내 계정에, 작은 감사는 투명하게.", en: "Your prayer record stays with your account; small thanks are given openly." },
     "pi.demo": { ko: "데모 모드", en: "Demo mode" },
     "pi.piBrowser": { ko: "Pi Browser 감지됨", en: "Pi Browser detected" },
     "pi.connect": { ko: "Pi로 로그인", en: "Sign in with Pi" },
     "pi.connecting": { ko: "연결 중…", en: "Connecting…" },
     "pi.connectedAs": { ko: "Pi 계정", en: "Pi account" },
-    "pi.demoUser": { ko: "pi 데모 파이오니어", en: "pi demo pioneer" },
+    "pi.demoUser": { ko: "pi 데모 파이오니어", en: "demo-pioneer" },
     "pi.logout": { ko: "연결 해제", en: "Disconnect" },
     "pi.offerTitle": { ko: "감사 봉헌", en: "Gratitude offering" },
     "pi.offerDesc": { ko: "마음에 남은 감사만큼 작은 Pi를 봉헌해 보세요. 봉헌 내역은 투명하게 남습니다.", en: "Offer a small amount of Pi for the thanks you carry. Every offering is recorded openly." },
@@ -304,11 +305,11 @@
     "pi.demoHint": { ko: "일반 브라우저에서는 안전한 데모 시뮬레이션으로 동작해요.", en: "In a normal browser this runs as a safe demo simulation." },
     "pi.modeLive": { ko: "Pi Browser · 실결제", en: "Pi Browser · live" },
     "pi.modeDemoPay": { ko: "Pi Browser · 데모", en: "Pi Browser · demo" },
-    "pi.subMind": { ko: "마음의 기록은 내 계정에, 작은 응원은 투명하게.", en: "Your mind record on your account, small support given transparently." },
+    "pi.subMind": { ko: "마음의 기록은 내 계정에, 작은 응원은 투명하게.", en: "Your mind record stays with your account; small support is given openly." },
     "pi.offerTitleMind": { ko: "마음 돌봄 응원", en: "Mind care support" },
     "pi.offerDescMind": {
       ko: "오늘의 마음 돌봄을 함께 이어가고 싶다면 작은 Pi로 응원해 주세요. 응원 내역은 투명하게 남습니다.",
-      en: "If you would like this mind care to keep going, send a small Pi of support. Every contribution is recorded openly."
+      en: "If this mind care has been good to you, you can send a little Pi to keep it going. Every contribution is recorded openly."
     },
     "pi.memoPlaceholderMind": { ko: "오늘 마음에 남은 것", en: "What stayed with me today" },
     "pi.offerBtnMind": { ko: "Pi로 응원하기", en: "Support with Pi" },
@@ -325,11 +326,11 @@
     "challenge.eyebrow": { ko: "마음 챌린지 · Pi 리워드", en: "Heart challenge · Pi reward" },
     "challenge.pool": {
       ko: "참여 Pi는 챌린지 리워드 풀에 모여, 매일 루틴을 완주한 분들에게 보너스와 함께 돌아갑니다.",
-      en: "Joining Pi gathers in the Challenge Reward Pool and returns — stake plus a completion bonus — to everyone who finishes their daily routine."
+      en: "Joining Pi gathers into the Challenge Reward Pool and comes back — your stake plus a completion bonus — to everyone who finishes their daily routine."
     },
     "challenge.note": {
       ko: "청구한 리워드는 앱 지갑에서 A2U로 지급될 예정이에요.",
-      en: "Claimed rewards will be paid out to your Pi wallet via A2U."
+      en: "A claimed reward is paid to your Pi wallet via A2U."
     },
     "challenge.summary": { ko: "완주 {done}회 · 지급 대기 {pi} Pi", en: "{done} finished · {pi} Pi pending" },
     "challenge.summaryDone": { ko: "완주 {done}회", en: "{done} finished" },
@@ -341,7 +342,7 @@
     "challenge.flag.claimed": { ko: "청구 완료", en: "Claimed" },
     "challenge.join": { ko: "{n} Pi로 참여하기", en: "Join with {n} Pi" },
     "challenge.joining": { ko: "결제 확인 중…", en: "Confirming payment…" },
-    "challenge.joined": { ko: "{name}에 참여했어요. 오늘부터 {days}일이에요.", en: "Joined {name}. {days} days start today." },
+    "challenge.joined": { ko: "{name}에 참여했어요. 오늘부터 {days}일이에요.", en: "You've joined {name}. Your {days} days begin today." },
     "challenge.joinDemo": { ko: "데모 모드로 챌린지에 참여했어요 (실제 결제 없음)", en: "Challenge joined in demo mode (no real payment)" },
     "challenge.joinCancelled": { ko: "참여 결제가 취소되었어요", en: "Join payment cancelled" },
     "challenge.joinFailed": { ko: "참여 결제를 마치지 못했어요. 잠시 후 다시 시도해 주세요.", en: "The join payment did not complete. Please try again shortly." },
@@ -352,8 +353,8 @@
     "challenge.checkIn": { ko: "오늘 루틴 인증하기", en: "Check in today's routine" },
     "challenge.checkInDone": { ko: "오늘 인증 완료 ✓", en: "Checked in today ✓" },
     "challenge.checkInAgain": { ko: "오늘은 이미 인증했어요. 내일 또 만나요.", en: "You're checked in for today. See you tomorrow." },
-    "challenge.checkInToast": { ko: "오늘 인증을 남겼어요 ({done}/{days})", en: "Today is checked in ({done}/{days})" },
-    "challenge.completeToast": { ko: "{name} 완주! 리워드를 청구할 수 있어요.", en: "{name} complete! Your reward is ready to claim." },
+    "challenge.checkInToast": { ko: "오늘 인증을 남겼어요 ({done}/{days})", en: "Checked in for today ({done}/{days})" },
+    "challenge.completeToast": { ko: "{name} 완주! 리워드를 청구할 수 있어요.", en: "{name} is complete. Your reward is ready to claim." },
     "challenge.claim": { ko: "리워드 청구하기 ({n} Pi)", en: "Claim reward ({n} Pi)" },
     "challenge.claimToast": { ko: "리워드 {n} Pi를 청구했어요. A2U 지급을 기다립니다.", en: "Claimed {n} Pi. Your A2U payout is pending." },
     "challenge.claimed": { ko: "리워드 청구 완료 · A2U 지급 대기", en: "Reward claimed · A2U payout pending" },
@@ -365,7 +366,7 @@
     "minute.step": { ko: "{n} / {total}", en: "{n} / {total}" },
     "minute.remaining": { ko: "{s}초", en: "{s}s" },
     "minute.doneTitle": { ko: "1분을 마쳤어요", en: "One minute, complete" },
-    "minute.doneBody": { ko: "짧아도 괜찮아요. 오늘의 기도가 하루의 중심이 됩니다.", en: "Short is fine. Today's prayer becomes the center of the day." },
+    "minute.doneBody": { ko: "짧아도 괜찮아요. 오늘의 기도가 하루의 중심이 됩니다.", en: "Short is fine. This prayer becomes the center of the day." },
     "minute.close": { ko: "닫기", en: "Close" },
     "minute.finish": { ko: "마치기", en: "Finish" },
     "minute.voice": { ko: "귀로 듣기", en: "Listen" },
@@ -376,7 +377,7 @@
     "common.today": { ko: "오늘", en: "Today" },
     "common.pi": { ko: "Pi", en: "Pi" },
     "common.settings": { ko: "설정", en: "Settings" },
-    "common.langSwitch": { ko: "English로 보기", en: "한국어로 보기" },
+    "common.langSwitch": { ko: "English로 보기", en: "Switch to Korean" },
     "common.footer": { ko: "SoulSync · Pi Next Hackathon MVP", en: "SoulSync · Pi Next Hackathon MVP" },
     "common.privacy": { ko: "개인정보처리방침", en: "Privacy Policy" }
   };
@@ -388,11 +389,11 @@
       label: { ko: "지침", en: "Tired" },
       message: {
         ko: "오늘은 마음이 조금 지쳐 있네요. 게을러서가 아니라, 오래 참아 왔기 때문이에요. 1분만 숨을 고르고 수고한 나를 위해 짧은 기도를 드려 보세요.",
-        en: "Your heart is tired today. Not because you are lazy — because you have carried a lot for a long time. Breathe for one minute and offer a short prayer for the part of you that kept going."
+        en: "Your heart is tired today. Not because you are lazy, but because you have carried a lot for a long time. Take one minute to breathe, and offer a short prayer for the part of you that kept going."
       },
       mindMessage: {
         ko: "오늘은 마음이 조금 지쳐 있네요. 게을러서가 아니라, 오래 애써 왔기 때문이에요. 1분만 숨을 고르고 수고한 나에게 다정한 말 한마디를 건네 보세요.",
-        en: "Your heart is tired today. Not because you are lazy — because you have carried a lot for a long time. Breathe for one minute and say something kind to the part of you that kept going."
+        en: "Your heart is tired today. Not because you are lazy, but because you have carried a lot for a long time. Take one minute to breathe, and say something kind to the part of you that kept going."
       }
     },
     {
@@ -412,11 +413,11 @@
       label: { ko: "평온", en: "Calm" },
       message: {
         ko: "평온한 날이네요. 이런 날은 작은 감사 하나를 발견하기 좋아요. 오늘 나에게 선한 것을 하나 찾아 두면 마음의 중심이 더 단단해집니다.",
-        en: "A calm day. These are good days for noticing one small gift. Name one good thing from today and your center will hold a little steadier."
+        en: "A calm day. These are good days for noticing one small gift. Name one good thing from today, and your center will hold a little steadier."
       },
       mindMessage: {
         ko: "평온한 날이네요. 이런 날은 작은 감사 하나를 발견하기 좋아요. 오늘 나에게 좋았던 것을 하나 찾아 두면 마음의 중심이 더 단단해집니다.",
-        en: "A calm day. These are good days for noticing one small gift. Name one good thing from today and your center will hold a little steadier."
+        en: "A calm day. These are good days for noticing one small gift. Name one good thing from today, and your center will hold a little steadier."
       }
     },
     {
@@ -542,7 +543,7 @@
           name: { ko: "예수 성전 봉헌", en: "The Presentation" },
           meditation: {
             ko: "봉헌은 내가 가진 것을 기꺼이 내려놓는 일임을 기억합니다.",
-            en: "To present is to set down what I hold, willingly."
+            en: "I remember that to offer is to set down what I hold, willingly."
           }
         },
         {
@@ -803,7 +804,7 @@
     {
       text: {
         ko: "오늘 느낀 것은 그냥 느낀 채로 두어도 괜찮아요.",
-        en: "What you felt today may simply be left as it was felt."
+        en: "What you felt today can be left exactly as it is."
       }
     },
     {
@@ -895,9 +896,9 @@
         },
         action: {
           ko: "손바닥을 무릎에 두고 4초 들이쉬고 6초 내쉬기를 다섯 번 해 보세요. 그다음 걱정 하나를 적고 옆에 “지금은 여기까지”라고 써 보세요.",
-          en: "Rest your palms on your knees: breathe in for four, out for six, five times. Then write one worry down and beside it write “this is as far as it goes for now.”"
+          en: "Rest your palms on your knees: breathe in for four, out for six, five times. Then write one worry down and beside it write “This is as far as it goes for now.”"
         },
-        line: { ko: "아직 오지 않은 일은, 아직 내 몫이 아니에요.", en: "What has not happened yet is not yours to carry yet." },
+        line: { ko: "아직 오지 않은 일은, 아직 내 몫이 아니에요.", en: "What has not happened yet is not yours to carry." },
         topic: "breath"
       },
       verse: "peace",
@@ -953,7 +954,7 @@
           ko: "지금 떠오르는 한 사람에게 짧은 안부를 보내 보세요. 그리고 그 사람을 10초만 마음에 담아 보세요.",
           en: "Send one short hello to the person who just came to mind. Then hold them in your heart for ten seconds."
         },
-        line: { ko: "연결은 가까이 있지 않아도 만들어질 수 있어요.", en: "Connection can be made without being close." },
+        line: { ko: "연결은 가까이 있지 않아도 만들어질 수 있어요.", en: "Connection can be made from a distance." },
         topic: "gratitude"
       },
       verse: "lonely",
@@ -1383,19 +1384,19 @@
   var CHALLENGES = [
     {
       id: "week", days: 7, emoji: "🌱", cost: 0.1, reward: 0.11, bonus: 10,
-      name: { ko: "1주 작은 마음 챌린지", en: "1-week small heart challenge" },
+      name: { ko: "1주 작은 마음 챌린지", en: "1-Week Small Heart" },
       desc: { ko: "일주일 동안 하루 한 번, 작은 루틴 하나.",
         en: "One small routine a day for a week." }
     },
     {
       id: "fortnight", days: 14, emoji: "🌿", cost: 0.3, reward: 0.35, bonus: 17,
-      name: { ko: "2주 깊은 호흡 챌린지", en: "2-week deep breath challenge" },
+      name: { ko: "2주 깊은 호흡 챌린지", en: "2-Week Deep Breath" },
       desc: { ko: "보름 동안 호흡을 깊게, 하루를 천천히.",
-        en: "Fifteen days of deeper breath and a slower day." }
+        en: "Two weeks of deeper breath and slower days." }
     },
     {
       id: "month", days: 30, emoji: "🌳", cost: 0.5, reward: 0.6, bonus: 20,
-      name: { ko: "한 달 라이프 케어 챌린지", en: "One-month life care challenge" },
+      name: { ko: "한 달 라이프 케어 챌린지", en: "One-Month Life Care" },
       desc: { ko: "한 달 동안 삶의 리듬을 함께 돌봐요.",
         en: "A whole month of caring for the rhythm of your life." }
     }

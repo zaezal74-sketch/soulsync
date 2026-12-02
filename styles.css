@@ -319,7 +319,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
     radial-gradient(120% 46% at 50% -6%, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, 0) 62%),
     radial-gradient(80% 40% at 88% 4%, rgba(224, 198, 160, .18) 0%, rgba(224, 198, 160, 0) 70%);
 }
-.view.is-active { display: block; animation: rise .28s cubic-bezier(.2, .7, .3, 1) both; }
+.view.is-active { display: block; animation: viewIn .22s cubic-bezier(.22, .61, .36, 1) both; }
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
 
 /* The coach owns its own scroll area: the thread scrolls and the composer sits
    below it, so no reply can slip underneath the input row. */
@@ -334,7 +338,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-  animation: rise .28s cubic-bezier(.2, .7, .3, 1) both;
+  animation: viewIn .22s cubic-bezier(.22, .61, .36, 1) both;
 }
 
 @keyframes rise {
@@ -451,6 +455,7 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
   margin: 2px 1px 16px;
 }
 .mood-chip {
+  position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 5px;
   padding: 12px 6px 10px;
   border-radius: 16px;
@@ -1619,7 +1624,7 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
   display: flex; align-items: flex-end; justify-content: center;
   background: rgba(36, 28, 58, .42);
   backdrop-filter: blur(6px);
-  animation: fade .2s ease both;
+  animation: fade .18s ease both;
 }
 .sheet-overlay[hidden] { display: none; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -1636,7 +1641,7 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
   border-radius: 28px 28px 0 0;
   padding: 8px 20px var(--sheet-pad-b);
   box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, .5);
-  animation: slideUp .3s cubic-bezier(.2, .8, .3, 1) both;
+  animation: slideUp .22s cubic-bezier(.22, .68, .28, 1) both;
 }
 @media (min-width: 760px) {
   /* A desktop sheet floats 24px above the window edge, so it needs no
@@ -1765,7 +1770,7 @@ body[data-mode="catholic"] [data-mode-only="mind"] { display: none !important; }
   letter-spacing: -.01em;
   color: var(--ink-2);
   text-align: center;
-  transition: color .18s ease, background .2s ease, box-shadow .2s ease;
+  transition: color .18s ease, background .2s ease, box-shadow .2s ease, transform .16s ease;
 }
 .mode-opt .mode-ico { flex: 0 0 auto; font-size: 12px; line-height: 1; opacity: .95; }
 .mode-opt.is-active {
@@ -1824,7 +1829,7 @@ body[data-mode="mind"][data-hero="evening"] { --hero-photo: url("assets/hero-min
   background: rgba(38, 28, 63, .26);
   -webkit-backdrop-filter: blur(6px) saturate(112%);
   backdrop-filter: blur(6px) saturate(112%);
-  animation: fade .24s ease both;
+  animation: fade .18s ease both;
 }
 .welcome-overlay[hidden] { display: none; }
 /* While the welcome is up, the page behind it stays put. */
@@ -1848,7 +1853,7 @@ body.welcome-open { overflow: hidden; }
   box-shadow:
     0 1px 0 rgba(255, 255, 255, .9) inset,
     0 34px 70px -32px rgba(38, 24, 68, .62);
-  animation: welcomeIn .3s cubic-bezier(.2, .8, .3, 1) both;
+  animation: welcomeIn .24s cubic-bezier(.22, .68, .28, 1) both;
   scrollbar-width: none;
 }
 .welcome-panel::-webkit-scrollbar { display: none; }
@@ -2222,6 +2227,116 @@ body.welcome-open { overflow: hidden; }
   .rosary-controls .chip-btn { padding: 0 4px; gap: 3px; font-size: 11px; }
   .rosary-controls .bgm-chip { min-width: 40px; padding: 0 3px; }
 }
+
+/* ====================================================== touch & transitions
+   The hand gets an answer everywhere it lands: a soft light that blooms from
+   the point of the press, one short pulse on whatever a tap just changed, and
+   transitions short enough (180–240ms) that a screen change reads as a breath
+   rather than a wait. All of it is decoration over the same DOM — no control
+   changes size or spacing — so nothing on the page moves because something was
+   touched, at 360, 390 or 430px. The prefers-reduced-motion rule at the bottom
+   of this file removes every part of it. */
+
+/* -- the light under a press: app.js drops it where the finger landed ----- */
+.ripple-host { position: relative; overflow: hidden; }
+.tap-ripple {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, .52) 0%,
+    rgba(186, 152, 238, .26) 44%,
+    rgba(186, 152, 238, 0) 72%);
+  transform: scale(.22);
+  animation: tapRipple .52s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+@keyframes tapRipple {
+  0% { transform: scale(.22); opacity: .85; }
+  55% { opacity: .4; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+/* -- the chip just chosen breathes outward once ------------------------- */
+.mood-chip.is-bloom::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: chipBloom .66s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+@keyframes chipBloom {
+  0% { box-shadow: 0 0 0 0 rgba(124, 92, 186, .42); opacity: 1; }
+  100% { box-shadow: 0 0 0 13px rgba(124, 92, 186, 0); opacity: 0; }
+}
+
+/* -- a routine row just ticked: the wash, then the tick landing ---------- */
+.todo-item.is-just-on { animation: rowLight .62s ease-out; }
+.todo-item.is-just-on .check { animation: tickIn .46s cubic-bezier(.2, .8, .3, 1); }
+.todo-item.is-just-off .check { animation: tickOff .32s ease; }
+@keyframes rowLight {
+  0% { background: rgba(124, 92, 186, .13); }
+  100% { background: transparent; }
+}
+@keyframes tickIn {
+  0% { transform: scale(.7); }
+  58% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+@keyframes tickOff {
+  0% { transform: scale(1); }
+  42% { transform: scale(.86); }
+  100% { transform: scale(1); }
+}
+
+/* -- the bead just offered takes the gold, and the decade that closed ---- */
+.bead-row span.is-flash {
+  background: linear-gradient(180deg, #ffe9bd, #e8bd6c 55%, #c7973f);
+  box-shadow:
+    0 1px 0 rgba(255, 250, 235, .9) inset,
+    0 0 0 1px rgba(184, 138, 54, .45),
+    0 0 12px rgba(224, 184, 114, .7);
+  animation: beadLit .68s cubic-bezier(.2, .8, .3, 1);
+}
+@keyframes beadLit {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(224, 184, 114, .9); }
+  24% { transform: scale(1.04, 1.9); }
+  62% { transform: scale(1, 1.2); box-shadow: 0 0 10px 1px rgba(224, 184, 114, .5); }
+  100% { transform: scale(1); }
+}
+.decade-dots span.is-flash { animation: dotLit .72s cubic-bezier(.2, .8, .3, 1); }
+@keyframes dotLit {
+  0% { box-shadow: 0 0 0 0 rgba(150, 112, 42, .5); }
+  46% {
+    box-shadow: 0 0 0 7px rgba(150, 112, 42, .14), 0 0 10px rgba(224, 184, 114, .75);
+    transform: scale(1.35);
+  }
+  100% { box-shadow: 0 0 0 0 rgba(150, 112, 42, 0); transform: scale(1); }
+}
+
+/* -- the next prayer arrives rather than appears ------------------------- */
+.prayer-text.is-arriving { animation: prayArrive .32s cubic-bezier(.22, .61, .36, 1) both; }
+@keyframes prayArrive {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* -- the tab or mode that has just become the current one --------------- */
+.mode-opt.is-just-set { animation: setPulse .44s cubic-bezier(.2, .8, .3, 1); }
+.tab.is-just-set svg { animation: setPulse .42s cubic-bezier(.2, .8, .3, 1); }
+@keyframes setPulse {
+  0% { transform: scale(.94); }
+  55% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+/* -- the quiet controls that had no answer of their own before ---------- */
+.icon-btn { transition: transform .14s ease, background .2s ease, border-color .2s ease; }
+.icon-btn:active { transform: scale(.92); }
+.seg:active { transform: scale(.97); }
+.med-dur:active { transform: scale(.96); }
+.amount-chip:active { transform: scale(.97); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

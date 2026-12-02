@@ -128,6 +128,12 @@
 
   /* ----------------------------------------------------------- rosary state */
   var rosary = window.SS_ROSARY.create(state.rosary.mystery);
+  // Two small memories for the rosary screen: the bead that was just offered
+  // and the decade that was just finished. Both are lit once when the screen
+  // is drawn again, then forgotten, so only a real step ever glows.
+  var beadFlash = null;   // { decade, bead }
+  var decadeFlash = null; // decade index
+  var lastPrayerIndex = -1;
   // paused keeps its place: the step, the elapsed time and the voice stay put
   // until ▶ carries on from there.
   var auto = { on: false, timer: null, elapsed: 0, duration: 0, paused: false };
@@ -156,7 +162,7 @@
       "beadBtnLabel", "autoBtn", "voiceBtn", "voicePanel", "voiceGender", "voicePace",
       "bgmBtn", "bgmState", "resetBtn", "focusBtn", "rosaryDone",
       "doneAgainBtn", "doneRoutineBtn", "coachThread", "coachChips", "coachInput",
-      "coachSend", "streakValue", "bestValue", "weekGrid", "routineTodayList",
+      "coachSend", "streakValue", "streakUnit", "bestValue", "bestUnit", "weekGrid", "routineTodayList",
       "challengeSummary", "challengeList", "routineFeedback", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn",
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentList",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
@@ -177,6 +183,59 @@
 
   function buzz(ms) {
     try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) { /* ignore */ }
+  }
+
+  /* ----------------------------------------------------------- touch polish */
+  /* Decoration only: a soft light where the finger landed, and one short pulse
+     on whatever a tap just changed. Nothing here decides what a tap does, and
+     none of it runs when the reader has asked the system for less motion. */
+  var reducedMotion = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function motionOK() { return !reducedMotion; }
+
+  // Controls whose own look does not change under a tap: the light gives the
+  // thumb an answer. The mood chips and routine rows are not on this list —
+  // they re-draw themselves and answer with a pulse of their own below.
+  var RIPPLE_TARGETS = ".tab, .mode-opt, .mode-card, .seg, .med-dur, .quick-chip, " +
+    ".amount-chip, .vseg, .btn, .chip-btn, .step-jump, .bead-btn, .icon-btn, " +
+    ".help-btn, .lang-toggle, .welcome-close, .text-link";
+
+  function spawnRipple(node, x, y) {
+    var rect = node.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    if (!node.classList.contains("ripple-host")) node.classList.add("ripple-host");
+    var size = Math.max(rect.width, rect.height) * 2.4;
+    var dot = document.createElement("span");
+    dot.className = "tap-ripple";
+    dot.setAttribute("aria-hidden", "true");
+    dot.style.width = size + "px";
+    dot.style.height = size + "px";
+    dot.style.left = (x - rect.left - size / 2) + "px";
+    dot.style.top = (y - rect.top - size / 2) + "px";
+    node.appendChild(dot);
+    window.setTimeout(function () {
+      if (dot.parentNode) dot.parentNode.removeChild(dot);
+    }, 560);
+  }
+
+  // Re-start a one-shot class on a node: remove, reflow, add — the same trick
+  // the bead button uses for its flash. Timers here never touch app state.
+  function flash(node, cls, ms) {
+    if (!node || !motionOK()) return;
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+    window.setTimeout(function () { node.classList.remove(cls); }, ms || 620);
+  }
+
+  // The row that was just ticked exists twice (home and routine); only the one
+  // on screen can be seen, but both are redrawn, so both take the pulse.
+  function flashTodo(key, on) {
+    [el.todoList, el.routineTodayList].forEach(function (list) {
+      if (!list) return;
+      flash(list.querySelector('[data-todo="' + key + '"]'), on ? "is-just-on" : "is-just-off", 640);
+    });
   }
 
   /* ------------------------------------------------------------- date logic */
@@ -303,6 +362,7 @@
     renderHeader();
     renderHome();
     renderRoutine();
+    flashTodo(key, !!day[key]);
   }
 
   function renderHeader() {
@@ -412,6 +472,8 @@
     save();
     buzz(8);
     renderHome();
+    // The chosen chip breathes once: the answer lands before the message does.
+    flash(el.moodChips.querySelector('[data-mood="' + key + '"]'), "is-bloom", 660);
     var mood = null;
     D.moods.forEach(function (m) { if (m.key === key) mood = m; });
     if (mood && mode === "catholic") {
@@ -491,6 +553,8 @@
   function jumpStep(delta) {
     var target = rosary.index + delta;
     if (target < 0 || target > rosary.total) return;
+    beadFlash = null;
+    decadeFlash = null;
     stopSpeech();
     rosary.setIndex(target);
     auto.elapsed = 0;
@@ -553,10 +617,14 @@
     // decade dots
     var statuses = rosary.decadeStatus();
     el.decadeDots.innerHTML = "";
-    statuses.forEach(function (st) {
+    statuses.forEach(function (st, idx) {
       var s = document.createElement("span");
       if (st === "done") s.className = "is-done";
       if (st === "current") s.className = "is-current";
+      if (decadeFlash === idx) {
+        s.className += " is-flash";
+        decadeFlash = null;
+      }
       el.decadeDots.appendChild(s);
     });
 
@@ -568,6 +636,12 @@
       var dot = document.createElement("span");
       if (b <= beadsDone) dot.className = "is-done";
       else if (step && step.kind === "hailMary" && step.bead === b && step.decade !== null) dot.className = "is-now";
+      // The bead just offered takes the light once, so a thumb can see where the
+      // prayer has arrived even while the words say something new.
+      if (beadFlash && beadFlash.decade === curDecade && beadFlash.bead === b) {
+        if (b <= beadsDone) dot.className += " is-flash";
+        beadFlash = null;
+      }
       el.beads.appendChild(dot);
     }
 
@@ -597,6 +671,13 @@
       el.beadBtn.disabled = false;
       el.beadBtnLabel.textContent = data.meditation ? t("rosary.beadBtnMed") : t("rosary.beadBtn");
       el.rosaryDone.hidden = true;
+    }
+
+    // The words arrive rather than appear: one short fade, and only when the
+    // prayer itself changed — a settings tap must not disturb the text.
+    if (rosary.index !== lastPrayerIndex) {
+      lastPrayerIndex = rosary.index;
+      flash(el.prayerText, "is-arriving", 340);
     }
 
     // A paused session keeps the bar exactly where it stopped; it only snaps to
@@ -658,6 +739,13 @@
   function advanceRosary(manual) {
     var before = rosary.step;
     if (!before) return;
+
+    // Remember what has just been prayed, so the row can light that bead (or
+    // that decade's dot) once when it is drawn again.
+    if (before.kind === "hailMary" && before.decade !== null && before.bead) {
+      beadFlash = { decade: before.decade, bead: before.bead };
+    }
+    if (before.kind === "fatima") decadeFlash = before.decade;
 
     rosary.next();
     buzz(6);
@@ -1254,6 +1342,8 @@
     stopAuto();
     stopSpeech();
     auto.elapsed = 0;
+    beadFlash = null;
+    decadeFlash = null;
     state.rosary.mystery = key;
     save();
     rosary = window.SS_ROSARY.create(key);
@@ -1264,6 +1354,8 @@
     stopAuto();
     stopSpeech();
     auto.elapsed = 0;
+    beadFlash = null;
+    decadeFlash = null;
     rosary.reset();
     renderRosary();
   }
@@ -1784,6 +1876,9 @@
     var streak = currentStreak();
     el.streakValue.textContent = streak;
     el.bestValue.textContent = state.best;
+    // "1 days" reads wrong in English; the label follows the number.
+    if (el.streakUnit) el.streakUnit.textContent = t(streak === 1 ? "routine.dayUnitOne" : "routine.dayUnit");
+    if (el.bestUnit) el.bestUnit.textContent = t(state.best === 1 ? "routine.dayUnitOne" : "routine.dayUnit");
 
     renderChallenges();
 
@@ -2307,6 +2402,7 @@
       tabs[j].classList.toggle("is-active", on);
       if (on) tabs[j].setAttribute("aria-current", "page");
       else tabs[j].removeAttribute("aria-current");
+      if (on) flash(tabs[j], "is-just-set", 420);
     }
     el.appMain.classList.toggle("is-coach", name === "coach");
     el.appMain.scrollTop = 0;
@@ -2334,6 +2430,7 @@
       btns[i].classList.toggle("is-active", on);
       btns[i].setAttribute("aria-selected", on ? "true" : "false");
       btns[i].tabIndex = on ? 0 : -1;
+      if (on) flash(btns[i], "is-just-set", 460);
     }
   }
 
@@ -2725,6 +2822,15 @@
         paintHeroSlot();
       }
     });
+
+    // The soft light under every tap. One delegated listener, captured before
+    // the tap's own work runs, so the glow starts with the press.
+    document.addEventListener("pointerdown", function (e) {
+      if (!motionOK() || (e.button && e.button > 0)) return;
+      var node = e.target && e.target.closest ? e.target.closest(RIPPLE_TARGETS) : null;
+      if (!node || node.disabled || node.getAttribute("aria-disabled") === "true") return;
+      spawnRipple(node, e.clientX, e.clientY);
+    }, { passive: true });
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
