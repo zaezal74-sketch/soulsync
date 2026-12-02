@@ -897,7 +897,7 @@
       u.lang = code;
       u.rate = profile.rate;
       u.pitch = profile.pitch;
-      u.volume = 0.95;
+      u.volume = 0.65; // under the pad, never a jump scare in a quiet room
       var v = profile.voice || pickVoice(code, profile.gender);
       if (v) u.voice = v;
       liveUtterance = u;
@@ -909,13 +909,20 @@
   // Most Android phones (Samsung Internet, KakaoTalk's in-app browser) offer a
   // single Korean voice through speechSynthesis, so a prayer came out in a
   // high, storybook register whatever gender was chosen. These recorded files
-  // carry the calm voice itself — one set per gender — and an HTMLAudioElement
-  // plays them even where speechSynthesis does not exist at all. Everything
-  // else — English, or a file that will not load — falls back to the device
-  // voice as before.
+  // carry the calm voice itself — one set per gender, in every language the
+  // app speaks — and an HTMLAudioElement plays them even where speechSynthesis
+  // does not exist at all. A file that will not load still falls back to the
+  // device voice as before.
   var PRAYER_AUDIO = {
-    dir: { male: "audio/ko-male/", female: "audio/ko-female/" },
-    pace: { slow: 0.95, normal: 1.08, fast: 1.25 }
+    dir: {
+      ko: { male: "audio/ko-male/", female: "audio/ko-female/" },
+      en: { male: "audio/en-male/", female: "audio/en-female/" }
+    },
+    pace: { slow: 0.95, normal: 1.08, fast: 1.25 },
+    // The recordings are mastered loud. Under the church organ (0.115) and the
+    // meditation pad they should sit as one voice in the room, not arrive on
+    // top of the reader: the user asked for "기본 볼륨을 좀 낮춰죠".
+    volume: 0.6
   };
   // One <audio> for every recorded prayer: made on first use, then kept for the
   // life of the page. A phone hands playback to the element a tap started;
@@ -927,11 +934,15 @@
   var prayerAudioReq = 0;       // one id per request, so a stale event is ignored
 
   function recordedVoiceOn() {
-    return lang === "ko";
+    return lang === "ko" || lang === "en";
   }
 
+  // The recording follows the language the app is showing and the voice the
+  // reader chose: EN + 남성 plays audio/en-male/, EN + 여성 audio/en-female/,
+  // and the Korean pairs stay exactly as they were.
   function prayerAudioDir() {
-    return PRAYER_AUDIO.dir[state.settings.voiceGender] || PRAYER_AUDIO.dir.female;
+    var set = PRAYER_AUDIO.dir[lang] || PRAYER_AUDIO.dir.ko;
+    return set[state.settings.voiceGender] || set.female;
   }
 
   function prayerAudioRate() {
@@ -979,6 +990,7 @@
     try { a = new Audio(); } catch (e) { return null; }
     if (!a || typeof a.play !== "function") return null;
     a.preload = "auto";
+    a.volume = PRAYER_AUDIO.volume;
     a.addEventListener("loadedmetadata", function () {
       try { a.playbackRate = prayerAudioRate(); } catch (e) { /* ignore */ }
       fitStepToRecording(a);
@@ -1027,6 +1039,7 @@
     prayerAudioOnFail = onFail || null;
     try {
       a.src = prayerAudioDir() + name + ".mp3";
+      a.volume = PRAYER_AUDIO.volume;
       a.playbackRate = prayerAudioRate();
       var started = a.play();
       if (started && typeof started.catch === "function") {

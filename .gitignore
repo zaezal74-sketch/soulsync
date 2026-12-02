@@ -5,3 +5,4 @@ tests/
 .DS_Store
 tools/.phrase-tmp/
 __pycache__/
+tools/.en-phrase-tmp/
