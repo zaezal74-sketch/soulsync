@@ -1004,7 +1004,10 @@
     if (name && String(a.src).indexOf(name + ".mp3") === -1) return null;
     if (prayerIntroPending) return a;
     if (!a.paused) return a;
-    if (a.ended) return a;
+    // A recording that has run to its last word has nothing left to keep while a
+    // session is running (only the breath before the next bead). Outside a
+    // session, a pace tap should read the prayer again so the change is heard.
+    if (a.ended) return auto.on ? a : null;
     return (a.currentTime || 0) > 0.05 ? a : null;
   }
 

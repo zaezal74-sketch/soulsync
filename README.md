@@ -229,7 +229,7 @@ projects/soulsync/
 for f in data.js rosary.js coach.js pi-adapter.js app.js; do node --check "$f"; done   # 문법 검사
 node tests/smoke.test.js                                                               # 113개 항목 통과
 node tests/organ-intro.test.js                                                         # 오르간 인트로 10개 항목 통과
-node tests/voice-pace.test.js                                                          # 기도 중 빠르기 변경 6개 항목 통과
+node tests/voice-pace.test.js                                                          # 기도 중 빠르기 변경 7개 항목 통과
 node tests/pi-browser.test.js                                                          # Pi Browser 7개 시나리오 13개 항목 통과
 node tests/api-pi.test.js                                                              # api/pi 핸들러 19개 항목 통과
 ```
