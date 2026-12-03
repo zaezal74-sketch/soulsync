@@ -214,6 +214,7 @@ projects/soulsync/
 ├── api/pi/             # Vercel 결제 승인 서버 (approve·complete·incomplete·reward)
 ├── tests/smoke.test.js # jsdom 기반 스모크 테스트 (선택)
 ├── tests/organ-intro.test.js # 오르간이 먼저 1초 깔리고 목소리가 들어오는지 (선택)
+├── tests/voice-pace.test.js # 기도 중 빠르기를 바꿔도 처음으로 돌아가지 않는지 (선택)
 ├── tests/pi-browser.test.js # Pi Browser + 정적 호스팅 폴백 시나리오 테스트 (선택)
 ├── tests/api-pi.test.js # api/pi 핸들러 단위 테스트(가짜 req/res·fetch, 선택)
 ├── README.md
@@ -228,11 +229,13 @@ projects/soulsync/
 for f in data.js rosary.js coach.js pi-adapter.js app.js; do node --check "$f"; done   # 문법 검사
 node tests/smoke.test.js                                                               # 113개 항목 통과
 node tests/organ-intro.test.js                                                         # 오르간 인트로 10개 항목 통과
+node tests/voice-pace.test.js                                                          # 기도 중 빠르기 변경 6개 항목 통과
 node tests/pi-browser.test.js                                                          # Pi Browser 7개 시나리오 13개 항목 통과
 node tests/api-pi.test.js                                                              # api/pi 핸들러 19개 항목 통과
 ```
 
 - `node --check`: 5개 JS 파일 모두 통과
+- `tests/voice-pace.test.js`: 가짜 오디오 요소의 재생 위치가 벽시계를 따라 흐르게 두고, 기도를 5초 넘게 읽은 뒤 느림→보통→빠름→느림으로 바꿔도 ① 같은 녹음이 같은 자리(`currentTime`)에서 이어지고 처음으로 돌아가지 않으며 ② `playbackRate`만 바뀌고 ③ 남은 타이머(`duration - elapsed`)가 `(duration - currentTime) / 새 속도 + 1.2`초와 일치해 음성과 타이머가 같은 순간에 끝나고 ④ 오르간 1초를 기다리는 중·일시정지 중에 바꿔도 다시 틀지 않는지 확인
 - `tests/pi-browser.test.js`: Pi Browser 스텁 + 네트워크 스텁으로 ① 정적 호스팅(405)에서 결제창 없이 데모 기록 ② 승인 서버가 있으면 실제 `createPayment` 경로 ③ `Pi.authenticate` 거부 시 데모 파이오니어 폴백 ④ 네트워크 실패 시 데모 — 를 확인
 - HTML 구조 검사: 미닫힘 태그 0, 중복 id 0 (72개 id)
 - CSS: 중괄호 균형 통과, 외부 폰트·CDN 의존 없음(오프라인 동작)

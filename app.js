@@ -937,6 +937,9 @@
   // 깔림좋은데 / 1초 만?"). `prayerIntroPending` says the words are waiting.
   var prayerIntroTimer = null;
   var prayerIntroPending = false;
+  // The breath the step clock keeps after the recording's last word, so the next
+  // prayer never steps on this one's tail.
+  var PRAYER_TAIL = 1.2;
 
   function recordedVoiceOn() {
     return lang === "ko" || lang === "en";
@@ -981,11 +984,43 @@
     if (name && a.src && a.src.indexOf(name + ".mp3") === -1) return;
     // A prayer that waits out the organ's opening second really takes that
     // second longer, so the step clock must not fall short of its last word.
-    var secs = a.duration / prayerAudioRate() + 1.2 + (prayerIntroPending ? ORGAN_INTRO : 0);
+    var secs = a.duration / prayerAudioRate() + PRAYER_TAIL + (prayerIntroPending ? ORGAN_INTRO : 0);
     if (secs * 1000 > auto.duration) {
       auto.duration = secs * 1000;
       if (auto.elapsed > auto.duration - 100) auto.elapsed = Math.max(0, auto.duration - 100);
     }
+  }
+
+  // The recording this step's voice is carried by, if a pace change can simply
+  // keep it: the one element holding this prayer's own file, either still
+  // waiting out the organ's opening second, sounding, or holding its place in
+  // the words (paused part-way, or run to its last word with the breath still
+  // to come). Anything else — the device voice, a prayer not yet begun, the
+  // previous prayer's file — has no place to keep.
+  function carriedPrayerAudio() {
+    var a = prayerAudio;
+    if (!a || !a.src) return null;
+    var name = rosaryAudioName();
+    if (name && String(a.src).indexOf(name + ".mp3") === -1) return null;
+    if (prayerIntroPending) return a;
+    if (!a.paused) return a;
+    if (a.ended) return a;
+    return (a.currentTime || 0) > 0.05 ? a : null;
+  }
+
+  // The clock measured from the playhead instead of from the old estimate: what
+  // is left of the file at the pace now chosen, plus the breath after its last
+  // word. `elapsed` stays where it stands — the prayer keeps the place already
+  // reached — and `duration` moves to it, so the clock ends exactly when the
+  // words do. While the organ's second is still running the words have not
+  // begun, and fitStepToRecording() above holds the clock instead.
+  function fitClockToRecording(a) {
+    if (!a || prayerIntroPending) return;
+    var total = a.duration;
+    if (!isFinite(total) || total <= 0) return; // the metadata is not in yet
+    var pos = Math.max(0, Math.min(total, a.currentTime || 0));
+    var rest = (total - pos) / prayerAudioRate() + PRAYER_TAIL;
+    auto.duration = Math.max(auto.elapsed + 100, Math.round(auto.elapsed + rest * 1000));
   }
 
   // The one element, wired once. Its listeners outlive every prayer, so they
@@ -1330,12 +1365,26 @@
   // A pace change mid-step keeps the place already reached, so a settings tap
   // never throws the reader back to the start of a prayer.
   function retimeStep() {
+    var carried = carriedPrayerAudio();
+    var known = carried && !prayerIntroPending && isFinite(carried.duration) && carried.duration > 0;
+    if (known) {
+      // The recording holds the place: the time already spent on this prayer
+      // stays as it is, and only what is left of the words changes with the
+      // pace. Re-proportioning the whole step here would move `elapsed` away
+      // from the playhead whenever the file runs longer than the text estimate.
+      fitClockToRecording(carried);
+      return;
+    }
     var kept = auto.duration > 0 ? Math.min(1, auto.elapsed / auto.duration) : 0;
     auto.duration = stepSeconds() * 1000;
     auto.elapsed = Math.round(auto.duration * kept);
     // A pace change must never shorten the clock below the recording that is
     // actually playing, or the words would be cut off at the new estimate.
     fitStepToRecording(prayerAudio);
+    // And when that recording is under way, the clock is measured from its
+    // playhead rather than from the old estimate, so the words' ending and the
+    // clock's ending stay on the same heartbeat at the new pace.
+    fitClockToRecording(carried);
   }
 
   function runAutoTimer() {
@@ -1466,9 +1515,20 @@
     state.settings.voicePace = pace;
     save();
     buzz(8);
+    // A prayer already being read keeps its voice: the same recording carries on
+    // from the word it stands on, only quicker or slower. Asking for the prayer
+    // again here used to send the recording back to its first syllable while
+    // the clock ran on from the middle — the words and the clock ended apart.
+    var carried = carriedPrayerAudio();
+    if (carried) {
+      try { carried.playbackRate = prayerAudioRate(); } catch (e) { /* ignore */ }
+    }
     if (auto.on) retimeStep(); // the running session follows the new pace
+    else if (carried) fitClockToRecording(carried); // a paused one keeps its place too
     renderRosary();
-    if (state.settings.voice) speakCurrent();
+    // The bar shows the place in the prayer, which the new pace just moved.
+    if (carried) setProgress(stepFraction());
+    if (state.settings.voice && !carried) speakCurrent();
   }
 
   /* ---------------------------------------------------------------- minute */
