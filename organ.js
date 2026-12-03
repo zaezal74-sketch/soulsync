@@ -11,6 +11,8 @@
 
    API
      SS_ORGAN.play(ctx)        start (or keep) the pad on a running context
+     SS_ORGAN.play(ctx, 1)     start it so the pad itself fills that many seconds
+                               first (the organ leads the prayer voice)
      SS_ORGAN.stop()           fade out and release the notes
      SS_ORGAN.isPlaying()      true while the pad is running
      SS_ORGAN.status()         { playing, state, gain } for tests / debugging
@@ -40,6 +42,8 @@
   ];
 
   var VOLUME = 0.115;      // master level: one step up from 0.07, still under the voice
+  var INTRO = 1.0;         // the opening second the prayer voice waits out
+  var INTRO_ATTACK = 0.45; // in that first second the pipes must actually be heard
   var STEP = 17;           // a new chord every 17 s
   var ATTACK = 5.5;        // each chord swells in slowly
   var ATTACK_FIRST = 2.5;  // the first one sooner, so a tap is heard at once
@@ -204,7 +208,33 @@
     }, delay);
   }
 
-  function play(ctx) {
+  /* The rise into the pad. With a lead time the swell has to be audible by the
+     end of it — a linear-in-dB ramp from the silence floor stays inaudible for
+     most of the way, so the intro uses a sin^1.6 curve over exactly that long
+     (the same shape as the preview files' organ intro). */
+  function swellUp(gain, now, secs) {
+    if (!secs) {
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(Math.max(0.0001, gain.value), now);
+      gain.exponentialRampToValueAtTime(VOLUME, now + FADE_IN);
+      return;
+    }
+    var n = 48;
+    var curve = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = (i + 1) / n;
+      curve[i] = Math.max(0.0001, VOLUME * Math.pow(Math.sin(x * Math.PI / 2), 1.6));
+    }
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(0.0001, now);
+    if (gain.setValueCurveAtTime) {
+      gain.setValueCurveAtTime(curve, now, secs);
+    } else {
+      gain.linearRampToValueAtTime(VOLUME, now + secs);
+    }
+  }
+
+  function play(ctx, intro) {
     if (!ctx) return false;
     var Ctx = root.AudioContext || root.webkitAudioContext;
     if (!Ctx && !ctx.destination) return false;
@@ -216,10 +246,8 @@
 
     if (!nodes || nodes.ctx !== ctx) nodes = build(ctx);
     var now = ctx.currentTime;
-    var master = nodes.master;
-    master.gain.cancelScheduledValues(now);
-    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
-    master.gain.exponentialRampToValueAtTime(VOLUME, now + FADE_IN);
+    var lead = intro > 0 ? Math.max(0.2, Math.min(INTRO * 2, intro)) : 0;
+    swellUp(nodes.master.gain, now, lead);
 
     try {
       if (!nodes.lfosOn) {
@@ -231,7 +259,10 @@
 
     playing = true;
     prune(nodes);
-    scheduleChord(nodes, CHORDS[chordIndex % CHORDS.length], now + 0.06, ATTACK_FIRST);
+    // With a lead time the first chord speaks sooner, so there is a real chord
+    // under the words when they arrive rather than a swell still climbing.
+    var first = lead ? Math.min(ATTACK_FIRST, INTRO_ATTACK) : ATTACK_FIRST;
+    scheduleChord(nodes, CHORDS[chordIndex % CHORDS.length], now + 0.06, first);
     armNext(now + 0.06 + STEP, chordIndex + 1);
     chordIndex += 1;
     return true;
@@ -327,6 +358,7 @@
   root.SS_ORGAN = {
     CHORDS: CHORDS,
     VOLUME: VOLUME,
+    INTRO: INTRO,
     play: play,
     stop: stop,
     isPlaying: function () { return playing; },

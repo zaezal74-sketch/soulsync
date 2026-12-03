@@ -932,6 +932,11 @@
   var prayerAudio = null;
   var prayerAudioOnFail = null; // device-voice fallback for the request in flight
   var prayerAudioReq = 0;       // one id per request, so a stale event is ignored
+  // The room before the words: when the organ starts with the prayer, the
+  // recording is held back for its opening second (혀니 님: "음악이 먼저
+  // 깔림좋은데 / 1초 만?"). `prayerIntroPending` says the words are waiting.
+  var prayerIntroTimer = null;
+  var prayerIntroPending = false;
 
   function recordedVoiceOn() {
     return lang === "ko" || lang === "en";
@@ -974,7 +979,9 @@
     if (!auto.on || !a || !isFinite(a.duration) || a.duration <= 0) return;
     var name = rosaryAudioName();
     if (name && a.src && a.src.indexOf(name + ".mp3") === -1) return;
-    var secs = a.duration / prayerAudioRate() + 1.2;
+    // A prayer that waits out the organ's opening second really takes that
+    // second longer, so the step clock must not fall short of its last word.
+    var secs = a.duration / prayerAudioRate() + 1.2 + (prayerIntroPending ? ORGAN_INTRO : 0);
     if (secs * 1000 > auto.duration) {
       auto.duration = secs * 1000;
       if (auto.elapsed > auto.duration - 100) auto.elapsed = Math.max(0, auto.duration - 100);
@@ -1019,16 +1026,24 @@
   function stopRecordedVoice() {
     prayerAudioReq += 1;
     prayerAudioOnFail = null;
+    clearIntroWait();
     var a = prayerAudio;
     if (!a) return;
     try { a.pause(); } catch (e) { /* ignore */ }
     try { a.currentTime = 0; } catch (e) { /* ignore */ }
   }
 
+  // A wait that has not run out yet is dropped when the prayer is stopped,
+  // paused or replaced: its timer would otherwise start a voice out of turn.
+  function clearIntroWait() {
+    if (prayerIntroTimer) { clearTimeout(prayerIntroTimer); prayerIntroTimer = null; }
+    prayerIntroPending = false;
+  }
+
   // Returns true once the recording is on its way. If it cannot load or the
   // browser refuses to play it, `onFail` reads the same words in the device
   // voice so the reader is never left in silence.
-  function playRecordedVoice(name, onFail) {
+  function playRecordedVoice(name, onFail, wait) {
     var a = ensurePrayerAudio();
     if (!a) return false;
     // A browser with no MP3 decoder (and a headless one) should read with the
@@ -1041,20 +1056,40 @@
       a.src = prayerAudioDir() + name + ".mp3";
       a.volume = PRAYER_AUDIO.volume;
       a.playbackRate = prayerAudioRate();
-      var started = a.play();
-      if (started && typeof started.catch === "function") {
-        started.catch(function () {
-          if (req === prayerAudioReq) failRecordedVoice();
-        });
+      if (wait > 0) {
+        // The organ goes first. The file is already loading, so the words begin
+        // on the very millisecond the pad's opening second is up.
+        prayerIntroPending = true;
+        prayerIntroTimer = setTimeout(function () {
+          prayerIntroTimer = null;
+          if (req !== prayerAudioReq) return; // stopped or replaced meanwhile
+          prayerIntroPending = false;
+          startRecording(a, req);
+        }, Math.round(wait * 1000));
+        fitStepToRecording(a);
+        return true;
       }
+      startRecording(a, req);
       // The same prayer may already be loaded (voice switched on by hand before
       // the flow started), so no metadata event is coming to fit the clock.
       fitStepToRecording(a);
     } catch (e) {
       prayerAudioOnFail = null;
+      clearIntroWait();
       return false;
     }
     return true;
+  }
+
+  // One play() for every path, so a refused start falls back the same way
+  // whether the words came at once or after the organ's opening second.
+  function startRecording(a, req) {
+    var started = a.play();
+    if (started && typeof started.catch === "function") {
+      started.catch(function () {
+        if (req === prayerAudioReq) failRecordedVoice();
+      });
+    }
   }
 
   function speakCurrent() {
@@ -1063,7 +1098,7 @@
     if (!data) return;
     if (recordedVoiceOn()) {
       var name = rosaryAudioName();
-      if (name && playRecordedVoice(name, function () { say(data.text, voiceProfile()); })) return;
+      if (name && playRecordedVoice(name, function () { say(data.text, voiceProfile()); }, organIntroWait())) return;
     }
     if (typeof window.speechSynthesis === "undefined") {
       toast(t("rosary.voiceUnsupported"));
@@ -1084,6 +1119,7 @@
   // device voice keeps its utterance, so ▶ reads on from the same word instead
   // of starting the prayer over.
   function pauseSpeech() {
+    clearIntroWait(); // a held-back voice must not start while the flow is paused
     var a = prayerAudio;
     if (a) { try { if (!a.paused) a.pause(); } catch (e) { /* ignore */ } }
     try {
@@ -1174,6 +1210,14 @@
   // flow is paused, started over or left behind.
   var rosaryLive = false;    // a prayer is under way on the rosary screen
   var ambientManual = false; // ⛪ was pressed, so listen even before a bead
+  // The organ leads the voice: when the pad itself starts with a prayer, the
+  // words wait out its opening second (혀니 님: "음악이 먼저 깔림좋은데 / 1초 만?").
+  // `padWarmAt` is when the pad last came up from silence, so a prayer that
+  // follows while the pad is already sounding (next bead, next minute step)
+  // comes in at once instead of leaving a hole every time.
+  var ORGAN_INTRO = 1.0;
+  var PAD_WARM_MS = 250;
+  var padWarmAt = 0;
 
   // The 1-minute prayer gets the same church air under its own voice: it runs
   // while the sheet counts down with the voice on, and lets go the moment the
@@ -1194,10 +1238,23 @@
     if (ambientShouldPlay()) {
       var ctx = ensureAudioCtx();
       if (!ctx) return;
-      window.SS_ORGAN.play(ctx);
+      if (window.SS_ORGAN.isPlaying()) { window.SS_ORGAN.play(ctx); return; }
+      // A fresh pad: it swells up inside its own intro second, and the voice
+      // that follows this call is held back by organIntroWait().
+      window.SS_ORGAN.play(ctx, ORGAN_INTRO);
+      padWarmAt = Date.now();
     } else {
       window.SS_ORGAN.stop();
+      padWarmAt = 0;
     }
+  }
+
+  // How long the words should wait for the pad. Only the organ's own opening:
+  // no pad in the mind mode or with ⛪ off, and none once it is already up.
+  function organIntroWait() {
+    if (!window.SS_ORGAN || !window.SS_ORGAN.isPlaying() || !padWarmAt) return 0;
+    if (Date.now() - padWarmAt > PAD_WARM_MS) return 0;
+    return ORGAN_INTRO;
   }
 
   /* ----------------------------------------------------- meditation pad */
@@ -1529,7 +1586,7 @@
     var text = steps[idx].text[lang];
     var rec = minuteVoiceName(idx);
     if (rec) {
-      if (playRecordedVoice(rec, function () { say(text, voiceProfile()); })) return;
+      if (playRecordedVoice(rec, function () { say(text, voiceProfile()); }, organIntroWait())) return;
     }
     if (!window.speechSynthesis) return;
     say(text, voiceProfile());
@@ -2953,6 +3010,9 @@
         setting: !!state.settings.ambient,
         manual: ambientManual,
         live: rosaryLive,
+        intro: ORGAN_INTRO,
+        warmMs: padWarmAt ? Date.now() - padWarmAt : null,
+        waiting: prayerIntroPending,
         minute: {
           open: minute.open,
           running: minute.running,
