@@ -2401,14 +2401,19 @@ body.login-open { overflow: hidden; }
 @media (max-width: 404px) {
   /* Four things now ask for room on the right (안내 · EN · Pi 로그인), so on the
      narrow phones the header tightens instead of crowding the brand: the gaps
-     come in, the pill loses a little padding, and the streak leaves the header —
-     it is still counted, and the routine screen still shows 연속 N일. The brand
-     keeps its whole name, which is the one label that must not truncate. */
+     come in, the two small pills lose a little side padding, the account pill
+     takes 11.5px, and the streak leaves the header — it is still counted, and
+     the routine screen still shows 연속 N일. The brand keeps its whole name,
+     which is the one label that must not truncate; the handle gives way first. */
   .app-header { padding: 13px 14px 12px; }
   .header-actions { gap: 6px; }
   .streak-pill { display: none; }
-  .pi-auth-pill { padding: 0 10px 0 9px; gap: 4px; font-size: 11.5px; }
+  .help-btn { padding: 0 8px; }
+  .lang-toggle { padding: 7px 8px; }
+  .pi-auth-pill { padding: 0 9px 0 8px; gap: 4px; font-size: 11.5px; }
   .brand-text h1 { font-size: 18px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-text p { font-size: 10.5px; }
 
   /* One row still: the four chips tighten their type and padding instead of
      wrapping into two even rows that the card would clip. */
@@ -2419,6 +2424,17 @@ body.login-open { overflow: hidden; }
      less side padding to stay on one row on a 360px phone instead of taking a
      sideways scroll: "Luminous" and "Sorrowful" are the long ones. */
   .seg-row .seg { padding: 9px 8px; font-size: 12px; }
+}
+
+/* A 360-class phone: the handle is the first thing to give way (the routine
+   tab and the Pi card still carry it whole), and the name stays untouched. */
+@media (max-width: 374px) {
+  .help-btn { padding: 0 7px; }
+  .lang-toggle { padding: 6px 7px; }
+  .pi-auth-pill { padding: 0 8px; gap: 3px; }
+  .pi-auth-label { max-width: 58px; }
+  .brand-text h1 { font-size: 17px; }
+  .brand-mark { width: 28px; height: 28px; }
 }
 
 /* ====================================================== touch & transitions
