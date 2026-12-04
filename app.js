@@ -2472,9 +2472,10 @@
     }
   }
 
-  /* The header pill and the routine tab's name both answer "is this phone
-     signed in?", so one function paints them from the same state: "Pi 로그인"
-     and "루틴·Pi" before, "@username" after. */
+  /* The header pill answers "is this phone signed in?" — "Pi 로그인" before,
+     "@username" after. The routine tab keeps its own name in both states
+     (2026-12-05: 혀니 님 asked for the handle to leave the bottom bar; only the
+     screen reader label still carries it, so the sign-in is not lost there). */
   function syncPiChrome() {
     var on = !!(state.pi && state.pi.connected);
     var handle = "@" + (state.pi.username || t("pi.demoUser"));
@@ -2487,7 +2488,7 @@
     }
     if (el.piAuthLabel) el.piAuthLabel.textContent = on ? handle : t("pi.headerLogin");
     if (el.tabRoutine && el.tabRoutineLabel) {
-      el.tabRoutineLabel.textContent = on ? handle : t("nav.routine");
+      el.tabRoutineLabel.textContent = t("nav.routine");
       el.tabRoutine.setAttribute("aria-label",
         on ? t("nav.routine") + " · " + handle : t("nav.routine"));
     }
