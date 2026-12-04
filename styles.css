@@ -118,7 +118,9 @@
      face: the old muted grey read as washed out on a phone at arm's length. */
   --tab-pill: #eae1fb;
   --tab-pill-line: rgba(102, 61, 173, .22);
-  --tab-ink: #6c6480;
+  /* A calm neutral gray, not a violet tint: at 10.5px the glyph and its label
+     must read as "the other tabs", and only the current one takes the violet. */
+  --tab-ink: #6f6b78;
   --tab-ink-active: #4a3479;
   --tabbar-face: #ffffff;
   --tabbar-line: rgba(36, 28, 58, .10);
