@@ -53,6 +53,8 @@ python3 -m http.server 4300
 
 ## 2. 화면 구성 (하단 4개 탭)
 
+모든 탭의 **상단 오른쪽에 `Pi 로그인` 필 버튼**이 있습니다(로그인 전 `Pi 로그인` / `Pi Sign In`, 로그인 후 `@username`). 누르면 VouPi처럼 흰 카드 하나가 뜨고 — `×`로 닫으면 로그인 없이 그대로 쓰고, 카드 안의 `Pi로 로그인`이 기존 `window.SS_PI.authenticate()`를 실행합니다 — 로그인이 끝나면 카드가 닫히고 필 버튼과 오른쪽 탭 이름이 `@username`으로 바뀝니다. 로그인은 **선택**이라 기도·마음 돌봄 기능은 로그인 없이 모두 동작합니다. **하단 탭 바**는 흰 바탕에 1px 구분선, 얇은 선 아이콘, 활성 탭만 보라색입니다. 홈 맨 아래에는 `SoulSync · 마음 돌봄과 믿음의 동반자` 한 줄 소개와 `개인정보처리방침 · 이용약관` 링크가 있습니다.
+
 ### 🏠 홈
 - 처음 방문 시 **모드 선택 + 사용 안내** 환영 창(두 모드 카드 · 3단계 안내 · `×` 닫기), 이후에는 헤더의 `안내`로 다시 열람
 - 오늘의 감정 선택 칩 6종 (지침 · 불안 · 평온 · 감사 · 외로움 · 기쁨) — 고른 칩은 보라 새틴 타일과 1px·4px 두 겹의 링으로 나머지 다섯 칩과 구분됩니다
@@ -188,6 +190,7 @@ curl -s -X POST https://soulsync-sandy.vercel.app/api/pi/approve \
 - 서버로 전송되는 개인정보는 없습니다. Pi 로그인 시 Pi SDK가 반환하는 `username`만 화면에 표시합니다.
 - 앱 안의 `내 기록 초기화`로 언제든 전부 삭제할 수 있습니다.
 - 공개 개인정보처리방침(한국어·영어): <https://zaezal74-sketch.github.io/privacy.html> — 앱 하단의 `개인정보처리방침` 링크로도 열립니다.
+- 공개 이용약관(한국어·영어): <https://zaezal74-sketch.github.io/terms.html> — 홈 푸터와 루틴 화면의 `이용약관` 링크로도 열립니다.
 - 배포: 앱은 `zaezal74-sketch/zaezal74-sketch.github.io` 저장소(사용자 페이지) 루트에 올라가 `https://zaezal74-sketch.github.io/` 로 열립니다. 소스 저장소 `zaezal74-sketch/soulsync` 와 같은 커밋을 유지합니다(하위 경로 `https://zaezal74-sketch.github.io/soulsync/` 도 계속 열립니다).
 - 프로토타입 단계에서는 실제 결제·정산이 발생하지 않습니다(데모 모드 명시).
 
@@ -197,8 +200,9 @@ curl -s -X POST https://soulsync-sandy.vercel.app/api/pi/approve \
 
 ```
 projects/soulsync/
-├── index.html          # 4개 화면 + 1분 기도 시트 + 첫 방문 환영 창 + 하단 탭
+├── index.html          # 4개 화면 + 1분 기도 시트 + 첫 방문 환영 창 + Pi 로그인 카드 + 하단 탭
 ├── privacy.html        # 공개 개인정보처리방침 (한국어·영어, 자체 완결 페이지)
+├── terms.html          # 공개 이용약관 (같은 톤·같은 스타일, 한국어·영어)
 ├── assets/             # 앱 아이콘·로고 (icon-1024 · icon-192 · favicon · logo) + 홈 히어로 사진 3장(hero-morning · hero-day · hero-evening.webp, 시간대별 자동 전환)
 ├── styles.css          # 모바일 430px 프레임, 데스크톱 폰 프레임, 집중 모드(다크)
 ├── app.js              # 렌더링·이벤트·localStorage·묵주 세션·음성/차임
@@ -217,6 +221,7 @@ projects/soulsync/
 ├── tests/voice-pace.test.js # 기도 중 빠르기를 바꿔도 처음으로 돌아가지 않는지 (선택)
 ├── tests/pi-browser.test.js # Pi Browser + 정적 호스팅 폴백 시나리오 테스트 (선택)
 ├── tests/api-pi.test.js # api/pi 핸들러 단위 테스트(가짜 req/res·fetch, 선택)
+├── tests/header-footer.test.js # 상단 Pi 필·로그인 카드·하단 푸터·탭 바 테스트 (선택)
 ├── README.md
 └── SUBMISSION_EN.md    # Pi Next 제출용 영문 소개 + 개인정보처리방침 초안
 ```
@@ -232,7 +237,10 @@ node tests/organ-intro.test.js                                                  
 node tests/voice-pace.test.js                                                          # 기도 중 빠르기 변경 7개 항목 통과
 node tests/pi-browser.test.js                                                          # Pi Browser 7개 시나리오 13개 항목 통과
 node tests/api-pi.test.js                                                              # api/pi 핸들러 19개 항목 통과
+node tests/header-footer.test.js                                                       # 상단 Pi 필·로그인 카드·푸터·탭 바 35개 항목 통과
 ```
+
+- `tests/header-footer.test.js`: 상단 오른쪽 `Pi 로그인` 필(로그인 후 `@username`) · 흰 로그인 카드(×·배경·Esc로 닫힘, 포커스·배경 잠금, 일반 브라우저 데모 안내) · 카드에서 로그인하면 필과 오른쪽 탭이 `@username`으로 바뀌고 새로고침 후에도 유지 · 로그인 후 필은 루틴 탭 바로가기 · KR/EN 모두 같은 상태 유지 · 흰 탭 바(1px 구분선, 배경 박스 없는 보라 활성, 10.5px 한 줄 라벨) · 홈 푸터의 소개 문구와 `개인정보처리방침 · 이용약관` · `terms.html`의 12개 조항·톤 일치·상호 링크 · `validation-key.txt`·`avenue.js`·히어로 사진·기도 음성이 그대로인지 확인
 
 - `node --check`: 5개 JS 파일 모두 통과
 - `tests/voice-pace.test.js`: 가짜 오디오 요소의 재생 위치가 벽시계를 따라 흐르게 두고, 기도를 5초 넘게 읽은 뒤 느림→보통→빠름→느림으로 바꿔도 ① 같은 녹음이 같은 자리(`currentTime`)에서 이어지고 처음으로 돌아가지 않으며 ② `playbackRate`만 바뀌고 ③ 남은 타이머(`duration - elapsed`)가 `(duration - currentTime) / 새 속도 + 1.2`초와 일치해 음성과 타이머가 같은 순간에 끝나고 ④ 오르간 1초를 기다리는 중·일시정지 중에 바꿔도 다시 틀지 않는지 확인

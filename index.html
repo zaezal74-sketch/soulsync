@@ -48,6 +48,16 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
            demand, for anyone who skipped it the first time. -->
       <button class="help-btn" id="guideBtn" type="button" data-i18n="guide.label" data-i18n-aria="guide.open" aria-label="사용 안내">안내</button>
       <button class="lang-toggle" id="langToggle" type="button" aria-label="Language">EN</button>
+      <!-- The Pi account, in the header of every tab: signing in is optional, so
+           before it the pill asks once, and after it the same pill wears the
+           pioneer's handle. Both states are painted by renderPi(). -->
+      <button class="pi-auth-pill" id="piAuthBtn" type="button"
+              data-i18n-aria="pi.headerLoginAria" aria-label="Pi 계정으로 로그인">
+        <span class="pi-auth-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.4"/><path d="M5.5 19.5c.9-3.2 3.4-5.1 6.5-5.1s5.6 1.9 6.5 5.1"/></svg>
+        </span>
+        <span class="pi-auth-label" id="piAuthLabel" data-i18n="pi.headerLogin">Pi 로그인</span>
+      </button>
     </div>
   </header>
 
@@ -119,11 +129,17 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <button class="btn btn-ghost" id="startRosaryBtn" type="button" data-mode-only="catholic" data-i18n="home.rosaryCta">묵주기도로 이어가기</button>
         <button class="btn btn-ghost" id="startMeditationBtn" type="button" data-mode-only="mind" data-i18n="home.rosaryCtaMind">마음 명상으로 이어가기</button>
       </div>
-      <p class="foot-note">
-        <span data-i18n="common.footer">SoulSync · Pi Next Hackathon MVP</span>
-        <span class="foot-dot" aria-hidden="true">·</span>
-        <a class="foot-link" href="privacy.html" data-i18n="common.privacy">개인정보처리방침</a>
-      </p>
+      <!-- The foot of the home screen: one quiet line about the app, then the
+           two documents a store listing and a prayer app both need. Plain
+           links, no card, so the page ends rather than stacking one more box. -->
+      <footer class="app-foot" id="homeFoot">
+        <p class="foot-tagline" data-i18n="common.tagline">SoulSync · 마음 돌봄과 믿음의 동반자</p>
+        <p class="foot-links">
+          <a class="foot-link" href="privacy.html" data-i18n="common.privacy">개인정보처리방침</a>
+          <span class="foot-dot" aria-hidden="true">·</span>
+          <a class="foot-link" href="terms.html" data-i18n="common.terms">이용약관</a>
+        </p>
+      </footer>
     </section>
 
     <!-- ========================================================== ROSARY -->
@@ -400,6 +416,8 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <span data-i18n="common.footer">SoulSync · Pi Next Hackathon MVP</span>
         <span class="foot-dot" aria-hidden="true">·</span>
         <a class="foot-link" href="privacy.html" data-i18n="common.privacy">개인정보처리방침</a>
+        <span class="foot-dot" aria-hidden="true">·</span>
+        <a class="foot-link" href="terms.html" data-i18n="common.terms">이용약관</a>
       </p>
     </section>
   </main>
@@ -422,9 +440,9 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l1.7 4.1 4.1 1.7-4.1 1.7L12 14.8l-1.7-4.1L6.2 9l4.1-1.7z"/><path d="M18 15.4l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>
       <span data-i18n="nav.coach">AI 코치</span>
     </button>
-    <button class="tab" data-tab="routine" type="button">
+    <button class="tab" data-tab="routine" id="tabRoutine" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
-      <span data-i18n="nav.routine">루틴·Pi</span>
+      <span id="tabRoutineLabel" data-i18n="nav.routine">루틴·Pi</span>
     </button>
   </nav>
 </div>
@@ -519,6 +537,32 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Signing in, on request: a plain white card over the app rather than a
+     screen of its own, so the pioneer can still see the app they are joining
+     and close the card with × to keep using it without an account. The button
+     runs the same window.SS_PI.authenticate() as the routine tab's card; app.js
+     closes this card when the sign-in lands, and the header pill turns into
+     @username. -->
+<div class="login-overlay" id="piLoginOverlay" hidden>
+  <div class="login-card" id="piLoginCard" role="dialog" aria-modal="true"
+       aria-labelledby="piLoginTitle" aria-describedby="piLoginSub" tabindex="-1">
+    <button class="login-close" id="piLoginClose" type="button"
+            data-i18n-aria="common.close" aria-label="닫기">
+      <span aria-hidden="true">✕</span>
+    </button>
+    <span class="login-mark" aria-hidden="true">
+      <img src="assets/icon-mark-128.png" width="64" height="64" alt="" />
+    </span>
+    <h2 class="login-title" id="piLoginTitle">SoulSync</h2>
+    <p class="login-sub" id="piLoginSub" data-i18n="pi.loginSub">Pi 계정으로 시작하세요.</p>
+    <button class="login-btn" id="piLoginBtn" type="button" data-i18n="pi.loginBtn">Pi로 로그인</button>
+    <p class="login-note" data-i18n="pi.loginNote">Pi 인증 후 계정을 확인합니다.</p>
+    <p class="login-hint" data-i18n="pi.loginHint">Pi Browser 또는 Pi Sandbox에서 로그인할 수 있어요.</p>
+    <p class="login-hint demo" id="piLoginDemoNote" data-i18n="pi.loginDemo" hidden>일반 브라우저에서는 안전한 데모 연결로 시작해요.</p>
+    <p class="login-skip" data-i18n="pi.loginSkip">로그인 없이도 앱의 모든 기능을 쓸 수 있어요.</p>
+  </div>
+</div>
 
 <!-- The Pi SDK is loaded in every browser, so window.Pi is there inside Pi
      Browser even when its user agent is not recognised. async keeps the page

@@ -118,10 +118,10 @@
      face: the old muted grey read as washed out on a phone at arm's length. */
   --tab-pill: #eae1fb;
   --tab-pill-line: rgba(102, 61, 173, .22);
-  --tab-ink: #4b4662;
-  --tab-ink-active: #3f1f84;
-  --tabbar-face: rgba(255, 255, 255, .96);
-  --tabbar-line: rgba(100, 68, 159, .18);
+  --tab-ink: #6c6480;
+  --tab-ink-active: #4a3479;
+  --tabbar-face: #ffffff;
+  --tabbar-line: rgba(36, 28, 58, .10);
   --tabbar-shadow: 0 -10px 24px -18px rgba(60, 44, 96, .45);
   /* Air under the tab labels. Two hosts sit under this bar and they need very
      different room:
@@ -277,6 +277,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   letter-spacing: -.01em;
   font-weight: 800;
   line-height: 1.15;
+  /* The name is never allowed to paint over the pills beside it: in the worst
+     case (a very long word in a translation) it shortens with an ellipsis. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .brand-text p { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -296,6 +301,49 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   transition: transform .15s ease, background .2s ease;
 }
 .lang-toggle:active { transform: scale(.95); }
+
+/* The Pi account pill: the header's one filled button, so the eye finds the
+   sign-in on any tab. Before the sign-in it asks ("Pi 로그인"); after it, the
+   same pill turns into a lavender badge wearing @username. renderPi() adds
+   .is-connected, and nothing here is wider than it needs to be — the label
+   gives way with an ellipsis before the brand does. */
+.pi-auth-pill {
+  flex: 0 0 auto;
+  height: 30px;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0 12px 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fdfbff;
+  background: var(--satin-violet);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-shadow:
+    0 1px 0 var(--satin-violet-line) inset,
+    0 6px 12px -10px rgba(58, 38, 104, .9);
+  transition: transform .15s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.pi-auth-pill:active { transform: scale(.95); }
+.pi-auth-ico { display: inline-flex; flex: 0 0 auto; }
+.pi-auth-ico svg {
+  width: 14px; height: 14px;
+  fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.pi-auth-label {
+  display: block;
+  max-width: 96px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pi-auth-pill.is-connected {
+  color: var(--violet-strong);
+  background: linear-gradient(172deg, #f6efff, var(--violet-soft) 62%, #e6d9fb);
+  border-color: color-mix(in srgb, var(--violet) 24%, transparent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset;
+}
 
 /* ------------------------------------------------------------------- views */
 .app-main {
@@ -1432,67 +1480,82 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
 }
 .foot-link:hover, .foot-link:focus-visible { color: var(--violet-strong); }
 
+/* The home screen's own foot: one line saying what the app is, then the two
+   documents. Centered, gray, and small enough that it reads as the end of the
+   page rather than another card. */
+.app-foot { margin: 26px 0 6px; text-align: center; }
+.foot-tagline {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  letter-spacing: .01em;
+}
+.foot-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.app-foot .foot-link {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 6px 3px;
+  margin: -6px 0;
+}
+.app-foot .foot-dot { font-size: 12px; }
+
 /* ------------------------------------------------------------------ tabbar */
-/* One calm bar, not four little cards. The old per-tab borders read as
-   clipped boxes against the phone edge, so the bar now carries the frosted
-   white face, the hairline and the upward shadow, and the tabs are plain
-   icon+label buttons. Its bottom padding keeps the labels and the bar's own
-   bottom edge clear of Android's system navigation bar, which is painted on
-   top of an edge-to-edge WebView (see --tabbar-pad-b). */
+/* A white bar with a hairline, and thin line icons over small labels — read
+   from the home screen down, it closes the page like a sheet of paper instead
+   of adding a fourth frosted layer. Only the current tab takes the violet ink
+   (glyph and label together); every other tab stays a calm gray, and no tab
+   carries a background box. Its bottom padding keeps the labels and the bar's
+   own bottom edge clear of Android's system navigation bar, which is painted
+   on top of an edge-to-edge WebView (see --tabbar-pad-b). */
 .tabbar {
   flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
-  gap: 2px;
-  padding: 9px 12px var(--tabbar-pad-b);
+  gap: 0;
+  padding: 8px 10px var(--tabbar-pad-b);
   background: var(--tabbar-face);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
   border-top: 1px solid var(--tabbar-line);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, .95) inset,
-    0 -10px 26px -20px rgba(60, 44, 96, .5);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, .9) inset;
   z-index: 6;
 }
 .tab {
-  display: grid; justify-items: center; align-content: center; gap: 4px;
+  display: grid; justify-items: center; align-content: center; gap: 5px;
   min-width: 0;
-  padding: 5px 4px 4px;
+  padding: 6px 2px 3px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 14px;
   background: transparent;
-  font-size: 11px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--tab-ink);
+  font-size: 10.5px; font-weight: 600; line-height: 1.2; letter-spacing: -.005em; color: var(--tab-ink);
   transition: color .18s ease, transform .12s ease;
 }
 .tab span {
   display: block; max-width: 100%; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; line-height: 1.25;
+  overflow: hidden; text-overflow: ellipsis; line-height: 1.3;
 }
-/* The glyph sits in a soft violet pill when its tab is current: the indicator is
-   sized around the icon alone (Material-style), so no tab reads as a bordered
-   card against the bar. The svg's own padding carries the pill. */
+/* The glyph is a plain outline stroke: no pill, no plate. The current tab is
+   known by color (deeper violet, white-safe) and a slightly heavier stroke, the
+   way VouPi marks its own bar. The selector also covers aria-current="page",
+   which switchTab() sets on the same button. */
 .tab svg {
-  width: 48px; height: 28px;
-  padding: 3px 12px;
+  width: 44px; height: 26px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: transparent;
-  fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
-  transition: background .18s ease, box-shadow .18s ease, stroke-width .18s ease;
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  transition: stroke-width .18s ease;
 }
-/* The current tab is not just tinted: 800 on the label and a 2.2 stroke on the
-   glyph, over a deeper --tab-ink-active, so it reads as the grounded one on a
-   phone at arm's length. The selector also covers aria-current="page", which
-   switchTab() sets on the same button. */
 .tab.is-active, .tab[aria-current="page"] { color: var(--tab-ink-active); font-weight: 800; }
-.tab.is-active svg, .tab[aria-current="page"] svg {
-  background: linear-gradient(172deg, #f3ebff, var(--tab-pill) 55%, #e2d5fa);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .95),
-    inset 0 0 0 1px var(--tab-pill-line),
-    0 4px 10px -6px rgba(70, 50, 120, .55);
-  stroke-width: 2.2;
-}
+.tab.is-active svg, .tab[aria-current="page"] svg { stroke-width: 2.05; }
 .tab:active { transform: scale(.97); }
 
 /* ------------------------------------------------------------- focus mode */
@@ -1834,6 +1897,121 @@ body[data-mode="mind"][data-hero="evening"] { --hero-photo: url("assets/hero-min
 .welcome-overlay[hidden] { display: none; }
 /* While the welcome is up, the page behind it stays put. */
 body.welcome-open { overflow: hidden; }
+body.login-open { overflow: hidden; }
+
+/* ------------------------------------------------------------- sign-in card */
+/* The Pi sign-in, asked for rather than forced: a white card in the middle of
+   the app, its × in the corner, a filled violet button, and three quiet lines
+   under it. Scales down inside a 360px phone and scrolls rather than clipping
+   if a translation runs long. */
+.login-overlay {
+  position: fixed; inset: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: center;
+  padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  background: rgba(38, 28, 63, .34);
+  -webkit-backdrop-filter: blur(6px) saturate(112%);
+  backdrop-filter: blur(6px) saturate(112%);
+  animation: loginFade .2s ease both;
+}
+.login-card {
+  position: relative;
+  width: min(356px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: 34px 22px 22px;
+  text-align: center;
+  color: var(--ink);
+  background: #ffffff;
+  border-radius: 26px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .9) inset,
+    0 30px 70px -34px rgba(32, 20, 60, .72);
+  animation: loginPop .26s cubic-bezier(.2, .8, .3, 1) both;
+}
+.login-card:focus { outline: none; }
+.login-close {
+  position: absolute; top: 12px; right: 12px;
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  color: #8a7f9c;
+  background: #f4f1fa;
+  font-size: 16px; line-height: 1;
+  transition: transform .15s ease, background .2s ease;
+}
+.login-close:active { transform: scale(.92); }
+.login-mark {
+  display: block;
+  width: 64px; height: 64px;
+  margin: 2px auto 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #efe7fc;
+  box-shadow: 0 8px 18px -12px rgba(76, 58, 133, .9);
+}
+.login-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.login-title {
+  margin: 14px 0 0;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.login-sub {
+  margin: 10px 0 20px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #6a5f7d;
+}
+.login-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  color: #fdfbff;
+  background: var(--satin-violet);
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  box-shadow:
+    0 1px 0 var(--satin-violet-line) inset,
+    0 -1px 0 rgba(26, 15, 46, .4) inset,
+    0 14px 24px -16px rgba(58, 38, 104, .95);
+  transition: transform .15s ease, opacity .2s ease;
+}
+.login-btn:active { transform: scale(.985); }
+.login-btn:disabled { opacity: .72; }
+.login-note {
+  margin: 18px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4a4066;
+}
+.login-hint {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #7d7390;
+}
+.login-hint.demo { margin-top: 6px; color: #8a6cba; }
+.login-skip {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #f0ebf8;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8b8299;
+}
+@keyframes loginFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes loginPop {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-overlay, .login-card { animation: none; }
+}
 
 .welcome-panel {
   position: relative;
@@ -2221,6 +2399,17 @@ body.welcome-open { overflow: hidden; }
 }
 
 @media (max-width: 404px) {
+  /* Four things now ask for room on the right (안내 · EN · Pi 로그인), so on the
+     narrow phones the header tightens instead of crowding the brand: the gaps
+     come in, the pill loses a little padding, and the streak leaves the header —
+     it is still counted, and the routine screen still shows 연속 N일. The brand
+     keeps its whole name, which is the one label that must not truncate. */
+  .app-header { padding: 13px 14px 12px; }
+  .header-actions { gap: 6px; }
+  .streak-pill { display: none; }
+  .pi-auth-pill { padding: 0 10px 0 9px; gap: 4px; font-size: 11.5px; }
+  .brand-text h1 { font-size: 18px; }
+
   /* One row still: the four chips tighten their type and padding instead of
      wrapping into two even rows that the card would clip. */
   .rosary-controls { gap: 4px; }

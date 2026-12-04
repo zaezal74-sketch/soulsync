@@ -272,6 +272,7 @@
     "pi.piBrowser": { ko: "Pi Browser 감지됨", en: "Pi Browser detected" },
     "pi.connect": { ko: "Pi로 로그인", en: "Sign in with Pi" },
     "pi.connecting": { ko: "연결 중…", en: "Connecting…" },
+    "pi.demoConnection": { ko: "데모 파이오니어로 연결했어요 (실제 결제 없음)", en: "Connected as a demo pioneer (no real payment)" },
     "pi.connectedAs": { ko: "Pi 계정", en: "Pi account" },
     "pi.demoUser": { ko: "pi 데모 파이오니어", en: "demo-pioneer" },
     "pi.logout": { ko: "연결 해제", en: "Disconnect" },
@@ -379,7 +380,37 @@
     "common.settings": { ko: "설정", en: "Settings" },
     "common.langSwitch": { ko: "English로 보기", en: "Switch to Korean" },
     "common.footer": { ko: "SoulSync · Pi Next Hackathon MVP", en: "SoulSync · Pi Next Hackathon MVP" },
-    "common.privacy": { ko: "개인정보처리방침", en: "Privacy Policy" }
+    "common.privacy": { ko: "개인정보처리방침", en: "Privacy Policy" },
+    "common.terms": { ko: "이용약관", en: "Terms of Use" },
+    "common.tagline": {
+      ko: "SoulSync · 마음 돌봄과 믿음의 동반자",
+      en: "SoulSync · Mind Care & Faith Companion"
+    },
+
+    /* The header's account pill and the sign-in card it opens. Signing in is
+       optional everywhere, so the card says so once instead of asking twice. */
+    "pi.headerLogin": { ko: "Pi 로그인", en: "Pi Sign In" },
+    "pi.headerLoginAria": { ko: "Pi 계정으로 로그인", en: "Sign in with your Pi account" },
+    "pi.headerAccountAria": {
+      ko: "Pi 계정 {user} · 루틴과 Pi 화면 열기",
+      en: "Pi account {user} · open the Routine & Pi screen"
+    },
+    "pi.loginSub": { ko: "Pi 계정으로 시작하세요.", en: "Sign in with your Pi account." },
+    "pi.loginBtn": { ko: "Pi로 로그인", en: "Sign in with Pi" },
+    "pi.loginPending": { ko: "로그인 확인 중…", en: "Checking sign-in…" },
+    "pi.loginNote": { ko: "Pi 인증 후 계정을 확인합니다.", en: "Your account is confirmed after Pi authentication." },
+    "pi.loginHint": {
+      ko: "Pi Browser 또는 Pi Sandbox에서 로그인할 수 있어요.",
+      en: "You can sign in from Pi Browser or Pi Sandbox."
+    },
+    "pi.loginDemo": {
+      ko: "일반 브라우저에서는 안전한 데모 연결로 시작해요.",
+      en: "In a normal browser this starts a safe demo connection."
+    },
+    "pi.loginSkip": {
+      ko: "로그인 없이도 앱의 모든 기능을 쓸 수 있어요.",
+      en: "Every feature works without signing in."
+    }
   };
 
   /* ------------------------------------------------------------------ Moods */

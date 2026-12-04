@@ -141,6 +141,11 @@
   /* ----------------------------------------------------------- minute state */
   var minute = { open: false, running: false, elapsed: 0, timer: null, finished: false };
 
+  /* ----------------------------------------------------------- sign-in card */
+  // The white Pi sign-in card in the middle of the app. It is a question, not a
+  // gate: × closes it and the app carries on without an account.
+  var piLogin = { open: false, returnFocus: null };
+
   /* ------------------------------------------------------------------- DOM */
   var el = {};
   function cacheEls() {
@@ -164,6 +169,8 @@
       "doneAgainBtn", "doneRoutineBtn", "coachThread", "coachChips", "coachInput",
       "coachSend", "streakValue", "streakUnit", "bestValue", "bestUnit", "weekGrid", "routineTodayList",
       "challengeSummary", "challengeList", "routineFeedback", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn",
+      "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel",
+      "piLoginOverlay", "piLoginCard", "piLoginClose", "piLoginBtn", "piLoginDemoNote",
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentList",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
@@ -199,7 +206,8 @@
   // they re-draw themselves and answer with a pulse of their own below.
   var RIPPLE_TARGETS = ".tab, .mode-opt, .mode-card, .seg, .med-dur, .quick-chip, " +
     ".amount-chip, .vseg, .btn, .chip-btn, .step-jump, .bead-btn, .icon-btn, " +
-    ".help-btn, .lang-toggle, .welcome-close, .text-link";
+    ".help-btn, .lang-toggle, .pi-auth-pill, .login-btn, .login-close, " +
+    ".welcome-close, .text-link";
 
   function spawnRipple(node, x, y) {
     var rect = node.getBoundingClientRect();
@@ -399,6 +407,9 @@
     document.title = "SoulSync · " + (lang === "ko" ? "소울싱크" : "Faith, heart & rhythm");
     el.langToggle.textContent = lang === "ko" ? "EN" : "KR";
     el.langToggle.setAttribute("aria-label", t("common.langSwitch"));
+    // The account pill and the routine tab name carry state, not just copy, so
+    // they are painted again after every label has been reset.
+    syncPiChrome();
   }
 
   /* ------------------------------------------------------------------ HOME */
@@ -2383,6 +2394,7 @@
     // connectPi leaves "연결 중…" on the button; put the label back whenever the
     // layer is not connected (failed sign-in, or after disconnecting).
     if (!state.pi.connected) el.piConnectBtn.textContent = t("pi.connect");
+    syncPiChrome();
 
     // amounts
     el.piAmountChips.innerHTML = "";
@@ -2421,27 +2433,92 @@
   }
 
   function connectPi() {
-    var btn = el.piConnectBtn;
-    btn.disabled = true;
-    btn.textContent = t("pi.connecting");
+    piLoginPending(true);
     window.SS_PI.authenticate().then(function (user) {
       state.pi.connected = true;
       state.pi.username = user.username;
       save();
-      btn.disabled = false;
+      piLoginPending(false);
       renderPi();
+      // The card has asked its question and has an answer: it goes away, and the
+      // header pill stays behind wearing the handle.
+      closePiLogin();
       // A Pi session that could not start (or no payment server) continues as
       // a demo pioneer — say so instead of pretending it is a Pi account.
-      if (user.mode === "demo" && user.fallback) {
-        toast(t("pi.demoLogin"));
+      if (user.mode !== "pi") {
+        toast(t(user.fallback ? "pi.demoLogin" : "pi.demoConnection"));
       } else {
         toast("✓ " + t("pi.connectedAs") + ": @" + user.username);
       }
     }).catch(function () {
-      btn.disabled = false;
+      piLoginPending(false);
       renderPi();
       toast(t("pi.failed"));
     });
+  }
+
+  /* Both places that can ask for a sign-in (the routine card and the white
+     card's button) speak the same pending state, so the two never disagree
+     while an answer is on its way. */
+  function piLoginPending(on) {
+    if (el.piLoginBtn) {
+      el.piLoginBtn.disabled = !!on;
+      el.piLoginBtn.textContent = t(on ? "pi.loginPending" : "pi.loginBtn");
+    }
+    if (el.piConnectBtn) {
+      el.piConnectBtn.disabled = !!on;
+      if (on) el.piConnectBtn.textContent = t("pi.connecting");
+      else if (!state.pi.connected) el.piConnectBtn.textContent = t("pi.connect");
+    }
+  }
+
+  /* The header pill and the routine tab's name both answer "is this phone
+     signed in?", so one function paints them from the same state: "Pi 로그인"
+     and "루틴·Pi" before, "@username" after. */
+  function syncPiChrome() {
+    var on = !!(state.pi && state.pi.connected);
+    var handle = "@" + (state.pi.username || t("pi.demoUser"));
+    if (el.piAuthBtn) {
+      el.piAuthBtn.classList.toggle("is-connected", on);
+      el.piAuthBtn.setAttribute("aria-label", on
+        ? t("pi.headerAccountAria", { user: handle })
+        : t("pi.headerLoginAria"));
+      el.piAuthBtn.setAttribute("title", on ? handle : t("pi.headerLoginAria"));
+    }
+    if (el.piAuthLabel) el.piAuthLabel.textContent = on ? handle : t("pi.headerLogin");
+    if (el.tabRoutine && el.tabRoutineLabel) {
+      el.tabRoutineLabel.textContent = on ? handle : t("nav.routine");
+      el.tabRoutine.setAttribute("aria-label",
+        on ? t("nav.routine") + " · " + handle : t("nav.routine"));
+    }
+  }
+
+  function openPiLogin() {
+    if (!el.piLoginOverlay || piLogin.open) return;
+    piLogin.open = true;
+    piLogin.returnFocus = document.activeElement;
+    // The demo line only speaks where a Pi session cannot be real: inside Pi
+    // Browser the same card signs in for good.
+    if (el.piLoginDemoNote) el.piLoginDemoNote.hidden = window.SS_PI.mode === "pi";
+    piLoginPending(false);
+    el.piLoginOverlay.hidden = false;
+    document.body.classList.add("login-open");
+    if (el.piLoginCard && el.piLoginCard.focus) {
+      try { el.piLoginCard.focus({ preventScroll: true }); } catch (err) { el.piLoginCard.focus(); }
+    }
+  }
+
+  function closePiLogin() {
+    if (!el.piLoginOverlay || !piLogin.open) return;
+    piLogin.open = false;
+    el.piLoginOverlay.hidden = true;
+    document.body.classList.remove("login-open");
+    piLoginPending(false);
+    var back = piLogin.returnFocus;
+    piLogin.returnFocus = null;
+    if (back && back.focus) {
+      try { back.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+    }
   }
 
   function disconnectPi() {
@@ -2698,6 +2775,9 @@
     renderMeditation();
     renderCoach();
     renderRoutine();
+    // The Pi card and the header pill both speak in labels (데모 모드, 계정 이름),
+    // so they are drawn again with the rest when the language or the mode moves.
+    renderPi();
     if (minute.open) renderMinute();
     el.phoneFrame.classList.toggle("focus-mode", !!state.settings.focus);
   }
@@ -2933,6 +3013,37 @@
 
     el.piConnectBtn.addEventListener("click", connectPi);
     el.piLogoutBtn.addEventListener("click", disconnectPi);
+    // The header pill asks for a sign-in while signed out; signed in, the same
+    // pill is a shortcut to the screen that holds the account and its
+    // "연결 해제".
+    if (el.piAuthBtn) el.piAuthBtn.addEventListener("click", function () {
+      if (state.pi.connected) { switchTab("routine"); return; }
+      openPiLogin();
+    });
+    if (el.piLoginBtn) el.piLoginBtn.addEventListener("click", connectPi);
+    if (el.piLoginClose) el.piLoginClose.addEventListener("click", closePiLogin);
+    if (el.piLoginOverlay) el.piLoginOverlay.addEventListener("click", function (e) {
+      if (e.target === el.piLoginOverlay) closePiLogin();
+    });
+    if (el.piLoginCard) {
+      // Tab stays inside the card, like the welcome dialog: the page behind is
+      // not part of the question.
+      el.piLoginCard.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab") return;
+        var items = el.piLoginCard.querySelectorAll(
+          "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+        if (!items.length) return;
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === el.piLoginCard)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+    }
     el.piOfferBtn.addEventListener("click", offerPi);
     el.piAmountChips.addEventListener("click", function (e) {
       var b = e.target.closest("[data-amount]");
@@ -2969,6 +3080,7 @@
       if (e.key !== "Escape") return;
       // The welcome panel sits on top of everything, so it takes the key first.
       if (welcome.open) { closeWelcome(); return; }
+      if (piLogin.open) { closePiLogin(); return; }
       if (minute.open) closeMinute();
     });
   }
@@ -3014,6 +3126,13 @@
     mode: function () { return mode; },
     applyMode: applyMode,
     switchTab: switchTab,
+    // The header's sign-in card, so a check can open it, read it and close it.
+    piLogin: function () {
+      return { open: piLogin.open, focused: document.activeElement === el.piLoginCard };
+    },
+    openPiLogin: openPiLogin,
+    closePiLogin: closePiLogin,
+    connectPi: connectPi,
     // The welcome dialog, its remembered answer, and the way back into it.
     welcome: function () {
       return {

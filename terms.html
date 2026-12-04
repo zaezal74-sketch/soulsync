@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ece3fb" />
+<title>이용약관 · Terms of Use — SoulSync</title>
+<meta name="description" content="SoulSync (소울싱크) 이용약관 — 마음 돌봄과 기도, 자발적인 Pi 후원에 관한 이용 조건. Terms of Use for SoulSync, a mind-care and prayer companion." />
+<link rel="icon" type="image/png" href="assets/favicon.png" />
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<style>
+  :root {
+    --bg: #ece3fb;
+    --bg-grad: linear-gradient(180deg, #efe8fc 0%, #e5dbf8 42%, #dacdf3 100%);
+    --surface: #ffffff;
+    --surface-2: #f6f1fe;
+    --ink: #241c3a;
+    --ink-2: #4a4066;
+    --muted: #665879;
+    --line: #d8caf2;
+    --line-soft: #e6dbf9;
+    --violet: #64449f;
+    --violet-strong: #46317f;
+    --gold: #875c1d;
+    --gold-soft: #f9f0dc;
+    --radius-lg: 24px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+    --shadow-card: 0 1px 2px rgba(60, 44, 96, .05), 0 10px 24px -18px rgba(76, 58, 133, .38);
+    --font-ui: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+      "Noto Sans KR", "Malgun Gothic", system-ui, "Segoe UI", Roboto, sans-serif;
+    --font-serif: "Iowan Old Style", "Apple Garamond", "Noto Serif KR", "Nanum Myeongjo",
+      Georgia, "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100%;
+    background: var(--bg);
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 15.5px;
+    line-height: 1.75;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--violet-strong); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+  .wrap { width: min(720px, 100%); margin: 0 auto; padding: 24px 18px calc(48px + env(safe-area-inset-bottom, 0px)); }
+
+  /* ------------------------------------------------------------- top bar */
+  .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; color: inherit; }
+  .brand img { width: 34px; height: 34px; border-radius: 10px; display: block; box-shadow: 0 3px 9px -6px rgba(76, 58, 133, .8); }
+  .brand b { display: block; font-size: 16px; line-height: 1.3; font-weight: 800; letter-spacing: -.01em; }
+  .brand span { display: block; font-size: 11px; line-height: 1.45; color: var(--muted); letter-spacing: .02em; font-weight: 500; }
+  .topbar .back { margin-left: auto; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--violet);
+    padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, .7); border: 1px solid var(--line); white-space: nowrap; }
+
+  /* ------------------------------------------------------------ headline */
+  .head { margin: 6px 0 18px; }
+  .head .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--violet); font-weight: 700; }
+  .head h1 { font-family: var(--font-serif); font-size: 28px; line-height: 1.25; margin: 6px 0 8px; letter-spacing: -.01em; }
+  .head p { margin: 0; color: var(--ink-2); }
+  .head .updated { display: inline-block; margin-top: 10px; font-size: 12.5px; color: var(--muted); background: rgba(255, 255, 255, .72);
+    border: 1px solid var(--line-soft); border-radius: 999px; padding: 4px 12px; }
+
+  /* ------------------------------------------------------- language switch */
+  .langbar { display: flex; align-items: center; gap: 8px; margin: 18px 0 22px; }
+  .langbar .label { font-size: 12px; color: var(--muted); }
+  .langbar button {
+    font: inherit; font-size: 13px; font-weight: 700; color: var(--ink-2);
+    background: rgba(255, 255, 255, .72); border: 1px solid var(--line);
+    border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  }
+  .langbar button[aria-pressed="true"] { color: #fff; background: linear-gradient(150deg, #6e51a9 0%, #4f3a86 60%, #3a2a68 100%); border-color: transparent; }
+
+  /* --------------------------------------------------------------- panes */
+  .pane { animation: fade .28s ease both; }
+  html[data-lang="ko"] .pane-en, html[data-lang="en"] .pane-ko { display: none; }
+  .pane + .pane { margin-top: 34px; padding-top: 26px; border-top: 1px dashed var(--line); }
+  html[data-lang="en"] .pane-en { margin-top: 0; padding-top: 0; border-top: 0; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .pane { animation: none; } }
+
+  .card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius-lg);
+    padding: 20px 20px 6px; box-shadow: var(--shadow-card); }
+  .card + .card { margin-top: 14px; }
+  .card h2 { font-size: 16.5px; line-height: 1.4; margin: 0 0 10px; letter-spacing: -.01em; display: flex; gap: 8px; align-items: baseline; }
+  .card h2 .num { font-family: var(--font-serif); font-size: 14px; color: var(--violet); font-weight: 700; }
+  .card p, .card li { color: var(--ink-2); margin: 0 0 12px; }
+  .card ul { margin: 0 0 12px; padding-left: 20px; }
+  .card li { margin-bottom: 7px; }
+  .card li:last-child { margin-bottom: 12px; }
+
+  .intro { margin: 0 0 14px; color: var(--ink-2); }
+  .lead { background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--radius-md);
+    padding: 16px 18px; color: var(--ink); margin: 0 0 14px; }
+  .lead b { color: var(--ink); }
+
+  .note { font-size: 13px; color: var(--muted); }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 14px; padding: 0; list-style: none; }
+  .pill-row li { font-size: 12.5px; color: var(--violet-strong); background: #f3ecfd; border: 1px solid var(--line-soft);
+    border-radius: 999px; padding: 4px 11px; margin: 0; }
+  .gold-note { background: var(--gold-soft); border: 1px solid #f0e3c8; border-radius: var(--radius-sm); padding: 12px 14px; color: #6b4a17; font-size: 14px; }
+  .gold-note b { color: #533806; }
+
+  footer.foot { margin-top: 26px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.8; }
+  footer.foot a { color: var(--muted); }
+
+  @media (max-width: 420px) {
+    body { font-size: 15px; }
+    .head h1 { font-size: 24px; }
+    .card { padding: 17px 16px 4px; border-radius: 20px; }
+    .wrap { padding: 18px 14px 40px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .topbar .back, .langbar { display: none; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+<style>
+  /* Terms only: the numbered promises read as a list of clauses, so the cards
+     get an ordered list with the same spacing as the policy's bullets. */
+  .card ol { margin: 0 0 12px; padding-left: 20px; }
+  .card ol li { margin-bottom: 7px; }
+  .card ol li:last-child { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="brand" href="./">
+      <img src="assets/icon-mark-128.png" width="34" height="34" alt="" />
+      <span><b>SoulSync</b><span>소울싱크</span></span>
+    </a>
+    <a class="back" href="./">앱으로 돌아가기 · Open app</a>
+  </div>
+
+  <div class="head">
+    <div class="eyebrow">Terms of Use</div>
+    <h1>이용약관 · Terms of Use</h1>
+    <p class="updated">최종 수정 · Last updated: 2026년 12월 5일 · 5 December 2026</p>
+  </div>
+
+  <div class="langbar" role="group" aria-label="Language">
+    <span class="label">Language</span>
+    <button type="button" data-set-lang="ko" aria-pressed="true">한국어</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+
+  <!-- =================================================================== KO -->
+  <div class="pane pane-ko" lang="ko">
+
+    <p class="intro">이 약관은 SoulSync(소울싱크)를 쓰는 분과 앱을 만든 사람 사이의 약속입니다. 어렵게 쓰지 않았고, 앱에서 실제로 일어나는 일만 적었습니다.</p>
+
+    <p class="lead">
+      <b>한 줄 요약:</b> SoulSync는 계정 없이도 모든 기능을 쓸 수 있는 마음 돌봄·기도 앱입니다.
+      Pi 로그인과 Pi 후원은 <b>선택</b>이고, 기록은 <b>내 기기 안에만</b> 남습니다.
+    </p>
+
+    <section class="card">
+      <h2><span class="num">1</span> 서비스와 운영자</h2>
+      <p>SoulSync는 하루의 리듬에 맞춘 마음 돌봄과 기도(묵상·묵주기도)를 돕는 앱입니다. 개발자 닉네임은 <b>재잘베니</b>이며, 이 앱은 Pi Next Hackathon(2027년 1월 마감)에 출품하기 위해 만들어졌습니다.</p>
+      <p class="note">앱 소개와 소스: <a href="https://github.com/zaezal74-sketch/soulsync">github.com/zaezal74-sketch/soulsync</a></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span> 이 앱이 해 주는 일, 하지 않는 일</h2>
+      <ul>
+        <li>오늘의 마음 고르기, 1분 호흡·명상, 묵주기도 음성 안내, 하루 루틴, 짧은 AI 코치 대화를 제공합니다.</li>
+        <li>이 앱은 <b>영적·정서적 동반자</b>입니다. 의료기기가 아니며 진단·치료를 하지 않고, 전문 심리 상담이나 본당 사제의 사목적 안내를 대신하지 않습니다.</li>
+        <li>위기 상황이라면 앱보다 먼저 지역 응급 서비스나 전문가에게 연락해 주세요.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span> 이용 자격과 계정</h2>
+      <ol>
+        <li>SoulSync는 회원가입 없이 쓸 수 있고, 무료입니다.</li>
+        <li>Pi 로그인은 <b>선택</b>입니다. 로그인하지 않아도 기도·묵상·명상·기록 등 앱의 모든 기능을 쓸 수 있습니다.</li>
+        <li>Pi로 로그인하면 Pi SDK가 알려 주는 사용자 이름(username)을 화면에 표시합니다. 인증 토큰은 저장하지 않습니다.</li>
+        <li>Pi 계정 자체의 이용 조건과 보안은 Pi Network의 약관을 따릅니다.</li>
+        <li>만 13세 미만 어린이는 이 앱을 쓰지 않도록 안내하고 있습니다.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">4</span> Pi 후원 (선택)</h2>
+      <ol>
+        <li>앱 안의 <b>감사 봉헌·응원</b>은 자발적인 후원입니다. 후원하지 않아도 기능 제한은 없습니다.</li>
+        <li>현재 데모 모드에서는 <b>실제 결제가 이뤄지지 않습니다</b>. 결제를 켠 경우에도 결제는 Pi Network가 처리하며, SoulSync는 결제 식별자·금액·메모·상태만 보관하고 카드번호 같은 결제 수단 정보는 받지 않습니다.</li>
+        <li>결제가 완료된 후원은 원칙적으로 환불되지 않습니다. 다만 결제 오류나 중복 결제처럼 앱의 문제로 잘못 결제된 경우에는 Pi Network의 결제 절차와 관계 법령에 따라 처리합니다.</li>
+        <li>후원은 세금 공제 대상 기부가 아니며, 앱 포인트나 코인을 사고파는 거래가 아닙니다.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">5</span> 기록의 저장과 사용자의 선택</h2>
+      <p>감정 기록, 루틴, 묵주기도 진행, AI 코치 대화는 사용자의 브라우저(localStorage)에만 저장되며 SoulSync의 서버로 보내지 않습니다. 지우는 방법은 <a href="privacy.html">개인정보처리방침</a>에 적어 두었고, 앱의 <b>루틴 · Pi → 내 기록 초기화</b>로 언제든 한 번에 지울 수 있습니다.</p>
+      <p class="note">기록은 사용자의 기기에 있으므로, 브라우저 데이터를 지우거나 다른 기기로 옮기면 이전 기록은 따라오지 않습니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">6</span> 이렇게 쓰지 말아 주세요</h2>
+      <ul>
+        <li>앱을 복제·개조해 다른 사람에게 원래 앱인 것처럼 제공하는 행위</li>
+        <li>앱의 결제·후원 흐름을 우회하거나 자동화 도구로 악용하는 행위</li>
+        <li>앱의 이름·로고를 이용해 오해를 만드는 행위, 법령을 어기는 행위</li>
+      </ul>
+      <p>기도문과 음성, 화면 문구는 가톨릭의 정식 문구를 따르며, 앱의 그림·음성·디자인은 운영자가 직접 만들거나 사용 허락을 받은 것입니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">7</span> 앱의 지적재산</h2>
+      <p>앱의 화면·디자인·문구·기도 음성·이미지는 운영자의 것이며, 개인이 자기 기기에서 마음 돌봄과 기도에 쓰는 것은 언제나 환영합니다. 다만 앱 전체나 음성 파일을 따로 떼어 판매·배포하려면 먼저 허락을 받아 주세요.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">8</span> 서비스의 변경과 중단</h2>
+      <p>앱은 계속 다듬어지는 중이며, 기능이 더해지거나 바뀔 수 있습니다. 해커톤 출품·점검·호스팅 사정으로 잠시 열리지 않을 수 있고, 그때는 앱이나 저장소를 통해 알립니다. 앱이 멈춰도 사용자의 기록은 기기에 남아 있습니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">9</span> 책임의 한계</h2>
+      <p>앱은 있는 그대로 제공됩니다. 운영자는 앱을 쓰며 생긴 간접적인 손해나, 사용자가 앱의 안내와 다른 판단을 한 결과에 대해 책임지지 않습니다. 다만 운영자의 고의나 중대한 과실이 있는 경우, 그리고 관계 법령이 정한 책임은 그 법령을 따릅니다.</p>
+      <p class="note">기도와 마음 돌봄은 사람 사이의 일입니다. 이 앱은 그 자리를 비워 두지 않으려고 조용히 곁에 있는 도구입니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">10</span> 준거법과 분쟁</h2>
+      <p>이 약관은 대한민국 법에 따릅니다. 앱과 관련해 다툼이 생기면 먼저 저장소의 문의처로 알려 주시고, 그래도 풀리지 않으면 관계 법령이 정한 절차를 따릅니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">11</span> 약관의 변경</h2>
+      <p>내용이 크게 바뀌면 시행 전에 앱 안에서 알리고, 이 페이지의 수정일을 갱신합니다. 바뀐 뒤에도 앱을 계속 쓰면 바뀐 약관에 동의한 것으로 봅니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">12</span> 문의</h2>
+      <p>약관에 관한 문의는 개발자 <b>재잘베니</b>에게 앱 저장소의 이슈로 남겨 주세요.</p>
+      <p><a href="https://github.com/zaezal74-sketch/soulsync/issues">github.com/zaezal74-sketch/soulsync/issues</a></p>
+    </section>
+
+  </div>
+
+  <!-- =================================================================== EN -->
+  <div class="pane pane-en" lang="en">
+
+    <p class="intro">These terms are the agreement between you and the person who makes SoulSync. They are written plainly, and they only describe what the app actually does.</p>
+
+    <p class="lead">
+      <b>In one line:</b> SoulSync is a mind-care and prayer app that works fully without an account.
+      Pi sign-in and Pi support are <b>optional</b>, and your records stay <b>only on your device</b>.
+    </p>
+
+    <section class="card">
+      <h2><span class="num">1</span> The service and who runs it</h2>
+      <p>SoulSync is a companion for mind care and prayer (reflection and the rosary) in the rhythm of your day. It is made by the developer known as <b>재잘베니</b> (a pen name) and entered in the Pi Next Hackathon, closing January 2027.</p>
+      <p class="note">App description and source: <a href="https://github.com/zaezal74-sketch/soulsync">github.com/zaezal74-sketch/soulsync</a></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span> What the app does, and does not do</h2>
+      <ul>
+        <li>It offers a daily heart check-in, one-minute breathing and meditation, spoken rosary guidance, a small daily routine and short AI coach replies.</li>
+        <li>It is a <b>spiritual and emotional companion</b>. It is not a medical device, does not diagnose or treat, and does not replace professional mental-health care or the pastoral guidance of your parish.</li>
+        <li>If you are in crisis, please contact local emergency services or a qualified professional before using the app.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span> Who may use it, and accounts</h2>
+      <ol>
+        <li>SoulSync needs no sign-up and is free to use.</li>
+        <li>Pi sign-in is <b>optional</b>. Prayer, reflection, meditation and your records all work without it.</li>
+        <li>When you sign in with Pi, the app shows the <b>username</b> returned by the Pi SDK. The access token is not stored.</li>
+        <li>Your Pi account itself, its terms and its security are governed by Pi Network.</li>
+        <li>The app is not directed to children under 13.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">4</span> Pi support (optional)</h2>
+      <ol>
+        <li>The <b>gratitude offering</b> and <b>support</b> buttons are voluntary. Nothing is limited if you never use them.</li>
+        <li>In demo mode <b>no real payment is taken</b>. With live payments enabled, Pi Network processes the payment and SoulSync keeps only the payment identifier, amount, memo and status — never card details.</li>
+        <li>A completed offering is not refundable as a rule. Where a payment was taken in error through the app's fault, such as a failed or duplicate charge, it is handled through Pi Network's payment process and applicable law.</li>
+        <li>An offering is not a tax-deductible donation, and it is not a trade in app points or coins.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">5</span> Where records live, and your choices</h2>
+      <p>Mood check-ins, routine, rosary progress and AI coach notes are stored only in your browser's localStorage and are not sent to a SoulSync server. How to erase them is set out in the <a href="privacy.html">Privacy Policy</a>, and <b>Routine &amp; Pi → Reset my data</b> clears everything at once.</p>
+      <p class="note">Because the records are on your device, clearing your browser data or moving to another device does not carry them across.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">6</span> Please do not</h2>
+      <ul>
+        <li>copy or modify the app and present it to others as the original</li>
+        <li>bypass the payment or offering flow, or drive it with automated tools</li>
+        <li>use the app's name or logo to mislead people, or break the law</li>
+      </ul>
+      <p>The prayers and recordings follow the official Catholic texts, and the app's artwork, audio and design are made by the operator or used with permission.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">7</span> Intellectual property</h2>
+      <p>The screens, design, copy, prayer audio and images belong to the operator. Using them on your own device for prayer and mind care is always welcome; selling or redistributing the app or its audio separately needs permission first.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">8</span> Changes and interruptions</h2>
+      <p>The app is still being refined, so features may be added or changed. It may be briefly unavailable for the hackathon, maintenance or hosting reasons, and we will say so in the app or the repository. If the app stops, your records remain on your device.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">9</span> Limits of responsibility</h2>
+      <p>The app is provided as it is. The operator is not responsible for indirect harm from using the app, or for decisions you make against its guidance. Responsibility that the law requires, and cases of intent or gross negligence, follow the law.</p>
+      <p class="note">Prayer and care happen between people. This app is a quiet tool that tries not to leave that place empty.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">10</span> Governing law and disputes</h2>
+      <p>These terms are governed by the laws of the Republic of Korea. If a disagreement arises, please write to the contact below first; if it remains unresolved, the procedure set by applicable law applies.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">11</span> Changes to these terms</h2>
+      <p>If these terms change materially, we will tell you in the app before the change takes effect and update the date at the top of this page. Continuing to use the app after that means you accept the changed terms.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">12</span> Contact</h2>
+      <p>Questions about these terms can be left for the developer <b>재잘베니</b> as an issue on the app's repository.</p>
+      <p><a href="https://github.com/zaezal74-sketch/soulsync/issues">github.com/zaezal74-sketch/soulsync/issues</a></p>
+    </section>
+
+  </div>
+
+  <footer class="foot">
+    <p>SoulSync · 소울싱크 — <a href="./">앱으로 돌아가기 · Back to the app</a></p>
+    <p><a href="privacy.html">개인정보처리방침 · Privacy Policy</a></p>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+    // The same remembered language as the privacy page, under its own key so the
+    // two documents can be read in different languages without fighting.
+    var KEY = "soulsync.terms.lang";
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll("[data-set-lang]");
+
+    function apply(lang) {
+      root.setAttribute("data-lang", lang);
+      root.setAttribute("lang", lang);
+      document.title = lang === "en"
+        ? "Terms of Use — SoulSync (소울싱크)"
+        : "이용약관 — SoulSync 소울싱크";
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-set-lang") === lang ? "true" : "false");
+      }
+    }
+
+    var saved = null;
+    try { saved = window.localStorage.getItem(KEY); } catch (e) { /* private mode */ }
+    var initial = saved === "ko" || saved === "en"
+      ? saved
+      : (/^ko/i.test(navigator.language || "") ? "ko" : "en");
+    apply(initial);
+
+    for (var j = 0; j < buttons.length; j++) {
+      buttons[j].addEventListener("click", function () {
+        var lang = this.getAttribute("data-set-lang");
+        apply(lang);
+        try { window.localStorage.setItem(KEY, lang); } catch (e) { /* ignore */ }
+      });
+    }
+  })();
+</script>
+</body>
+</html>
