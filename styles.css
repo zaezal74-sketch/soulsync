@@ -312,7 +312,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   height: 30px;
   display: inline-flex; align-items: center; gap: 5px;
   padding: 0 12px 0 10px;
-  font-size: 12px;
+  /* 11.5px, not 12: a full @demo_pioneer fits the 96px label at this size, so
+     the same handle reads whole on a 390px phone and a 430px frame alike. */
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: -.01em;
   line-height: 1;
@@ -2410,7 +2412,7 @@ body.login-open { overflow: hidden; }
   .streak-pill { display: none; }
   .help-btn { padding: 0 8px; }
   .lang-toggle { padding: 7px 8px; }
-  .pi-auth-pill { padding: 0 9px 0 8px; gap: 4px; font-size: 11.5px; }
+  .pi-auth-pill { padding: 0 9px 0 8px; gap: 4px; }
   .brand-text h1 { font-size: 18px; }
   .brand-mark { width: 30px; height: 30px; }
   .brand-text p { font-size: 10.5px; }
