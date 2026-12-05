@@ -503,14 +503,14 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  margin: 2px 1px 13px;
+  gap: 6px;
+  margin: 2px 1px 11px;
 }
 .mood-chip {
   position: relative;
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
-  padding: 11px 6px 9px;
-  border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 6px 6px;
+  border-radius: 15px;
   border: 1px solid var(--card-edge);
   background: var(--card-face);
   color: var(--ink-2);
@@ -521,7 +521,7 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
     0 14px 24px -18px rgba(40, 24, 70, .75);
   transition: transform .16s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
-.mood-chip .emoji { font-size: 21px; line-height: 1; }
+.mood-chip .emoji { font-size: 19px; line-height: 1; }
 .mood-chip:active { transform: scale(.96); }
 /* The chosen mood has to read at a glance beside the five pearl chips: the
    tile itself turns to satin violet with warm-white ink and a lit top edge,
@@ -607,17 +607,27 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
 .text-link:active { opacity: .65; }
 
 .verse-card { background: var(--verse-face); }
+/* The one sentence in the middle of Home gets a little more air than a plain
+   card: the chips above are slimmed to 8px insets, and the word card takes
+   that height back into its own top and bottom, so the middle of the screen
+   no longer reads as the squeezed part between two taller sections. The tick
+   keeps its -8px hang, which now sits inside the roomier head row. */
+.verse-card {
+  padding: 18px 16px 17px;
+  margin-bottom: 12px;
+}
+.verse-card .card-eyebrow { margin-bottom: 9px; }
 .verse-card::after {
   box-shadow: inset 0 0 0 1px var(--verse-ring);
 }
 .verse-text {
   font-family: var(--font-serif);
-  font-size: 15.5px; line-height: 1.8;
+  font-size: 15.5px; line-height: 1.85;
   font-weight: 600; color: var(--scripture-ink);
   letter-spacing: -.01em;
   word-break: keep-all; overflow-wrap: break-word;
 }
-.verse-ref { margin-top: 9px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.verse-ref { margin-top: 11px; font-size: 12px; font-weight: 700; color: var(--muted); }
 
 /* The verse card's own tick. The head row stays one 11px line: the button's
    30px disc hangs into the card's top padding (negative margins) rather than

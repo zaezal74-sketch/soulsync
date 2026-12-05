@@ -282,10 +282,26 @@
   }
 
   // The mind mode's daily line: its own little table, one turning up each day.
+  // (See mindLineOfDay below.)
   function mindLineOfDay() {
     var lines = D.mindLines || [];
     if (!lines.length) return { text: { ko: "", en: "" } };
     return lines[dayOfYear(new Date()) % lines.length];
+  }
+
+  // The word under the mood chips turns with the date rather than with the
+  // visit. Each heart carries seven words per mode, and the day of the year
+  // picks one: the same day always reads the same, and tomorrow brings a
+  // different sentence for all six hearts. The heart's own place in the row
+  // offsets where it starts, so the six do not all turn to their first word
+  // on the same morning.
+  function moodWordFor(moodKey, modeName, date) {
+    var list = D.moodMessagesFor ? D.moodMessagesFor(moodKey, modeName) : [];
+    if (!list.length) return "";
+    var index = 0;
+    D.moods.forEach(function (m, i) { if (m.key === moodKey) index = i; });
+    var day = dayOfYear(date || new Date());
+    return L(list[(day + index) % list.length]);
   }
 
   /* -------------------------------------------------------------- routine */
@@ -445,11 +461,11 @@
       el.moodChips.appendChild(b);
     });
 
-    // message — the mind mode speaks without any faith language
+    // message — the mind mode speaks without any faith language, and the word
+    // turns with the date so a returning visitor is not met by the same line
     var mood = null;
     D.moods.forEach(function (m) { if (m.key === selected) mood = m; });
-    var moodText = "";
-    if (mood) moodText = mode === "mind" && mood.mindMessage ? L(mood.mindMessage) : L(mood.message);
+    var moodText = mood ? moodWordFor(mood.key, mode, now) : "";
     el.moodMessage.textContent = moodText || t("home.pickMoodFirst");
 
     // today's scripture (Catholic) or today's line (mind care)
@@ -3239,6 +3255,9 @@
     setMedTopic: setMedTopic,
     setMedMinutes: setMedMinutes,
     selectMood: selectMood,
+    // The heart's word for a given day and mode, so a check can move the date
+    // without moving the clock.
+    moodWordFor: moodWordFor,
     // The challenge loop: records, the join payment, the daily check-in and
     // the reward claim.
     challenges: function () { return state.challenges; },

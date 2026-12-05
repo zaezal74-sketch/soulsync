@@ -416,80 +416,417 @@
   };
 
   /* ------------------------------------------------------------------ Moods */
+  /* Each heart carries seven words per mode — one for each day of a week —
+     and app.js turns to a different one as the date changes, so the card under
+     the chips never repeats itself two days running. `message` and
+     `mindMessage` keep the first word of each list for every reader that still
+     asks for the single object (see the loop under MOODS). */
   var MOODS = [
     {
       key: "tired", emoji: "😮‍💨", mystery: "sorrowful",
       label: { ko: "지침", en: "Tired" },
-      message: {
-        ko: "오늘은 마음이 조금 지쳐 있네요. 게을러서가 아니라, 오래 참아 왔기 때문이에요. 1분만 숨을 고르고 수고한 나를 위해 짧은 기도를 드려 보세요.",
-        en: "Your heart is tired today. Not because you are lazy, but because you have carried a lot for a long time. Take one minute to breathe, and offer a short prayer for the part of you that kept going."
-      },
-      mindMessage: {
-        ko: "오늘은 마음이 조금 지쳐 있네요. 게을러서가 아니라, 오래 애써 왔기 때문이에요. 1분만 숨을 고르고 수고한 나에게 다정한 말 한마디를 건네 보세요.",
-        en: "Your heart is tired today. Not because you are lazy, but because you have carried a lot for a long time. Take one minute to breathe, and say something kind to the part of you that kept going."
-      }
+      messages: [
+        {
+          ko: "오늘은 마음이 조금 지쳐 있네요. 게을러서가 아니라, 오래 참아 왔기 때문이에요. 1분만 숨을 고르고 수고한 나를 위해 짧은 기도를 드려 보세요.",
+          en: "Your heart is tired today. Not because you are lazy, but because you have carried a lot for a long time. Take one minute to breathe, and offer a short prayer for the part of you that kept going."
+        },
+        {
+          ko: "지친 마음에는 설명이 필요 없어요. 오늘은 잘 해내지 못한 것보다 여기까지 온 것에 마음을 두어 보세요. 숨을 한 번 길게 내쉬고 '주님, 남은 하루도 맡깁니다'라고 말해 보세요.",
+          en: "A tired heart does not need to explain itself. Today, rest your eyes on how far you have come rather than on what you did not finish. One long breath out: “Lord, I place the rest of this day in your hands.”"
+        },
+        {
+          ko: "몸이 무겁다는 것은 마음이 쉬고 싶다는 신호일 수 있어요. 물 한 모금을 마시고, 어깨를 한 번 올렸다 내리며 '주님, 제가 여기 있습니다' 하고 가만히 있어 보세요.",
+          en: "A heavy body can be a tired heart asking to rest. Take a sip of water, lift and drop your shoulders once, and stay still: “Lord, here I am.”"
+        },
+        {
+          ko: "오늘 하루를 다 해내지 못해도 괜찮아요. 복음에서 예수님은 지친 이들에게 먼저 쉬라고 하셨어요. 잠깐 눈을 감고 그 초대에 머물러 보세요.",
+          en: "Not finishing everything today is allowed. In the Gospel, Jesus first invites the tired to rest. Close your eyes for a moment and stay with that invitation."
+        },
+        {
+          ko: "지친 날의 기도는 짧아도 괜찮아요. '주님, 저를 돌봐 주세요' 한 문장이면 충분해요. 그 한마디를 세 번 천천히 마음속으로 되뇌어 보세요.",
+          en: "A tired day's prayer may be short. “Lord, take care of me” is enough — say it slowly, three times."
+        },
+        {
+          ko: "오늘 수고한 나를 위해 작은 것 하나를 정해 보세요. 따뜻한 차 한 잔도 기도가 됩니다. 주님은 쉬는 시간도 사랑으로 받아 주세요.",
+          en: "Choose one small thing for the tired self that worked today. A warm cup of tea can be a prayer; the Lord receives rest as love too."
+        },
+        {
+          ko: "지금의 지침은 오래 버텨 왔다는 증거예요. 마음에 남은 걱정 하나를 적어 두고 그 옆에 '맡깁니다'라고 써 보세요. 손에서 내려놓는 것만으로 조금 가벼워집니다.",
+          en: "Being this tired is proof you have endured a long time. Write down one worry, and beside it write “I place this in your hands.” Setting it down lightens it."
+        }
+      ],
+      mindMessages: [
+        {
+          ko: "오늘은 마음이 조금 지쳐 있네요. 게을러서가 아니라, 오래 애써 왔기 때문이에요. 1분만 숨을 고르고 수고한 나에게 다정한 말 한마디를 건네 보세요.",
+          en: "Your heart is tired today. Not because you are lazy, but because you have carried a lot for a long time. Take one minute to breathe, and say something kind to the part of you that kept going."
+        },
+        {
+          ko: "지친 마음에는 이유를 캐묻지 않아도 괜찮아요. 오늘은 잘한 것보다 여기까지 온 것에 마음을 두어 보세요. 숨을 한 번 길게 내쉬어 볼까요.",
+          en: "A tired heart does not have to explain itself. Today, rest your attention on how far you came rather than on what you finished. One long breath out."
+        },
+        {
+          ko: "몸이 무겁다면 마음도 쉬고 싶은 걸요. 물 한 모금 마시고 어깨를 한 번 올렸다 내리며, 지금 이 자리에 그냥 있어 보세요.",
+          en: "If the body is heavy, the mind may be wanting rest too. Take a sip of water, roll your shoulders once, and simply be where you are."
+        },
+        {
+          ko: "오늘 다 못 해냈어도 괜찮아요. 끝내지 못한 일은 내일의 목록으로 넘겨 두고, 지금은 숨만 편하게 쉬어 보세요.",
+          en: "It is all right that not everything got done. Hand the unfinished list to tomorrow, and let the breath be easy now."
+        },
+        {
+          ko: "지친 날의 돌봄은 거창하지 않아도 돼요. 1분 숨 고르기, 따뜻한 차 한 잔, 그 정도면 충분해요.",
+          en: "Caring for a tired day does not have to be big: one minute of breathing, one warm cup is enough."
+        },
+        {
+          ko: "눈을 감고 어깨의 힘을 빼 보세요. 힘을 빼는 연습도 마음을 단단하게 만드는 일이에요.",
+          en: "Close your eyes and let your shoulders drop. Practising letting go is also how a mind grows steady."
+        },
+        {
+          ko: "오늘의 나에게 '수고했어'라고 말해 주세요. 그 한마디가 내일의 힘이 됩니다.",
+          en: "Say to yourself, “you did a lot today.” That one sentence becomes tomorrow's strength."
+        }
+      ]
     },
     {
       key: "anxious", emoji: "😰", mystery: "sorrowful",
       label: { ko: "불안", en: "Anxious" },
-      message: {
-        ko: "생각이 꼬리를 물고 돌아가고 있나요? 불안은 나를 지키려는 마음이 앞서는 신호예요. 손을 무릎에 두고 천천히 숨을 쉬며 '주님, 맡깁니다' 한마디면 충분해요.",
-        en: "Are your thoughts looping? Anxiety is often your heart trying to protect you. Rest your hands on your knees, breathe slowly, and say one short prayer: “Lord, I place this in your hands.”"
-      },
-      mindMessage: {
-        ko: "생각이 꼬리를 물고 돌아가고 있나요? 불안은 나를 지키려는 마음이 앞서는 신호예요. 손을 무릎에 두고 천천히 숨을 쉬며, 지금 이 순간 나는 안전하다고 되뇌어 보세요.",
-        en: "Are your thoughts looping? Anxiety is often your heart trying to protect you. Rest your hands on your knees, breathe slowly, and remind yourself: right now, in this moment, I am safe."
-      }
+      messages: [
+        {
+          ko: "생각이 꼬리를 물고 돌아가고 있나요? 불안은 나를 지키려는 마음이 앞서는 신호예요. 손을 무릎에 두고 천천히 숨을 쉬며 '주님, 맡깁니다' 한마디면 충분해요.",
+          en: "Are your thoughts looping? Anxiety is often your heart trying to protect you. Rest your hands on your knees, breathe slowly, and say one short prayer: “Lord, I place this in your hands.”"
+        },
+        {
+          ko: "불안이 클수록 몸부터 천천히. 발바닥이 바닥에 닿는 감각을 느끼며 숨을 네 번 쉬어 보세요. '주님, 지금 여기 계십니다'를 마음속으로 따라 말해 보세요.",
+          en: "The louder the anxiety, the slower the body should go. Feel your feet on the floor, take four breaths, and say quietly: “Lord, you are here, now.”"
+        },
+        {
+          ko: "걱정이 자꾸 돌아오는 것은 마음이 성실해서예요. 그 성실함을 기도로 바꿔 보세요. 걱정 하나를 골라 '이것만 오늘 맡깁니다'라고 말해 보세요.",
+          en: "A worry that keeps returning means a faithful heart. Turn that faithfulness into prayer: choose one worry and say, “Just this one, I place in your hands today.”"
+        },
+        {
+          ko: "앞일을 다 알지 못해도 괜찮아요. 하루의 양식만 청하라고 배웠어요. 오늘 필요한 것 하나만 떠올리며 짧게 기도해 보세요.",
+          en: "Not knowing what comes next is allowed. We are taught to ask for today's bread only. Name one thing you need today, and pray briefly."
+        },
+        {
+          ko: "숨이 얕아졌다면 손바닥을 가슴에 얹어 보세요. 심장이 뛰는 것을 느끼며 '주님, 제 마음을 지켜 주세요'라고 말해 보세요.",
+          en: "If the breath has gone shallow, rest a palm on your chest. Feel the heart beating, and say, “Lord, guard my heart.”"
+        },
+        {
+          ko: "불안은 아직 오지 않은 일을 미리 살아 보는 마음이에요. 지금 이 순간은 괜찮다는 것을, 숨 한 번으로 확인해 보세요.",
+          en: "Anxiety is the heart living through what has not happened yet. Confirm with one breath that this moment is all right."
+        },
+        {
+          ko: "혼자 다 감당하지 않아도 돼요. 떠오르는 걱정을 아주 작게 적어 보고, 그 위에 십자성호를 그어 보세요. 맡겨 두는 연습이에요.",
+          en: "You do not have to carry it alone. Write the worry down in a few small words, then trace a small cross over it — a practice of handing it over."
+        }
+      ],
+      mindMessages: [
+        {
+          ko: "생각이 꼬리를 물고 돌아가고 있나요? 불안은 나를 지키려는 마음이 앞서는 신호예요. 손을 무릎에 두고 천천히 숨을 쉬며, 지금 이 순간 나는 안전하다고 되뇌어 보세요.",
+          en: "Are your thoughts looping? Anxiety is often your heart trying to protect you. Rest your hands on your knees, breathe slowly, and remind yourself: right now, in this moment, I am safe."
+        },
+        {
+          ko: "불안이 클수록 몸부터 천천히. 발바닥이 바닥에 닿는 감각을 느끼며 숨을 네 번 쉬어 보세요. 지금 나는 여기 있어요.",
+          en: "The louder the anxiety, the slower the body. Feel your feet on the floor and take four breaths. I am here, now."
+        },
+        {
+          ko: "걱정이 자꾸 돌아오는 것은 마음이 나를 지키려는 방식이에요. 미안해하지 말고, 걱정 하나를 종이에 적어 밖으로 꺼내 보세요.",
+          en: "A worry that keeps returning is one way the mind tries to keep you safe. Do not apologize for it — write one worry on paper and set it outside your head."
+        },
+        {
+          ko: "앞일을 다 알지 못해도 괜찮아요. 지금 필요한 것 하나만 떠올려 보세요. 오늘은 그 하나면 충분해요.",
+          en: "Not knowing what comes next is all right. Name one thing you need right now. Today, that one is enough."
+        },
+        {
+          ko: "숨이 얕아졌다면 손바닥을 가슴에 얹고, 4초 들이쉬고 6초 내쉬기를 세 번 해 보세요. 몸이 먼저 편해지면 마음도 따라와요.",
+          en: "If the breath has gone shallow, rest a palm on your chest: in for four, out for six, three times. When the body settles first, the mind follows."
+        },
+        {
+          ko: "불안은 아직 오지 않은 일을 미리 살아 보는 마음이에요. 지금 이 순간 괜찮은 것 하나를 찾아보면 마음이 조금 내려앉아요.",
+          en: "Anxiety is the heart living ahead of time. Find one thing that is all right right now, and the mind sits down a little."
+        },
+        {
+          ko: "생각을 멈추려 애쓰지 않아도 돼요. 구름이 지나가듯 지나가게 두고, 숨에만 잠깐 머물러 보세요.",
+          en: "You do not have to stop the thoughts. Let them pass like clouds, and rest on the breath for a moment."
+        }
+      ]
     },
     {
       key: "calm", emoji: "🌿", mystery: "luminous",
       label: { ko: "평온", en: "Calm" },
-      message: {
-        ko: "평온한 날이네요. 이런 날은 작은 감사 하나를 발견하기 좋아요. 오늘 나에게 선한 것을 하나 찾아 두면 마음의 중심이 더 단단해집니다.",
-        en: "A calm day. These are good days for noticing one small gift. Name one good thing from today, and your center will hold a little steadier."
-      },
-      mindMessage: {
-        ko: "평온한 날이네요. 이런 날은 작은 감사 하나를 발견하기 좋아요. 오늘 나에게 좋았던 것을 하나 찾아 두면 마음의 중심이 더 단단해집니다.",
-        en: "A calm day. These are good days for noticing one small gift. Name one good thing from today, and your center will hold a little steadier."
-      }
+      messages: [
+        {
+          ko: "평온한 날이네요. 이런 날은 작은 감사 하나를 발견하기 좋아요. 오늘 나에게 선한 것을 하나 찾아 두면 마음의 중심이 더 단단해집니다.",
+          en: "A calm day. These are good days for noticing one small gift. Name one good thing from today, and your center will hold a little steadier."
+        },
+        {
+          ko: "평온한 날은 서두르지 않아도 되는 날이에요. 잠깐 앉아 숨을 세 번 쉬고, 이 고요함을 주신 분께 조용히 감사를 드려 보세요.",
+          en: "A calm day is a day that needs no hurry. Sit for a moment, take three breaths, and quietly thank the One who gave this quiet."
+        },
+        {
+          ko: "고요할 때 마음은 작은 것들을 알아차려요. 오늘 스쳐 간 좋은 것 하나를 떠올리며 '주님, 감사합니다'라고 말해 보세요.",
+          en: "In quiet, the heart notices small things. Remember one good thing that passed today, and say, “Lord, thank you.”"
+        },
+        {
+          ko: "평온은 오래 머물지 않아도 괜찮아요. 지금 이 숨 한 번이 온전하면 충분해요. 그 숨에 마음을 실어 보내 보세요.",
+          en: "Calm does not have to stay long. One whole breath is enough. Let your heart ride on it."
+        },
+        {
+          ko: "마음이 잔잔한 날은 다음 날을 위한 작은 준비를 하기 좋아요. 내일의 나를 위해 한 가지만 정해 두고, 나머지는 맡겨 두세요.",
+          en: "On a still day it is good to prepare a little for tomorrow. Choose one thing for tomorrow's self, and leave the rest in God's hands."
+        },
+        {
+          ko: "지금 내 마음이 무엇을 원하는지 조용히 물어보세요. '주님, 제가 무엇을 원하시나요.' 답은 서두르지 않는 마음에 들려옵니다.",
+          en: "Ask quietly what your heart wants right now: “Lord, what do you want of me?” The answer comes to an unhurried heart."
+        },
+        {
+          ko: "평온한 마음도 돌봄이 필요해요. 지금의 좋은 결을 알아차리고, 오늘 하루를 천천히 마무리해 보세요.",
+          en: "A calm heart needs care too. Notice this good texture, and let the day close slowly."
+        }
+      ],
+      mindMessages: [
+        {
+          ko: "평온한 날이네요. 이런 날은 작은 감사 하나를 발견하기 좋아요. 오늘 나에게 좋았던 것을 하나 찾아 두면 마음의 중심이 더 단단해집니다.",
+          en: "A calm day. These are good days for noticing one small gift. Name one good thing from today, and your center will hold a little steadier."
+        },
+        {
+          ko: "평온한 날은 서두르지 않아도 되는 날이에요. 잠깐 앉아 숨을 세 번 쉬고, 이 고요함을 그냥 느껴 보세요.",
+          en: "A calm day needs no hurry. Sit a moment, take three breaths, and simply feel this quiet."
+        },
+        {
+          ko: "고요할 때 마음은 작은 것들을 알아차려요. 오늘 스쳐 간 좋은 것 하나를 마음에 담아 두세요.",
+          en: "In quiet, the mind notices small things. Keep one good thing from today in your heart."
+        },
+        {
+          ko: "평온은 오래 머물지 않아도 괜찮아요. 지금 이 숨 한 번이 온전하면 충분해요.",
+          en: "Calm does not have to last long. One whole breath is enough."
+        },
+        {
+          ko: "마음이 잔잔한 날은 내일의 나를 위해 작은 준비를 하기 좋아요. 한 가지만 정해 두고 나머지는 내일로 넘겨요.",
+          en: "On a still day a little preparation for tomorrow feels good. Choose one thing; let the rest wait till tomorrow."
+        },
+        {
+          ko: "지금 내 마음이 무엇을 원하는지 조용히 물어보세요. 답은 서두르지 않는 마음에 들려옵니다.",
+          en: "Ask quietly what your mind wants right now. The answer comes to an unhurried mind."
+        },
+        {
+          ko: "평온한 마음도 돌봄이 필요해요. 좋은 결을 알아차리고, 오늘 하루를 천천히 마무리해 보세요.",
+          en: "A calm mind needs care too. Notice the good texture, and let the day close slowly."
+        }
+      ]
     },
     {
       key: "grateful", emoji: "🙏", mystery: "joyful",
       label: { ko: "감사", en: "Grateful" },
-      message: {
-        ko: "감사가 마음에 있는 날이네요. 감사는 그냥 두면 사라지고, 말하면 자랍니다. 지금 떠오르는 그 한 가지를 소리 내어 말해 보세요.",
-        en: "Gratitude is here today. It fades when it stays silent and grows when it is spoken. Say the one thing out loud."
-      },
-      mindMessage: {
-        ko: "감사가 마음에 있는 날이네요. 감사는 그냥 두면 사라지고, 말하면 자랍니다. 지금 떠오르는 그 한 가지를 소리 내어 말해 보세요.",
-        en: "Gratitude is here today. It fades when it stays silent and grows when it is spoken. Say the one thing out loud."
-      }
+      messages: [
+        {
+          ko: "감사가 마음에 있는 날이네요. 감사는 그냥 두면 사라지고, 말하면 자랍니다. 지금 떠오르는 그 한 가지를 소리 내어 말해 보세요.",
+          en: "Gratitude is here today. It fades when it stays silent and grows when it is spoken. Say the one thing out loud."
+        },
+        {
+          ko: "감사는 하루를 다르게 보게 해요. 오늘 감사한 일 하나를 구체적으로 적고, 그 일에 함께한 사람을 위해 짧게 기도해 보세요.",
+          en: "Gratitude changes how a day looks. Write one specific thing you are thankful for, and pray briefly for someone who was part of it."
+        },
+        {
+          ko: "받은 것을 세어 보는 시간을 가져 보세요. 손가락으로 하나씩 짚으며 '주님, 이것도 감사합니다'라고 말해 보세요.",
+          en: "Take a moment to count what you received. Touch one finger at a time and say, “Lord, thank you for this too.”"
+        },
+        {
+          ko: "감사는 크고 특별한 일에만 있는 것이 아니에요. 오늘 마신 물, 편히 누운 잠자리처럼 작은 것도 감사의 자리가 됩니다.",
+          en: "Gratitude is not only for big, special things. Water you drank, a bed to lie in — small things become places of thanks."
+        },
+        {
+          ko: "감사가 마음에 넘칠 때는 나눠 보세요. 고마운 사람에게 짧은 안부를 남기면 그 감사가 두 사람 사이에 남아요.",
+          en: "When thanks overflow, share it. A short hello to someone you are grateful for leaves that thanks between the two of you."
+        },
+        {
+          ko: "감사한 날에도 마음 한켠에 아쉬움이 있을 수 있어요. 둘 다 있어도 괜찮아요. 좋은 것에 먼저 마음을 두고, 나머지는 주님께 맡겨요.",
+          en: "Even a grateful day can hold a little ache. Both may be there. Set your heart on the good first, and leave the rest with the Lord."
+        },
+        {
+          ko: "오늘의 감사를 잊지 않도록 한 줄로 남겨 보세요. 나중에 다시 읽을 때, 오늘의 마음이 다시 힘이 됩니다.",
+          en: "Leave today's thanks in one line so it is not lost. Read it later, and today's heart becomes strength again."
+        }
+      ],
+      mindMessages: [
+        {
+          ko: "감사가 마음에 있는 날이네요. 감사는 그냥 두면 사라지고, 말하면 자랍니다. 지금 떠오르는 그 한 가지를 소리 내어 말해 보세요.",
+          en: "Gratitude is here today. It fades when it stays silent and grows when it is spoken. Say the one thing out loud."
+        },
+        {
+          ko: "감사는 하루를 다르게 보게 해요. 오늘 감사한 일 하나를 구체적으로 적고, 그 일에 함께한 사람을 마음에 담아 보세요.",
+          en: "Gratitude changes how a day looks. Write one specific thing you are thankful for, and hold the person who was part of it in your heart."
+        },
+        {
+          ko: "받은 것을 세어 보는 시간을 가져 보세요. 손가락으로 하나씩 짚으며 '이것도 좋았어'라고 말해 보세요.",
+          en: "Take a moment to count what you received. Touch one finger at a time and say, “this was good, too.”"
+        },
+        {
+          ko: "감사는 크고 특별한 일에만 있는 것이 아니에요. 오늘 마신 물, 편히 누운 잠자리처럼 작은 것도 감사의 자리가 됩니다.",
+          en: "Gratitude is not only for big things. Water you drank, a bed to lie in — small things count."
+        },
+        {
+          ko: "감사가 마음에 넘칠 때는 나눠 보세요. 고마운 사람에게 짧은 안부를 남기면 그 마음이 두 사람 사이에 남아요.",
+          en: "When thanks overflow, share it. A short hello to someone you are grateful for leaves the feeling between you."
+        },
+        {
+          ko: "감사한 날에도 마음 한켠에 아쉬움이 있을 수 있어요. 둘 다 있어도 괜찮아요. 좋은 것에 먼저 마음을 두어 보세요.",
+          en: "Even a grateful day can hold a little ache. Both are allowed. Set your heart on the good first."
+        },
+        {
+          ko: "오늘의 감사를 한 줄로 남겨 보세요. 나중에 다시 읽을 때, 오늘의 마음이 다시 힘이 됩니다.",
+          en: "Leave today's thanks in one line. Read it later, and today's heart gives you strength again."
+        }
+      ]
     },
     {
       key: "lonely", emoji: "🌙", mystery: "glorious",
       label: { ko: "외로움", en: "Lonely" },
-      message: {
-        ko: "마음 한쪽이 허전한 순간이네요. 외로움은 사랑할 곳이 필요하다는 신호예요. 함께 계신다는 말씀 한 줄과 1분 기도로 곁을 만들어 보세요.",
-        en: "A part of your heart feels empty right now. Loneliness is a sign that your heart has love to give. Take one line of Scripture and one minute of prayer, and let that be company."
-      },
-      mindMessage: {
-        ko: "마음 한쪽이 허전한 순간이네요. 외로움은 사랑할 곳이 필요하다는 신호예요. 1분 호흡으로 곁을 만들어 보세요. 이 시간만큼은 저도 함께 있을게요.",
-        en: "A part of your heart feels empty right now. Loneliness is a sign that your heart has love to give. Take one minute of breathing and let that be company — I will stay here with you."
-      }
+      messages: [
+        {
+          ko: "마음 한쪽이 허전한 순간이네요. 외로움은 사랑할 곳이 필요하다는 신호예요. 함께 계신다는 말씀 한 줄과 1분 기도로 곁을 만들어 보세요.",
+          en: "A part of your heart feels empty right now. Loneliness is a sign that your heart has love to give. Take one line of Scripture and one minute of prayer, and let that be company."
+        },
+        {
+          ko: "마음이 비어 보이는 것은 사랑이 들어갈 자리가 넓다는 뜻이에요. 손을 가슴에 얹고 '주님, 저와 함께 계세요'라고 말해 보세요.",
+          en: "An empty-looking heart means there is room for love. Rest a hand on your chest and say, “Lord, be with me.”"
+        },
+        {
+          ko: "혼자인 시간이 길게 느껴질 때는 작은 연결 하나를 만들어 보세요. 떠오르는 한 사람에게 짧은 안부를 보내고, 그 사람을 위해 기도해 보세요.",
+          en: "When being alone feels long, make one small connection. Send a short hello to someone who came to mind, and pray for them."
+        },
+        {
+          ko: "외로움은 약함이 아니라 사랑할 곳을 찾는 마음이에요. 그 마음을 억지로 밀어내지 말고, 말씀 한 줄을 곁에 두어 보세요.",
+          en: "Loneliness is not weakness; it is a heart looking for a place to put its love. Do not push it away — keep one line of Scripture beside you."
+        },
+        {
+          ko: "함께 계신 분이 있다는 것을 기억해 보세요. 조용히 앉아 '주님, 이 자리에 계신 것을 믿습니다'라고 세 번 말해 보세요.",
+          en: "Remember that you are not without company. Sit quietly and say three times: “Lord, I believe you are here.”"
+        },
+        {
+          ko: "곁이 그리운 마음은 그 자체로 소중해요. 지금 나를 돌봐 줄 사람을 떠올려 보세요. 그 사람을 위해 기도하는 것도 곁을 만드는 일이에요.",
+          en: "A heart missing company is precious in itself. Think of someone who cares for you; praying for them is also a way of making company."
+        },
+        {
+          ko: "외로울 때는 아주 작은 것으로 충분해요. 따뜻한 차 한 잔, 창밖의 빛 한 줄, 그 옆에 계신 주님. 오늘은 그것으로 곁을 채워 보세요.",
+          en: "When lonely, very small things are enough: a warm cup, a stripe of light outside, the Lord beside you. Let those be your company today."
+        }
+      ],
+      mindMessages: [
+        {
+          ko: "마음 한쪽이 허전한 순간이네요. 외로움은 사랑할 곳이 필요하다는 신호예요. 1분 호흡으로 곁을 만들어 보세요. 이 시간만큼은 저도 함께 있을게요.",
+          en: "A part of your heart feels empty right now. Loneliness is a sign that your heart has love to give. Take one minute of breathing and let that be company — I will stay here with you."
+        },
+        {
+          ko: "마음이 비어 보이는 것은 사랑이 들어갈 자리가 넓다는 뜻이에요. 손을 가슴에 얹고 숨을 천천히 쉬어 보세요.",
+          en: "An empty-looking heart means there is room for love. Rest a hand on your chest and breathe slowly."
+        },
+        {
+          ko: "혼자인 시간이 길게 느껴질 때는 작은 연결 하나를 만들어 보세요. 떠오르는 한 사람에게 짧은 안부를 보내 보세요.",
+          en: "When being alone feels long, make one small connection. Send a short hello to someone who came to mind."
+        },
+        {
+          ko: "외로움은 약함이 아니라 사랑할 곳을 찾는 마음이에요. 그 마음을 밀어내지 말고, 1분만 그대로 안아 주세요.",
+          en: "Loneliness is not weakness; it is a heart looking for a place to put its love. Do not push it away — hold it for one minute."
+        },
+        {
+          ko: "이 시간만큼은 제가 함께 있을게요. 조금만 더 앉아, 숨을 세 번 천천히 쉬어 볼까요.",
+          en: "For this little while, I am here with you. Sit a little longer, and take three slow breaths."
+        },
+        {
+          ko: "곁이 그리운 마음은 그 자체로 소중해요. 지금 나를 돌봐 줄 사람을 떠올려 보세요. 그 생각만으로도 마음이 조금 따뜻해져요.",
+          en: "A heart missing company is precious in itself. Think of someone who cares for you; the thought alone warms the heart a little."
+        },
+        {
+          ko: "외로울 때는 아주 작은 것으로 충분해요. 따뜻한 차 한 잔, 창밖의 빛 한 줄. 오늘은 그것으로 곁을 채워 보세요.",
+          en: "When lonely, very small things are enough: a warm cup, a stripe of light outside. Let those be your company today."
+        }
+      ]
     },
     {
       key: "joyful", emoji: "✨", mystery: "joyful",
       label: { ko: "기쁨", en: "Joyful" },
-      message: {
-        ko: "기쁨이 있는 하루네요. 기쁠 때의 마음은 오래 기억해 둘 만해요. 그 기쁨을 한 사람과 나누면 더 오래 갑니다.",
-        en: "There is joy in this day, and joy is worth remembering. Share it with one person and it will last longer."
-      },
-      mindMessage: {
-        ko: "기쁨이 있는 하루네요. 기쁠 때의 마음은 오래 기억해 둘 만해요. 그 기쁨을 한 사람과 나누면 더 오래 갑니다.",
-        en: "There is joy in this day, and joy is worth remembering. Share it with one person and it will last longer."
-      }
+      messages: [
+        {
+          ko: "기쁨이 있는 하루네요. 기쁠 때의 마음은 오래 기억해 둘 만해요. 그 기쁨을 한 사람과 나누면 더 오래 갑니다.",
+          en: "There is joy in this day, and joy is worth remembering. Share it with one person and it will last longer."
+        },
+        {
+          ko: "기쁨은 나눌수록 커져요. 오늘 기뻤던 일을 한 사람에게 말해 보세요. 그 이야기가 그 사람의 하루도 밝혀 줍니다.",
+          en: "Joy grows when it is shared. Tell one person what made you glad today — that story may brighten their day too."
+        },
+        {
+          ko: "기쁜 날에는 감사의 기도가 자연스러워요. '주님, 이 기쁨을 주셔서 감사합니다'라고 말하고, 잠깐 그 기쁨에 머물러 보세요.",
+          en: "On a joyful day, thanks comes naturally. Say, “Lord, thank you for this joy,” and stay with it a moment."
+        },
+        {
+          ko: "기쁨이 클수록 하루가 빨리 지나가요. 잠깐 멈춰 숨을 한 번 쉬고, 지금 이 순간을 기억해 두세요.",
+          en: "The bigger the joy, the faster the day goes. Stop for one breath and remember this moment."
+        },
+        {
+          ko: "좋은 일이 있었다면 그 안에 함께한 사람이 있어요. 그 사람에게 고맙다고 말해 보세요. 감사는 기쁨을 오래 남깁니다.",
+          en: "If something good happened, someone was part of it. Thank them — gratitude makes joy last."
+        },
+        {
+          ko: "기쁨을 오래 간직하려면 마음에 자리를 만들어 주세요. 오늘 기뻤던 장면 하나를 마음속에 그려 보고, 그 장면을 주님께 보여 드려요.",
+          en: "To keep joy, give it a place in your heart. Picture one glad scene from today, and show it to the Lord."
+        },
+        {
+          ko: "기쁜 날 다음에 평범한 날이 와도 괜찮아요. 오늘의 기쁨은 마음에 남아 힘이 됩니다.",
+          en: "A joyful day can be followed by an ordinary one. That is all right. Today's joy stays in the heart as strength."
+        }
+      ],
+      mindMessages: [
+        {
+          ko: "기쁨이 있는 하루네요. 기쁠 때의 마음은 오래 기억해 둘 만해요. 그 기쁨을 한 사람과 나누면 더 오래 갑니다.",
+          en: "There is joy in this day, and joy is worth remembering. Share it with one person and it will last longer."
+        },
+        {
+          ko: "기쁨은 나눌수록 커져요. 오늘 기뻤던 일을 한 사람에게 이야기해 보세요. 같은 기쁨을 두 번 느끼는 방법이에요.",
+          en: "Joy grows when it is shared. Tell someone what made you glad today — it is a way of feeling the same joy twice."
+        },
+        {
+          ko: "기쁜 날에는 감사를 말하기 좋아요. '오늘 이래서 좋았어'라고 소리 내어 말하고, 잠깐 그 기쁨에 머물러 보세요.",
+          en: "A joyful day is a good day to say thanks out loud: “this is what was good today.” Stay with it a moment."
+        },
+        {
+          ko: "기쁨이 큰 날은 하루가 금방 지나가요. 잠깐 멈춰 숨을 한 번 쉬고, 지금의 좋은 느낌을 마음에 담아 두세요.",
+          en: "On a big-joy day the hours fly. Stop, take one breath, and keep the good feeling where you can find it."
+        },
+        {
+          ko: "좋은 일 뒤에는 늘 누군가의 손이 있어요. 그 사람에게 고맙다고 전해 보세요. 감사는 기쁨을 오래 남깁니다.",
+          en: "Behind a good day there is usually someone's hand. Tell them you are grateful; thanks makes joy last."
+        },
+        {
+          ko: "기쁨을 오래 간직하려면 마음에 자리를 만들어 주세요. 오늘 기뻤던 장면 하나를 눈을 감고 다시 그려 보세요.",
+          en: "To keep joy, give it a place in your heart. Close your eyes and picture one glad scene from today."
+        },
+        {
+          ko: "기쁜 날 다음에 평범한 날이 와도 괜찮아요. 오늘의 좋은 마음은 마음 한켠에 남아 힘이 됩니다.",
+          en: "An ordinary day after a joyful one is fine. Today's joy stays and becomes strength."
+        }
+      ]
     }
   ];
+
+  /* The single-object fields keep the first word of each list, so a reader that
+     still asks for `mood.message` / `mood.mindMessage` gets a whole sentence
+     rather than an array. */
+  MOODS.forEach(function (m) {
+    if (m.messages && m.messages.length) m.message = m.messages[0];
+    if (m.mindMessages && m.mindMessages.length) m.mindMessage = m.mindMessages[0];
+  });
+
+  /* The words a heart has in one mode, as one list. A mood whose list is
+     missing still answers with its single message. */
+  function moodMessagesFor(moodKey, modeName) {
+    var mood = null;
+    for (var i = 0; i < MOODS.length; i++) if (MOODS[i].key === moodKey) mood = MOODS[i];
+    if (!mood) return [];
+    var list = modeName === "mind" ? mood.mindMessages : mood.messages;
+    if (list && list.length) return list;
+    var single = modeName === "mind" ? (mood.mindMessage || mood.message) : mood.message;
+    return single ? [single] : [];
+  }
 
   /* --------------------------------------------------------------- Prayers */
   var PRAYERS = {
@@ -1444,6 +1781,7 @@
   var DATA = {
     ui: UI,
     moods: MOODS,
+    moodMessagesFor: moodMessagesFor,
     prayers: PRAYERS,
     mysteries: MYSTERIES,
     verses: VERSES,
