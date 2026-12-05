@@ -154,7 +154,7 @@
       "guideBtn", "welcomeOverlay", "welcomePanel", "welcomeClose", "welcomeCards",
       "modeBar", "modeMindBtn", "modeCatholicBtn",
       "moodChips", "moodMessage", "homeMinuteLink", "homeVerseText", "homeVerseRef",
-      "homeMindLineText",
+      "homeMindLineText", "verseCheckBtn", "mindLineCheckBtn",
       "todoList", "todoProgress", "todoHint", "startPrayerBtn", "startRosaryBtn",
       "startMeditationBtn",
       "medTopics", "medGuide", "medOrb", "medTime", "medPhase", "medBreathCount",
@@ -291,18 +291,21 @@
   /* -------------------------------------------------------------- routine */
   /* The routine has room for both modes' small daily things in one day object,
      so a reader who visits both screens keeps one streak: the Catholic three
-     (prayer · rosary · word) and the mind-care three (breath · meditation ·
-     journal). Each screen shows only its own three. */
-  var ROUTINE_KEYS = ["prayer", "rosary", "word", "breath", "meditation", "journal"];
+     (prayer · rosary · word) and the mind-care three (breath · the day's line ·
+     journal). Each screen shows only its own three. A finished meditation is
+     still recorded for the day (and the streak) but is not listed: the screen's
+     own CTA already invites it, so the list does not repeat the same act. */
+  var ROUTINE_KEYS = ["prayer", "rosary", "word", "breath", "mindLine", "meditation", "journal"];
   var TODO_KEYS = {
     catholic: ["prayer", "rosary", "word"],
-    mind: ["breath", "meditation", "journal"]
+    mind: ["breath", "mindLine", "journal"]
   };
   var TODO_LABEL = {
     prayer: "home.todo.prayer",
     rosary: "home.todo.rosary",
     word: "home.todo.word",
     breath: "home.todo.breath",
+    mindLine: "home.todo.mindLine",
     meditation: "home.todo.meditation",
     journal: "home.todo.journal"
   };
@@ -371,6 +374,8 @@
     renderHome();
     renderRoutine();
     flashTodo(key, !!day[key]);
+    var card = key === "word" ? el.verseCheckBtn : key === "mindLine" ? el.mindLineCheckBtn : null;
+    if (card) flash(card, day[key] ? "is-just-on" : "is-just-off", 640);
   }
 
   function renderHeader() {
@@ -475,7 +480,26 @@
     el.todoProgress.textContent = t("home.todoProgress", { done: doneCount, total: items.length });
     el.todoHint.textContent = doneCount === items.length ? t("home.todoAllDone") : t("home.todoHint");
 
+    paintCardChecks();
     renderHeader();
+  }
+
+  /* The two daily cards each carry the same tick as one of the routine rows:
+     the Catholic word and the mind-care line. The card and the list are two
+     views of one record, so neither can drift from the other. */
+  var CARD_CHECKS = [
+    { btn: "verseCheckBtn", key: "word", off: "home.verseCheckOff", on: "home.verseCheckOn" },
+    { btn: "mindLineCheckBtn", key: "mindLine", off: "home.mindLineCheckOff", on: "home.mindLineCheckOn" }
+  ];
+  function paintCardChecks() {
+    CARD_CHECKS.forEach(function (c) {
+      var btn = el[c.btn];
+      if (!btn) return;
+      var done = !!routineFor(todayKey())[c.key];
+      btn.classList.toggle("is-done", done);
+      btn.setAttribute("aria-pressed", done ? "true" : "false");
+      btn.setAttribute("aria-label", t(done ? c.on : c.off));
+    });
   }
 
   function selectMood(key) {
@@ -1997,6 +2021,9 @@
     state.coach.push({ role: "user", text: msg });
     el.coachInput.value = "";
     save();
+    // A message to the coach is today's 감사·감정 기록: the mind-care routine's
+    // third tick fills itself in, silently, while a manual tick still works.
+    if (mode === "mind") recordRoutine("journal", { silent: true });
     renderCoach();
 
     // typing indicator
@@ -2863,6 +2890,17 @@
         var item = e.target.closest("[data-todo]");
         if (item) { e.preventDefault(); toggleRoutine(item.getAttribute("data-todo")); }
       }
+    });
+
+    // The verse card's ✓ is the routine list's "말씀 1개" — one tap, one state.
+    el.verseCheckBtn.addEventListener("click", function () {
+      toggleRoutine("word");
+      buzz(6);
+    });
+    // …and the mind line's ✓ is "오늘의 한 줄".
+    el.mindLineCheckBtn.addEventListener("click", function () {
+      toggleRoutine("mindLine");
+      buzz(6);
     });
 
     el.startPrayerBtn.addEventListener("click", openMinute);

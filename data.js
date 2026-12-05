@@ -67,11 +67,14 @@
     /* --- mind mode: home ------------------------------------------------- */
     "home.verseLabelMind": { ko: "오늘의 한 줄", en: "A line for today" },
     "home.verseTagMind": { ko: "마음챙김", en: "Mindful" },
+    "home.mindLineCheckOff": { ko: "오늘의 한 줄 체크", en: "Mark today's line as read" },
+    "home.mindLineCheckOn": { ko: "오늘의 한 줄 체크 해제", en: "Unmark today's line" },
     "home.minuteCtaMind": { ko: "1분 호흡 명상", en: "1-minute breathing" },
     "home.prayerCtaMind": { ko: "호흡 명상 시작하기", en: "Begin a breathing pause" },
     "home.rosaryCtaMind": { ko: "마음 명상으로 이어가기", en: "Continue with meditation" },
     "home.todo.breath": { ko: "1분 호흡 1회", en: "One minute of breathing" },
     "home.todo.meditation": { ko: "마음 명상 10분", en: "Ten minutes of meditation" },
+    "home.todo.mindLine": { ko: "오늘의 한 줄", en: "One mindful line" },
     "home.todo.journal": { ko: "감사·감정 기록 1회", en: "One gratitude note" },
 
     /* --- mind mode: the one-minute breathing sheet ----------------------- */
@@ -131,6 +134,9 @@
     "home.question": { ko: "지금 마음은 어떤가요?", en: "How is your heart right now?" },
     "home.messageTitle": { ko: "오늘의 한마디", en: "A word for today" },
     "home.verseLabel": { ko: "오늘의 말씀", en: "Today's Scripture" },
+    "home.verseCheckDone": { ko: "완료", en: "Done" },
+    "home.verseCheckOff": { ko: "말씀 1개 체크", en: "Mark today's verse as read" },
+    "home.verseCheckOn": { ko: "말씀 1개 체크 해제", en: "Unmark today's verse" },
     "home.prayerCta": { ko: "기도 시작하기", en: "Start praying" },
     "home.minuteCta": { ko: "1분 기도", en: "1-minute prayer" },
     "home.rosaryCta": { ko: "묵주기도로 이어가기", en: "Continue with the Rosary" },
@@ -261,7 +267,7 @@
     "routine.fb.start": { ko: "오늘 첫걸음을 아직 안 뗐어요. 1분이면 충분해요.", en: "Today's first step is still waiting. One minute is enough." },
     "routine.fb.none": { ko: "아직 기록이 없어요. 오늘 마음을 고르고 1분 기도로 시작해 보세요.", en: "No record yet. Pick your heart and begin with one minute." },
     "routine.legend": { ko: "기도 · 묵주 · 말씀", en: "Prayer · Rosary · Word" },
-    "routine.legendMind": { ko: "호흡 · 명상 · 기록", en: "Breath · Meditation · Note" },
+    "routine.legendMind": { ko: "호흡 · 한 줄 · 기록", en: "Breath · Line · Note" },
     "routine.missed": { ko: "쉼", en: "rest" },
     "routine.fb.restartMind": { ko: "잠시 쉬어 갔네요. 오늘은 1분 호흡부터 다시 시작해요.", en: "You rested for a while. Start again with one minute of breathing." },
     "routine.fb.noneMind": { ko: "아직 기록이 없어요. 오늘 마음을 고르고 1분 호흡으로 시작해 보세요.", en: "No record yet. Pick your heart and begin with one minute of breathing." },
@@ -1394,7 +1400,7 @@
   var MEDITATION = {
     cycle: { inhale: 4, hold: 2, exhale: 6 },
     durations: [3, 5, 10],
-    defaultDuration: 10,
+    defaultDuration: 3,
     topics: [
       { key: "breath", label: "med.topic.breath", guide: "med.guide.breath" },
       { key: "mindful", label: "med.topic.mindful", guide: "med.guide.mindful" },

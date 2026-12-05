@@ -99,15 +99,32 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       </article>
 
       <article class="card verse-card" data-mode-only="catholic">
-        <div class="card-eyebrow" data-i18n="home.verseLabel">오늘의 말씀</div>
+        <div class="card-eyebrow verse-head">
+          <span data-i18n="home.verseLabel">오늘의 말씀</span>
+          <!-- The day's word is also its own tick: one word read is the third
+               small routine, so the card carries the same check as the list
+               below it instead of asking the reader to scroll down. -->
+          <button class="verse-check" id="verseCheckBtn" type="button" aria-pressed="false">
+            <span class="verse-check-glyph" aria-hidden="true">✓</span>
+            <span class="verse-check-word" data-i18n="home.verseCheckDone">완료</span>
+          </button>
+        </div>
         <p class="verse-text" id="homeVerseText"></p>
         <p class="verse-ref" id="homeVerseRef"></p>
       </article>
 
       <article class="card verse-card mind-line-card" data-mode-only="mind">
-        <div class="card-eyebrow">
-          <span data-i18n="home.verseLabelMind">오늘의 한 줄</span>
-          <span class="line-tag" data-i18n="home.verseTagMind">마음챙김</span>
+        <div class="card-eyebrow verse-head">
+          <span class="head-group">
+            <span data-i18n="home.verseLabelMind">오늘의 한 줄</span>
+            <span class="line-tag" data-i18n="home.verseTagMind">마음챙김</span>
+          </span>
+          <!-- The mind mode's line is a small routine too, so it carries the
+               same tick as today's Scripture: one state, seen from two places. -->
+          <button class="verse-check" id="mindLineCheckBtn" type="button" aria-pressed="false">
+            <span class="verse-check-glyph" aria-hidden="true">✓</span>
+            <span class="verse-check-word" data-i18n="home.verseCheckDone">완료</span>
+          </button>
         </div>
         <p class="verse-text" id="homeMindLineText"></p>
       </article>

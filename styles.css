@@ -619,6 +619,48 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
 }
 .verse-ref { margin-top: 9px; font-size: 12px; font-weight: 700; color: var(--muted); }
 
+/* The verse card's own tick. The head row stays one 11px line: the button's
+   30px disc hangs into the card's top padding (negative margins) rather than
+   making this card taller than the ones around it. Unchecked is a quiet
+   outlined circle; checked is the satin violet disc with the word "완료". */
+.verse-head { justify-content: space-between; gap: 10px; }
+/* The mind card carries its label and its 마음챙김 tag as one left-hand group,
+   so the tick can sit alone at the right end of the same row. */
+.head-group { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.verse-check {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: -8px -3px -8px 0;
+  padding: 0;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
+  text-transform: none;
+  color: var(--violet);
+}
+.verse-check-glyph {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1.4px solid color-mix(in srgb, var(--violet) 36%, transparent);
+  background: color-mix(in srgb, #ffffff 55%, transparent);
+  color: color-mix(in srgb, var(--violet) 42%, transparent);
+  font-size: 14px; font-weight: 900; line-height: 1;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .85) inset;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.verse-check-word {
+  max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+  transition: max-width .22s ease, opacity .18s ease;
+}
+.verse-check.is-done .verse-check-glyph {
+  background: var(--satin-violet);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 1px 0 var(--satin-violet-line) inset, 0 6px 12px -9px rgba(58, 38, 104, .9);
+}
+.verse-check.is-done .verse-check-word { max-width: 48px; opacity: 1; }
+.verse-check:active .verse-check-glyph { transform: scale(.94); }
+.verse-check.is-just-on .verse-check-glyph { animation: tickIn .46s cubic-bezier(.2, .8, .3, 1); }
+.verse-check.is-just-off .verse-check-glyph { animation: tickOff .32s ease; }
+
 /* -------------------------------------------------------------------- todo */
 .todo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
 .todo-head h3 { font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
@@ -649,7 +691,7 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
   color: #fff;
   box-shadow: 0 1px 0 var(--satin-violet-line) inset, 0 6px 12px -9px rgba(58, 38, 104, .9);
 }
-.todo-item.is-done .label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.todo-item.is-done .label { color: var(--muted); }
 .todo-item .label { flex: 1; }
 .todo-item .meta { font-size: 11px; color: var(--muted); }
 .todo-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
