@@ -318,6 +318,12 @@
   }
   function todoKeys() { return TODO_KEYS[mode] || TODO_KEYS.mind; }
 
+  /* One row of the small routine offers two doors: the circle ticks the day,
+     and for the gratitude note the words themselves open the coach, where the
+     note is actually written. The row that carries the second door says so with
+     "data-go" so one delegated click can tell the two targets apart. */
+  function todoGo(key) { return key === "journal" ? "coach" : ""; }
+
   function routineFor(key) {
     return state.routine[key] || {};
   }
@@ -471,6 +477,11 @@
       li.setAttribute("role", "checkbox");
       li.setAttribute("aria-checked", done ? "true" : "false");
       li.tabIndex = 0;
+      var go = todoGo(it.key);
+      if (go) {
+        li.setAttribute("data-go", go);
+        li.classList.add("has-go");
+      }
       li.innerHTML =
         '<span class="check" aria-hidden="true">✓</span>' +
         '<span class="label">' + it.label + "</span>" +
@@ -2086,6 +2097,11 @@
       li.setAttribute("role", "checkbox");
       li.setAttribute("aria-checked", done ? "true" : "false");
       li.tabIndex = 0;
+      var go = todoGo(it.key);
+      if (go) {
+        li.setAttribute("data-go", go);
+        li.classList.add("has-go");
+      }
       li.innerHTML = '<span class="check" aria-hidden="true">✓</span><span class="label">' + it.label + "</span>" +
         '<span class="meta">' + (done ? t("rosary.complete") : "") + "</span>";
       el.routineTodayList.appendChild(li);
@@ -2876,9 +2892,29 @@
       if (chip) selectMood(chip.getAttribute("data-mood"));
     });
 
+    /* The gratitude row's words are a door, its circle is a tick: a tap on the
+       label opens the coach with the caret already in the box, while the circle
+       keeps the plain manual check the rest of the list has. */
+    function openJournalNote() {
+      switchTab("coach");
+      var input = el.coachInput;
+      if (!input) return;
+      try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+      // A phone lifts its keyboard under the composer; centring the box keeps
+      // the line being written above it instead of behind it.
+      if (typeof input.scrollIntoView === "function") {
+        input.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }
+
     function todoClick(e) {
       var item = e.target.closest("[data-todo]");
       if (!item) return;
+      if (item.getAttribute("data-go") && e.target.closest(".label")) {
+        openJournalNote();
+        buzz(6);
+        return;
+      }
       toggleRoutine(item.getAttribute("data-todo"));
       buzz(6);
     }

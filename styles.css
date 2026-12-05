@@ -696,6 +696,25 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
 .todo-item .meta { font-size: 11px; color: var(--muted); }
 .todo-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 .todo-list.compact .todo-item { font-size: 13.5px; }
+/* The gratitude row offers a second door: its circle ticks the day, its words
+   open the coach where the note is written. The arrow is drawn inline after the
+   label, so the row keeps its one line and its height, and the label's own text
+   stays whole for the reader and the tests. */
+.todo-item.has-go .label { cursor: pointer; }
+.todo-item.has-go .label::after {
+  content: "→";
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--muted);
+  opacity: .55;
+  transition: transform .18s ease, opacity .18s ease;
+}
+@media (hover: hover) {
+  .todo-item.has-go .label:hover::after { opacity: .85; }
+}
+.todo-item.has-go .label:active::after { opacity: .9; transform: translateX(2px); }
 
 /* ------------------------------------------------------------------ buttons */
 .cta-stack { display: grid; gap: 7px; margin-top: 2px; }
