@@ -382,10 +382,6 @@
     "common.footer": { ko: "SoulSync · Pi Next Hackathon MVP", en: "SoulSync · Pi Next Hackathon MVP" },
     "common.privacy": { ko: "개인정보처리방침", en: "Privacy Policy" },
     "common.terms": { ko: "이용약관", en: "Terms of Use" },
-    "common.tagline": {
-      ko: "SoulSync · 마음 돌봄과 믿음의 동반자",
-      en: "SoulSync · Mind Care & Faith Companion"
-    },
 
     /* The header's account pill and the sign-in card it opens. Signing in is
        optional everywhere, so the card says so once instead of asking twice. */

@@ -1488,27 +1488,21 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
 }
 .foot-link:hover, .foot-link:focus-visible { color: var(--violet-strong); }
 
-/* The home screen's own foot: one line saying what the app is, then the two
-   documents. Centered, gray, and small enough that it reads as the end of the
-   page rather than another card — 11px with a tight line, and only a breath of
-   space above it (2026-12-05: the old 26px margin plus 12px/1.6 lines read as a
-   empty band under the last button). */
-.app-foot { margin: 12px 0 2px; text-align: center; }
-.foot-tagline {
+/* The home screen's own foot: one taut line — the name, then the two
+   documents. Centered, gray, 11px, and never wrapped (nowrap), so the page
+   ends in a single 15px row with only a breath above it (2026-12-05: the two
+   stacked lines, 26px margin and 12px/1.6 type read as an empty band under the
+   last button; the tagline now rides the same line instead of over it). */
+.app-foot { margin: 8px 0 0; text-align: center; }
+.foot-line {
   margin: 0;
   font-size: 11px;
-  line-height: 1.45;
+  line-height: 1.35;
   color: var(--muted);
   letter-spacing: .01em;
+  white-space: nowrap;
 }
-.foot-links {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin-top: 1px;
-  font-size: 11px;
-}
+.app-foot .foot-brand { font-size: 11px; }
 .app-foot .foot-link {
   font-size: 11px;
   letter-spacing: 0;
@@ -1516,7 +1510,7 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
   padding: 5px 3px;
   margin: -5px 0;
 }
-.app-foot .foot-dot { font-size: 11px; }
+.app-foot .foot-dot { font-size: 11px; margin: 0 1px; }
 
 /* ------------------------------------------------------------------ tabbar */
 /* A white bar with a hairline, and thin line icons over small labels — read

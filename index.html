@@ -129,12 +129,15 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <button class="btn btn-ghost" id="startRosaryBtn" type="button" data-mode-only="catholic" data-i18n="home.rosaryCta">묵주기도로 이어가기</button>
         <button class="btn btn-ghost" id="startMeditationBtn" type="button" data-mode-only="mind" data-i18n="home.rosaryCtaMind">마음 명상으로 이어가기</button>
       </div>
-      <!-- The foot of the home screen: one quiet line about the app, then the
-           two documents a store listing and a prayer app both need. Plain
-           links, no card, so the page ends rather than stacking one more box. -->
+      <!-- The foot of the home screen: one taut line — the name, then the two
+           documents a store listing and a prayer app both need. Plain links, no
+           card, and never wrapped: the page ends in one 11px row instead of two
+           stacked ones (2026-12-05: the second line read as an empty band under
+           the last button). -->
       <footer class="app-foot" id="homeFoot">
-        <p class="foot-tagline" data-i18n="common.tagline">SoulSync · 마음 돌봄과 믿음의 동반자</p>
-        <p class="foot-links">
+        <p class="foot-line">
+          <span class="foot-brand">SoulSync</span>
+          <span class="foot-dot" aria-hidden="true">·</span>
           <a class="foot-link" href="privacy.html" data-i18n="common.privacy">개인정보처리방침</a>
           <span class="foot-dot" aria-hidden="true">·</span>
           <a class="foot-link" href="terms.html" data-i18n="common.terms">이용약관</a>
