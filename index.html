@@ -47,7 +47,36 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       <!-- The guide is a named pill now, not a lone ?: the welcome dialog, on
            demand, for anyone who skipped it the first time. -->
       <button class="help-btn" id="guideBtn" type="button" data-i18n="guide.label" data-i18n-aria="guide.open" aria-label="사용 안내">안내</button>
-      <button class="lang-toggle" id="langToggle" type="button" aria-label="Language">EN</button>
+      <!-- Five ways to read the app: the button wears the current language's
+           own tag, and one tap opens a white menu of native names under it.
+           aria-expanded is kept in step by app.js so a screen reader hears
+           whether the menu is open. -->
+      <div class="lang-menu" id="langMenu">
+        <button class="lang-toggle" id="langToggle" type="button"
+                aria-haspopup="menu" aria-expanded="false" aria-label="언어 선택"
+                data-i18n-aria="common.langSwitch">
+          <span class="lang-toggle-tag" id="langToggleTag">KR</span>
+          <span class="lang-toggle-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="lang-dropdown" id="langDropdown" role="menu" hidden
+             aria-label="언어" data-i18n-aria="common.langMenu">
+          <button class="lang-item" type="button" role="menuitemradio" aria-checked="true" data-lang="ko">
+            <span class="lang-check" aria-hidden="true">✓</span><span class="lang-name">한국어</span>
+          </button>
+          <button class="lang-item" type="button" role="menuitemradio" aria-checked="false" data-lang="en">
+            <span class="lang-check" aria-hidden="true">✓</span><span class="lang-name">English</span>
+          </button>
+          <button class="lang-item" type="button" role="menuitemradio" aria-checked="false" data-lang="zh">
+            <span class="lang-check" aria-hidden="true">✓</span><span class="lang-name">中文</span>
+          </button>
+          <button class="lang-item" type="button" role="menuitemradio" aria-checked="false" data-lang="vi">
+            <span class="lang-check" aria-hidden="true">✓</span><span class="lang-name">Tiếng Việt</span>
+          </button>
+          <button class="lang-item" type="button" role="menuitemradio" aria-checked="false" data-lang="ja">
+            <span class="lang-check" aria-hidden="true">✓</span><span class="lang-name">日本語</span>
+          </button>
+        </div>
+      </div>
       <!-- The Pi account, in the header of every tab: signing in is optional, so
            before it the pill asks once, and after it the same pill wears the
            pioneer's handle. Both states are painted by renderPi(). -->

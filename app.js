@@ -33,6 +33,9 @@
   }
 
   var lang = "ko";
+  // Whether the header's five-language menu is open. applyI18n paints the
+  // button's aria-expanded from this, so the two never disagree.
+  var langMenuOpen = false;
   // The two ways into the app. `mind` is the default and carries no faith
   // language at all; `catholic` is the prayer life the app was built around.
   // The chosen one lives in localStorage with the rest of the state.
@@ -46,7 +49,10 @@
     var entry = D.ui[key];
     return fmt(entry ? L(entry) : key, vars);
   }
-  function locale() { return lang === "ko" ? "ko-KR" : "en-US"; }
+  function locale() {
+    var codes = { ko: "ko-KR", en: "en-US", zh: "zh-CN", vi: "vi-VN", ja: "ja-JP" };
+    return codes[lang] || "en-US";
+  }
 
   /* ------------------------------------------------------------------ state */
   function defaultState() {
@@ -150,7 +156,7 @@
   var el = {};
   function cacheEls() {
     [
-      "phoneFrame", "langToggle", "streakPill", "appMain", "todayLabel", "greeting",
+      "phoneFrame", "langToggle", "langMenu", "langDropdown", "langToggleTag", "streakPill", "appMain", "todayLabel", "greeting",
       "guideBtn", "welcomeOverlay", "welcomePanel", "welcomeClose", "welcomeCards",
       "modeBar", "modeMindBtn", "modeCatholicBtn",
       "moodChips", "moodMessage", "homeMinuteLink", "homeVerseText", "homeVerseRef",
@@ -330,7 +336,7 @@
     // rosary's label says "1단" / "one decade", and ten beads is what a decade
     // is. Everything else would repeat its own label ("마음 명상 10분 10분",
     // "One minute of breathing 1 min").
-    return key === "rosary" ? (lang === "ko" ? "10알" : "10 beads") : "";
+    return key === "rosary" ? t("rosary.beadCount") : "";
   }
   function todoKeys() { return TODO_KEYS[mode] || TODO_KEYS.mind; }
 
@@ -431,9 +437,20 @@
       ar[k].setAttribute("aria-label", t(ar[k].getAttribute("data-i18n-aria")));
     }
     document.documentElement.lang = lang;
-    document.title = "SoulSync · " + (lang === "ko" ? "소울싱크" : "Faith, heart & rhythm");
-    el.langToggle.textContent = lang === "ko" ? "EN" : "KR";
-    el.langToggle.setAttribute("aria-label", t("common.langSwitch"));
+    document.title = "SoulSync · " + t("common.docTitle");
+    // The compact button wears the current language's own tag (KR · EN · 中文 ·
+    // VI · JP) and the menu marks the row that is already open.
+    if (el.langToggleTag) el.langToggleTag.textContent = (D.langTags && D.langTags[lang]) || lang.toUpperCase();
+    if (el.langToggle) {
+      el.langToggle.setAttribute("aria-label", t("common.langSwitch"));
+      el.langToggle.setAttribute("aria-expanded", langMenuOpen ? "true" : "false");
+    }
+    if (el.langDropdown) {
+      var items = el.langDropdown.querySelectorAll("[data-lang]");
+      for (var n = 0; n < items.length; n++) {
+        items[n].setAttribute("aria-checked", items[n].getAttribute("data-lang") === lang ? "true" : "false");
+      }
+    }
     // The account pill and the routine tab name carry state, not just copy, so
     // they are painted again after every label has been reset.
     syncPiChrome();
@@ -2820,10 +2837,35 @@
   }
 
   /* ------------------------------------------------------------------ init */
+  function setLangMenu(open) {
+    langMenuOpen = !!open;
+    if (!el.langDropdown || !el.langToggle) return;
+    if (langMenuOpen) {
+      el.langDropdown.hidden = false;
+      el.langToggle.setAttribute("aria-expanded", "true");
+      // A keyboard opens where the reader already is: the checked row.
+      var current = el.langDropdown.querySelector('[data-lang="' + lang + '"]');
+      if (current && typeof current.focus === "function") current.focus();
+    } else {
+      el.langDropdown.hidden = true;
+      el.langToggle.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function moveLangFocus(step) {
+    if (!el.langDropdown) return;
+    var items = Array.prototype.slice.call(el.langDropdown.querySelectorAll("[data-lang]"));
+    if (!items.length) return;
+    var at = items.indexOf(document.activeElement);
+    var next = (at + step + items.length) % items.length;
+    if (typeof items[next].focus === "function") items[next].focus();
+  }
+
   function setLanguage(next) {
-    lang = next === "en" ? "en" : "ko";
+    lang = D.langs.indexOf(next) === -1 ? "ko" : next;
     state.lang = lang;
     save();
+    setLangMenu(false);
     applyI18n();
     renderAll();
   }
@@ -2843,8 +2885,39 @@
   }
 
   function bindEvents() {
-    el.langToggle.addEventListener("click", function () {
-      setLanguage(lang === "ko" ? "en" : "ko");
+    // The five-language menu in the header: the button opens and closes it, a
+    // row picks a language, a tap outside or Escape closes it, and the arrows
+    // walk the rows for a keyboard. The button wears the current tag, so the
+    // menu never asks the reader to guess which language is on.
+    el.langToggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      buzz(6);
+      setLangMenu(!langMenuOpen);
+    });
+    if (el.langDropdown) {
+      el.langDropdown.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-lang]");
+        if (!btn) return;
+        buzz(8);
+        setLanguage(btn.getAttribute("data-lang"));
+        if (el.langToggle && typeof el.langToggle.focus === "function") el.langToggle.focus();
+      });
+      el.langDropdown.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown") { e.preventDefault(); moveLangFocus(1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); moveLangFocus(-1); }
+        else if (e.key === "Escape") { e.preventDefault(); setLangMenu(false); el.langToggle.focus(); }
+      });
+    }
+    document.addEventListener("click", function (e) {
+      if (!langMenuOpen) return;
+      if (el.langMenu && el.langMenu.contains(e.target)) return;
+      buzz(4);
+      setLangMenu(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !langMenuOpen) return;
+      setLangMenu(false);
+      if (el.langToggle && typeof el.langToggle.focus === "function") el.langToggle.focus();
     });
 
     // The two ways in: one tap swaps the whole screen, and the choice is kept
