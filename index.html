@@ -403,6 +403,29 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         </div>
       </div>
 
+      <!-- Every day the app is opened, one bead joins today's decade: a quiet
+           check-in rather than a game. The card keeps the count, the ten beads
+           in hand and the five tiers; the small button reopens the day's own
+           card, so the blessing is never lost once it is dismissed. -->
+      <article class="card attend-card" id="attendTracker">
+        <div class="attend-head">
+          <div class="attend-head-text">
+            <h3 data-i18n="attend.cardTitleCatholic" data-i18n-mind="attend.cardTitleMind">매일 출석 · 묵주 한 알</h3>
+            <p class="attend-meta">
+              <span class="attend-streak" id="attStreak">🔥 0일 연속</span>
+              <span class="attend-sep" aria-hidden="true">·</span>
+              <span id="attTotal">총 0알</span>
+            </p>
+          </div>
+          <button class="attend-open" id="attendOpenBtn" type="button">
+            <span data-i18n="attend.viewToday">오늘 보기</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="bead-thread bead-thread-card" id="attBeads" aria-hidden="true"></div>
+        <div class="attend-milestones" id="attBadges"></div>
+      </article>
+
       <article class="card week-card">
         <div class="todo-head">
           <h3 data-i18n="routine.weekTitle">최근 7일</h3>
@@ -586,6 +609,29 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- The day's bead, once a day: soft lavender and white, one pale pill, the ten
+     beads of the decade on a thread of gold, and — on the five tier days — the
+     blessing that comes with them. Closed by ×, the backdrop, Escape or 닫기. -->
+<div class="attend-overlay" id="attendOverlay" hidden>
+  <div class="attend-modal" id="attendModal" role="dialog" aria-modal="true"
+       aria-labelledby="attendTitle" tabindex="-1">
+    <button class="attend-close" id="attendClose" type="button"
+            data-i18n-aria="common.close" aria-label="닫기"><span aria-hidden="true">✕</span></button>
+    <p class="attend-pill"><span class="attend-flame" aria-hidden="true">🔥</span><b id="attendStreak">0</b></p>
+    <h2 class="attend-title" id="attendTitle">오늘의 묵주 한 알</h2>
+    <p class="attend-plus" id="attendPlus">+1 알</p>
+    <div class="bead-thread attend-beads" id="attendBeads" role="img" aria-label=""></div>
+    <p class="attend-progress" id="attendProgress"></p>
+    <p class="attend-seal" id="attendSeal" hidden><span class="attend-seal-star" aria-hidden="true">✦</span><span id="attendSealText"></span></p>
+    <div class="attend-bless" id="attendBless" hidden>
+      <p class="attend-bless-label" id="attendBlessLabel"></p>
+      <p class="attend-bless-text" id="attendBlessText"></p>
+      <p class="attend-bless-ref" id="attendBlessRef"></p>
+    </div>
+    <button class="attend-ok" id="attendDoneBtn" type="button" data-i18n="attend.close">닫기</button>
+  </div>
+</div>
 
 <!-- Signing in, on request: a plain white card over the app rather than a
      screen of its own, so the pioneer can still see the app they are joining

@@ -274,6 +274,44 @@
     "routine.fb.restartMind": { ko: "잠시 쉬어 갔네요. 오늘은 1분 호흡부터 다시 시작해요.", en: "You rested for a while. Start again with one minute of breathing.", zh: "你休息了一阵子。今天从1分钟呼吸重新开始吧。", vi: "Bạn đã nghỉ một lúc. Hôm nay hãy bắt đầu lại với 1 phút thở.", ja: "少し休んでいましたね。今日は1分の呼吸から再開しましょう。" },
     "routine.fb.noneMind": { ko: "아직 기록이 없어요. 오늘 마음을 고르고 1분 호흡으로 시작해 보세요.", en: "No record yet. Pick your heart and begin with one minute of breathing.", zh: "还没有记录。今天先选好心情，从1分钟呼吸开始吧。", vi: "Chưa có ghi chép nào. Hãy chọn tâm trạng và bắt đầu với 1 phút thở.", ja: "まだ記録がありません。今日の心を選んで、1分の呼吸から始めてみましょう。" },
 
+    /* --- the daily attendance bead ---------------------------------------
+       One bead for every day the app is opened, never two: the rosary's own
+       arithmetic (ten to a decade, five decades to a string) turned into a
+       check-in. Catholic mode counts 묵주 알; mind mode, which carries no faith
+       language, counts 빛방울 — drops of light. The tier names below are the
+       brief's own labels, so the card, the badge row and the day's card always
+       agree on what the tenth bead is called. */
+    "attend.cardTitleCatholic": { ko: "매일 출석 · 묵주 한 알", en: "Daily check-in · a rosary bead", zh: "每日签到 · 一颗玫瑰经珠", vi: "Điểm danh mỗi ngày · một hạt Mân Côi", ja: "毎日の出席・ロザリオの一珠" },
+    "attend.cardTitleMind": { ko: "매일 출석 · 마음 빛방울", en: "Daily check-in · a drop of light", zh: "每日签到 · 一滴心光", vi: "Điểm danh mỗi ngày · một giọt sáng", ja: "毎日の出席・心のしずく" },
+    "attend.streakShort": { ko: "{n}일 연속", en: "{n}-day streak", zh: "连续 {n} 天", vi: "Chuỗi {n} ngày", ja: "{n}日連続" },
+    "attend.streak": { ko: "{n}일 연속 출석", en: "{n} days of showing up", zh: "连续出席 {n} 天", vi: "Điểm danh {n} ngày liền", ja: "{n}日連続で出席" },
+    "attend.totalBeads": { ko: "총 {n}알", en: "{n} beads in all", zh: "共 {n} 颗", vi: "Tổng {n} hạt", ja: "計 {n}珠" },
+    "attend.totalDrops": { ko: "총 {n}방울", en: "{n} drops in all", zh: "共 {n} 滴", vi: "Tổng {n} giọt", ja: "計 {n}雫" },
+    "attend.viewToday": { ko: "오늘 보기", en: "See today", zh: "看今天", vi: "Xem hôm nay", ja: "今日を見る" },
+    "attend.close": { ko: "닫기", en: "Close", zh: "关闭", vi: "Đóng", ja: "閉じる" },
+    "attend.titleCatholic": { ko: "오늘의 묵주 한 알", en: "Today's rosary bead", zh: "今天的一颗玫瑰经珠", vi: "Một hạt Mân Côi hôm nay", ja: "今日のロザリオの一珠" },
+    "attend.titleMind": { ko: "오늘의 마음 빛방울", en: "Today's drop of light", zh: "今天的一滴心光", vi: "Một giọt sáng hôm nay", ja: "今日の心のしずく" },
+    "attend.plusCatholic": { ko: "+1 알", en: "+1 bead", zh: "+1 颗", vi: "+1 hạt", ja: "+1 珠" },
+    "attend.plusMind": { ko: "+1 방울", en: "+1 drop", zh: "+1 滴", vi: "+1 giọt", ja: "+1 雫" },
+    "attend.progress": { ko: "누적 {total}알 · {tier} 완성까지 {left}일", en: "{total} beads so far · {left} to go until {tier}", zh: "累计 {total} 颗 · 距{tier}完成还有 {left} 天", vi: "Đã có {total} hạt · còn {left} ngày đến {tier}", ja: "累計 {total}珠 · {tier}まであと{left}日" },
+    "attend.progressMind": { ko: "누적 {total}방울 · 다음 이정표까지 {left}일", en: "{total} drops so far · {left} to the next marker", zh: "累计 {total} 滴 · 距下一个里程碑还有 {left} 天", vi: "Đã có {total} giọt · còn {left} ngày đến mốc tiếp theo", ja: "累計 {total}雫 · 次の節目まであと{left}日" },
+    "attend.progressDone": { ko: "누적 {total}알 · {tier} 완성", en: "{total} beads so far · {tier} complete", zh: "累计 {total} 颗 · {tier}完成", vi: "Đã có {total} hạt · trọn {tier}", ja: "累計 {total}珠 · {tier}完成" },
+    "attend.progressDoneMind": { ko: "누적 {total}방울 · {tier} 채움", en: "{total} drops so far · {tier} filled", zh: "累计 {total} 滴 · {tier}已满", vi: "Đã có {total} giọt · đủ {tier}", ja: "累計 {total}雫 · {tier}達成" },
+    "attend.celebrate": { ko: "{tier}을 완성했어요!", en: "You've finished {tier}!", zh: "完成了{tier}！", vi: "Bạn đã hoàn thành {tier}!", ja: "{tier}を完成しました！" },
+    "attend.celebrateMind": { ko: "{tier}을 채웠어요!", en: "{tier} reached!", zh: "{tier}已满！", vi: "Đã đủ {tier}!", ja: "{tier}に届きました！" },
+    "attend.celebrateFull": { ko: "쉰 알, 한 꿰미를 다 채웠어요", en: "Fifty beads — a whole rosary", zh: "五十颗，一整串玫瑰经都满了", vi: "Năm mươi hạt — trọn một chuỗi Mân Côi", ja: "五十珠、一連をすべて満たしました" },
+    "attend.celebrateFullMind": { ko: "쉰 방울, 한 꾸러미를 다 모았어요", en: "Fifty drops, a whole handful of light", zh: "五十滴，聚成满满一捧光", vi: "Năm mươi giọt, đầy một vốc sáng", ja: "五十雫、ひとつかみの光が集まりました" },
+    "attend.blessCatholic": { ko: "축복의 말씀", en: "A blessing", zh: "祝福的话", vi: "Lời chúc lành", ja: "祝福のことば" },
+    "attend.blessMind": { ko: "오늘의 문장", en: "A line to keep", zh: "留给今天的一句话", vi: "Một câu để giữ lại", ja: "今日のための一文" },
+    "attend.ms1": { ko: "1단", en: "Decade 1", zh: "第1端", vi: "Chục 1", ja: "1連" },
+    "attend.ms2": { ko: "2단", en: "Decade 2", zh: "第2端", vi: "Chục 2", ja: "2連" },
+    "attend.ms3": { ko: "3단", en: "Decade 3", zh: "第3端", vi: "Chục 3", ja: "3連" },
+    "attend.ms4": { ko: "4단", en: "Decade 4", zh: "第4端", vi: "Chục 4", ja: "4連" },
+    "attend.ms5": { ko: "5단 한 꿰미", en: "Decade 5", zh: "第5端", vi: "Chục 5", ja: "5連" },
+    "attend.days": { ko: "{n}일", en: "{n} days", zh: "{n}天", vi: "{n} ngày", ja: "{n}日" },
+    "attend.beadsAria": { ko: "이번 단 10알 가운데 {n}알", en: "{n} of the ten beads in this decade", zh: "这一端十颗中的 {n} 颗", vi: "{n} trong mười hạt của chục này", ja: "この連の十珠のうち{n}珠" },
+    "attend.beadToday": { ko: "오늘 받은 알", en: "today's bead", zh: "今天的一颗", vi: "hạt của hôm nay", ja: "今日の珠" },
+
     "pi.title": { ko: "Pi와 연결", en: "Pi connection", zh: "连接 Pi", vi: "Kết nối Pi", ja: "Piとつながる" },
     "pi.sub": { ko: "기도 기록은 내 계정에, 작은 감사는 투명하게.", en: "Your prayer record stays with your account; small thanks are given openly.", zh: "祈祷记录留在我的账户，小小的感恩透明地留下。", vi: "Lời nguyện ở lại trong tài khoản của bạn; lòng biết ơn nhỏ được ghi lại minh bạch.", ja: "祈りの記録は自分のアカウントに、小さな感謝は透明に。" },
     "pi.demo": { ko: "데모 모드", en: "Demo mode", zh: "演示模式", vi: "Chế độ demo", ja: "デモモード" },
@@ -1809,6 +1847,54 @@
     return set && set.length ? set : MINUTE_PRAYER.steps;
   }
 
+  /* ------------------------------------------------- Daily attendance beads
+     Ten beads make a decade, five decades make a string: one bead a day turns
+     the rosary's own arithmetic into a check-in that never asks more than a
+     minute. A catholic milestone carries a verse already verified in VERSES,
+     so the blessing and its reference cannot drift between the five languages;
+     the mind mode, which keeps no faith language, carries a line of its own. */
+  var ATTENDANCE = {
+    milestones: [10, 20, 30, 40, 50],
+    verse: { 10: "trust", 20: "courage", 30: "hope", 40: "rest", 50: "blessing" },
+    quotes: {
+      10: {
+        ko: "열 번의 작은 숨이 모였어요. 오늘의 마음이 조금 더 가벼워지기를.",
+        en: "Ten small breaths have gathered. May today's heart sit a little lighter.",
+        zh: "十次小小的呼吸已经聚在一起。愿今天的心轻一些。",
+        vi: "Mười hơi thở nhỏ đã sum lại. Mong lòng hôm nay nhẹ đi một chút.",
+        ja: "小さな呼吸が十回集まりました。今日の心が少し軽くなりますように。"
+      },
+      20: {
+        ko: "스무 번, 자신에게 돌아왔어요. 그 반복이 이미 당신의 힘이에요.",
+        en: "Twenty times you came back to yourself. That repetition is already your strength.",
+        zh: "二十次，你回到了自己身边。这份重复本身就是你的力量。",
+        vi: "Hai mươi lần bạn trở về với chính mình. Sự lặp lại ấy đã là sức mạnh của bạn.",
+        ja: "二十回、自分に戻ってきました。その繰り返しが、もうあなたの力です。"
+      },
+      30: {
+        ko: "서른 번의 하루. 잠깐 멈추고 스스로를 다정하게 불러 주세요.",
+        en: "Thirty days of showing up. Pause a moment and call yourself kindly.",
+        zh: "三十天的日子。停一下，温柔地叫一声自己。",
+        vi: "Ba mươi ngày có mặt. Dừng lại một chút và gọi mình thật dịu dàng.",
+        ja: "三十日の積み重ね。少し立ち止まって、自分にやさしく声をかけてください。"
+      },
+      40: {
+        ko: "마흔 번의 호흡. 이제는 습관이 아니라 당신의 결이 되었어요.",
+        en: "Forty breaths. What began as a habit has become part of your grain.",
+        zh: "四十次呼吸。如今它不再是习惯，而成了你的纹理。",
+        vi: "Bốn mươi hơi thở. Giờ đây nó không còn là thói quen mà thành nếp của bạn.",
+        ja: "四十回の呼吸。もう習慣ではなく、あなたの質になりました。"
+      },
+      50: {
+        ko: "쉰 번의 빛방울이 한 꾸러미가 되었어요. 이 마음을 오래 안고 가요.",
+        en: "Fifty drops of light, gathered into one handful. Carry this heart a long way.",
+        zh: "五十滴心光聚成了一捧。请把这份心带得更远。",
+        vi: "Năm mươi giọt sáng đã thành một vốc. Hãy mang tấm lòng này đi thật lâu.",
+        ja: "五十雫の光がひとつかみになりました。この心を長く抱いていきましょう。"
+      }
+    }
+  };
+
   var DATA = {
     ui: UI,
     moods: MOODS,
@@ -1826,6 +1912,7 @@
     mindLines: MIND_LINES,
     meditation: MEDITATION,
     challenges: CHALLENGES,
+    attendance: ATTENDANCE,
     langs: ["ko", "en", "zh", "vi", "ja"],
     // How each language names itself in the header menu, and the tag the
     // compact button wears. Native names never get translated.

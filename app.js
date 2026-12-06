@@ -9,6 +9,12 @@
   var D = window.SS_DATA;
   var STORE_KEY = "soulsync.v1";
   var DECADE_SECONDS = 9;
+  // The five tiers of the daily attendance bead: a decade every ten days, the
+  // whole string at fifty. Read from data.js so the card, the badge row and the
+  // day's own card can never disagree about where a milestone falls.
+  var ATTEND_MILESTONES = (D.attendance && D.attendance.milestones)
+    ? D.attendance.milestones.slice()
+    : [10, 20, 30, 40, 50];
 
   /* ------------------------------------------------------------- utilities */
   function $(id) { return document.getElementById(id); }
@@ -71,6 +77,9 @@
       // The rosary opens on the mystery the Church gives this weekday, until
       // today's heart (or a tap on a tab) chooses another.
       rosary: { mystery: D.mysteryForDay(new Date()) },
+      // One bead for every day the app is opened, never two: lastDate is the
+      // day already counted, total the beads so far, badges the tiers reached.
+      attendance: { total: 0, streak: 0, lastDate: null, badges: [] },
       best: 0
     };
   }
@@ -108,6 +117,21 @@
       if (D.langs.indexOf(merged.lang) === -1) merged.lang = "ko";
       if (merged.mode !== "mind" && merged.mode !== "catholic") merged.mode = base.mode;
       if (!D.mysteries[merged.rosary.mystery]) merged.rosary.mystery = D.mysteryForDay(new Date());
+      // Attendance arrived after the first saves, so an older record simply has
+      // none: it starts at zero instead of breaking the card. A total that is
+      // already past a tier but has no badge for it gets the badge, so a save
+      // from before the badge list existed still shows what was reached.
+      merged.attendance = Object.assign({}, base.attendance, saved.attendance || {});
+      var att = merged.attendance;
+      att.total = Math.max(0, Math.floor(Number(att.total) || 0));
+      att.streak = Math.max(0, Math.floor(Number(att.streak) || 0));
+      if (typeof att.lastDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(att.lastDate)) att.lastDate = null;
+      att.badges = (Array.isArray(att.badges) ? att.badges : []).map(Number)
+        .filter(function (m) { return ATTEND_MILESTONES.indexOf(m) !== -1; });
+      ATTEND_MILESTONES.forEach(function (m) {
+        if (att.total >= m && att.badges.indexOf(m) === -1) att.badges.push(m);
+      });
+      att.badges.sort(function (a, b) { return a - b; });
       // Voice choices: keep an older save working, and never let a stale value
       // through to the speech profile.
       if (merged.settings.voiceGender !== "female" && merged.settings.voiceGender !== "male") {
@@ -182,7 +206,11 @@
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentList",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
-      "minuteStartBtn", "minuteDoneBtn", "toast", "tabbar"
+      "minuteStartBtn", "minuteDoneBtn", "toast", "tabbar",
+      "attendOverlay", "attendModal", "attendClose", "attendStreak", "attendTitle",
+      "attendPlus", "attendBeads", "attendProgress", "attendBless", "attendBlessLabel",
+      "attendBlessText", "attendBlessRef", "attendDoneBtn", "attendSeal", "attendSealText",
+      "attendTracker", "attBeads", "attStreak", "attTotal", "attBadges", "attendOpenBtn"
     ].forEach(function (id) { el[id] = $(id); });
   }
 
@@ -406,6 +434,240 @@
     flashTodo(key, !!day[key]);
     var card = key === "word" ? el.verseCheckBtn : key === "mindLine" ? el.mindLineCheckBtn : null;
     if (card) flash(card, day[key] ? "is-just-on" : "is-just-off", 640);
+  }
+
+  /* -------------------------------------------------------- daily attendance */
+  /* One bead a day, never two. The record is taken on the first load of the
+     day — the count, the streak, and the tier the new bead completes — and both
+     the routine card and the day's own card read that one record, so the ten
+     beads in hand are always the ten beads of the decade today's bead fell in. */
+  var attend = { open: false, info: null, pending: false, returnFocus: null };
+
+  function attendanceToday() {
+    return state.attendance.lastDate === todayKey();
+  }
+
+  /* Which decade the total lands in, and how many of its ten beads are filled.
+     The tenth bead closes a decade, so day 10 fills all ten and day 11 starts
+     the next one with a single bead. */
+  function decadeView(total) {
+    var n = Math.max(0, Number(total) || 0);
+    if (!n) return { decade: 1, filled: 0 };
+    var filled = ((n - 1) % 10) + 1;
+    var decade = Math.min(ATTEND_MILESTONES.length, Math.floor((n - 1) / 10) + 1);
+    return { decade: decade, filled: filled };
+  }
+
+  function milestoneTier(m) {
+    var i = ATTEND_MILESTONES.indexOf(m);
+    return i === -1 ? String(m) : t("attend.ms" + (i + 1));
+  }
+
+  function nextMilestone(total) {
+    for (var i = 0; i < ATTEND_MILESTONES.length; i++) {
+      if (ATTEND_MILESTONES[i] > total) return ATTEND_MILESTONES[i];
+    }
+    return null;
+  }
+
+  /* Counts today's bead, once. Returns what the day added, or null when today
+     was already counted (a reload, a second visit, a screen restored). */
+  function recordAttendance() {
+    var a = state.attendance;
+    var today = todayKey();
+    if (a.lastDate === today) return null;
+    var yesterday = dateKey(addDays(new Date(), -1));
+    a.streak = a.lastDate === yesterday ? (Number(a.streak) || 0) + 1 : 1;
+    a.total = (Number(a.total) || 0) + 1;
+    a.lastDate = today;
+    var unlocked = [];
+    ATTEND_MILESTONES.forEach(function (m) {
+      if (a.total >= m && a.badges.indexOf(m) === -1) {
+        a.badges.push(m);
+        unlocked.push(m);
+      }
+    });
+    a.badges.sort(function (x, y) { return x - y; });
+    save();
+    renderHeader();
+    renderAttendanceCard();
+    return {
+      total: a.total,
+      streak: a.streak,
+      date: today,
+      unlocked: unlocked,
+      milestone: unlocked.length ? unlocked[unlocked.length - 1] : null
+    };
+  }
+
+  /* Today's record as the card sees it, for the small button that opens the
+     day's card again. A tier is celebrated on the day it is reached, not every
+     time the card is opened afterwards. */
+  function attendanceSnapshot() {
+    var a = state.attendance;
+    var onTier = a.lastDate === todayKey() && ATTEND_MILESTONES.indexOf(a.total) !== -1;
+    return {
+      total: a.total,
+      streak: a.streak,
+      date: a.lastDate,
+      unlocked: [],
+      milestone: onTier ? a.total : null
+    };
+  }
+
+  /* Ten beads on a hairline of thread. The lit part of the thread reaches the
+     middle of the last filled bead, so the beads and the thread agree about
+     where the walk has got to. */
+  function paintBeadRow(row, filled, opts) {
+    if (!row) return;
+    var f = Math.max(0, Math.min(10, Number(filled) || 0));
+    var today = opts && opts.today ? opts.today : 0;
+    row.style.setProperty("--fill-num", f > 1 ? String((f - 1) / 9) : "0");
+    row.innerHTML = "";
+    for (var i = 1; i <= 10; i++) {
+      var bead = document.createElement("span");
+      bead.className = "bead" + (i <= f ? " is-filled" : "") + (i === today ? " is-today" : "");
+      row.appendChild(bead);
+    }
+  }
+
+  function paintAttendance() {
+    var info = attend.info || attendanceSnapshot();
+    var mind = mode === "mind";
+    var view = decadeView(info.total);
+
+    if (el.attendStreak) el.attendStreak.textContent = t("attend.streak", { n: info.streak });
+    if (el.attendTitle) el.attendTitle.textContent = t(mind ? "attend.titleMind" : "attend.titleCatholic");
+    if (el.attendPlus) el.attendPlus.textContent = t(mind ? "attend.plusMind" : "attend.plusCatholic");
+    if (el.attendBeads) {
+      el.attendBeads.setAttribute("aria-label", t("attend.beadsAria", { n: view.filled }));
+      paintBeadRow(el.attendBeads, view.filled, { today: view.filled });
+    }
+
+    var m = info.milestone;
+    if (el.attendSeal) {
+      // The tier a new bead just completed, worn as a small gold seal between
+      // the streak line and the blessing it comes with.
+      el.attendSeal.hidden = !m;
+      if (m && el.attendSealText) {
+        el.attendSealText.textContent = milestoneTier(m) + " · " + t("attend.days", { n: m });
+      }
+    }
+    if (el.attendProgress) {
+      var html;
+      if (m) {
+        var tier = milestoneTier(m);
+        var top = m === ATTEND_MILESTONES[ATTEND_MILESTONES.length - 1];
+        var cheer = top
+          ? t(mind ? "attend.celebrateFullMind" : "attend.celebrateFull")
+          : t(mind ? "attend.celebrateMind" : "attend.celebrate", { tier: tier });
+        var done = t(mind ? "attend.progressDoneMind" : "attend.progressDone", { total: info.total, tier: tier });
+        html = '<em class="att-cheer">' + escapeHtml(cheer) + "</em>" +
+          '<span class="att-count">' + escapeHtml(done) + "</span>";
+      } else {
+        var next = nextMilestone(info.total);
+        var left = Math.max(0, (next === null ? info.total : next) - info.total);
+        var line = mind
+          ? t("attend.progressMind", { total: info.total, left: left })
+          : t("attend.progress", { total: info.total, tier: milestoneTier(next), left: left });
+        html = '<span class="att-count">' + escapeHtml(line) + "</span>";
+      }
+      el.attendProgress.innerHTML = html;
+    }
+
+    if (el.attendBless) {
+      if (m) {
+        var verse = mind ? null : D.verses[D.attendance.verse[m]];
+        var ref = verse ? L(verse.ref) : "";
+        el.attendBless.hidden = false;
+        el.attendBlessLabel.textContent = t(mind ? "attend.blessMind" : "attend.blessCatholic");
+        el.attendBlessText.textContent = verse ? L(verse.text) : L(D.attendance.quotes[m]);
+        el.attendBlessRef.textContent = ref;
+        el.attendBlessRef.hidden = !ref;
+      } else {
+        el.attendBless.hidden = true;
+      }
+    }
+  }
+
+  function renderAttendanceCard() {
+    if (!el.attBeads) return;
+    var a = state.attendance;
+    var mind = mode === "mind";
+    var view = decadeView(a.total);
+    paintBeadRow(el.attBeads, view.filled, {});
+    if (el.attStreak) el.attStreak.textContent = "🔥 " + t("attend.streakShort", { n: a.streak });
+    if (el.attTotal) {
+      el.attTotal.textContent = t(mind ? "attend.totalDrops" : "attend.totalBeads", { n: a.total });
+    }
+    if (!el.attBadges) return;
+    el.attBadges.innerHTML = "";
+    ATTEND_MILESTONES.forEach(function (m, i) {
+      var on = a.badges.indexOf(m) !== -1;
+      var tier = t("attend.ms" + (i + 1));
+      var days = t("attend.days", { n: m });
+      var chip = document.createElement("span");
+      chip.className = "ms-chip" + (on ? " is-on" : "");
+      chip.setAttribute("data-ms", String(m));
+      chip.setAttribute("title", mind ? days : tier + " · " + days);
+      chip.innerHTML = '<i class="ms-dot" aria-hidden="true"></i>' +
+        (mind ? "" : '<b class="ms-tier">' + escapeHtml(tier) + "</b>") +
+        '<span class="ms-days">' + escapeHtml(days) + "</span>";
+      el.attBadges.appendChild(chip);
+    });
+  }
+
+  function openAttendance(info) {
+    if (!el.attendOverlay) return;
+    attend.info = info || attend.info || attendanceSnapshot();
+    attend.open = true;
+    attend.pending = false;
+    el.attendOverlay.hidden = false;
+    document.body.classList.add("attend-open");
+    paintAttendance();
+    if (el.attendModal && el.attendModal.focus) {
+      try { el.attendModal.focus({ preventScroll: true }); } catch (err) { el.attendModal.focus(); }
+    }
+  }
+
+  function closeAttendance() {
+    if (!el.attendOverlay || !attend.open) return;
+    attend.open = false;
+    el.attendOverlay.hidden = true;
+    document.body.classList.remove("attend-open");
+    var back = attend.returnFocus;
+    attend.returnFocus = null;
+    if (back && back.focus) {
+      try { back.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+    }
+  }
+
+  /* The day's card waits for the first visit's welcome to finish, so two
+     dialogs never sit on top of each other. */
+  function showAttendanceIfDue() {
+    if (!attend.pending) return;
+    if (welcome.open || piLogin.open || minute.open) return;
+    openAttendance();
+  }
+
+  function startAttendance() {
+    var rec = recordAttendance();
+    if (!rec) return;
+    attend.info = rec;
+    attend.pending = true;
+    showAttendanceIfDue();
+  }
+
+  /* A phone left open overnight: the next day's bead is added when the app
+     comes back to the front, and its card is offered then rather than waiting
+     for a reload. The coach's composer is left alone mid-sentence. */
+  function rolloverAttendance() {
+    if (document.hidden || attendanceToday()) return;
+    var rec = recordAttendance();
+    if (!rec) return;
+    attend.info = rec;
+    attend.pending = true;
+    if (activeTab !== "coach") showAttendanceIfDue();
   }
 
   function renderHeader() {
@@ -2159,6 +2421,7 @@
     el.routineFeedback.textContent = t(key);
 
     renderPi();
+    renderAttendanceCard();
   }
 
   /* --------------------------------------------------------------- CHALLENGE */
@@ -2824,6 +3087,9 @@
     if (el.guideBtn && el.guideBtn.focus) {
       try { el.guideBtn.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
     }
+    // A first visit's welcome has just ended: the day's bead may be waiting
+    // behind it, and now nothing is stacked on anything.
+    showAttendanceIfDue();
   }
 
   function chooseWelcomeMode(next) {
@@ -2839,6 +3105,7 @@
     // applyMode, but the tap should still get its answer.
     if (!changed) toast(t(want === "mind" ? "mode.switchedMind" : "mode.switchedCatholic"));
     switchTab("home");
+    showAttendanceIfDue();
     return want;
   }
 
@@ -2887,6 +3154,7 @@
     // so they are drawn again with the rest when the language or the mode moves.
     renderPi();
     if (minute.open) renderMinute();
+    if (attend.open) paintAttendance();
     el.phoneFrame.classList.toggle("focus-mode", !!state.settings.focus);
   }
 
@@ -2981,6 +3249,41 @@
       var btn = e.target.closest(".tab");
       if (btn) switchTab(btn.getAttribute("data-tab"));
     });
+
+    /* The day's own card: × , the backdrop, Escape and 닫기 all close it, and
+       the routine card's small button opens it again for the rest of the day. */
+    if (el.attendClose) el.attendClose.addEventListener("click", function () { buzz(6); closeAttendance(); });
+    if (el.attendDoneBtn) el.attendDoneBtn.addEventListener("click", function () { buzz(6); closeAttendance(); });
+    if (el.attendOverlay) {
+      el.attendOverlay.addEventListener("click", function (e) {
+        if (e.target === el.attendOverlay) closeAttendance();
+      });
+    }
+    if (el.attendOpenBtn) {
+      el.attendOpenBtn.addEventListener("click", function () {
+        buzz(8);
+        attend.returnFocus = el.attendOpenBtn;
+        openAttendance(attendanceSnapshot());
+      });
+    }
+    if (el.attendModal) {
+      // Tab stays inside the card while it is up, like the welcome dialog.
+      el.attendModal.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab") return;
+        var items = el.attendModal.querySelectorAll(
+          "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+        if (!items.length) return;
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === el.attendModal)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+    }
 
     el.moodChips.addEventListener("click", function (e) {
       var chip = e.target.closest(".mood-chip");
@@ -3234,6 +3537,8 @@
         syncMindPad();
         // Coming back after dark or after dawn: the plate should match the sky.
         paintHeroSlot();
+        // And if the day turned while the phone slept, today's bead is added now.
+        rolloverAttendance();
       }
     });
 
@@ -3249,8 +3554,9 @@
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       // The welcome panel sits on top of everything, so it takes the key first.
-      if (welcome.open) { closeWelcome(); return; }
       if (piLogin.open) { closePiLogin(); return; }
+      if (welcome.open) { closeWelcome(); return; }
+      if (attend.open) { closeAttendance(); return; }
       if (minute.open) closeMinute();
     });
   }
@@ -3276,6 +3582,9 @@
     renderPi();
     // First visit: the choice comes first, over the home it lands on.
     if (welcomeWanted()) openWelcome();
+    // Today's bead is counted on every load; its card waits behind the welcome
+    // so the two dialogs never stack.
+    startAttendance();
   }
 
   // This script sits at the end of <body>, so the markup above it is parsed and
@@ -3340,6 +3649,19 @@
     // The challenge loop: records, the join payment, the daily check-in and
     // the reward claim.
     challenges: function () { return state.challenges; },
+    // The daily attendance bead: the record, the decade it sits in, and the
+    // day's card, so a check can move the day without moving the clock.
+    attendance: function () { return state.attendance; },
+    attendanceView: function () {
+      var v = decadeView(state.attendance.total);
+      return { decade: v.decade, filled: v.filled, today: attendanceToday() };
+    },
+    attendanceModal: function () {
+      return { open: attend.open, pending: attend.pending, milestone: attend.info ? attend.info.milestone : null };
+    },
+    recordAttendance: recordAttendance,
+    openAttendance: openAttendance,
+    closeAttendance: closeAttendance,
     joinChallenge: joinChallenge,
     checkInChallenge: checkInChallenge,
     claimChallenge: claimChallenge,

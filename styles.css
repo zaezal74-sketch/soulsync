@@ -2696,6 +2696,406 @@ body.login-open { overflow: hidden; }
 .med-dur:active { transform: scale(.96); }
 .amount-chip:active { transform: scale(.97); }
 
+/* =========================================================================
+   Daily attendance · one bead a day
+   The decade's ten beads strung on a hairline of thread: amethyst pearls for
+   the days already kept, frosted hollows for the ones still to come, and a
+   warm gold breath around the bead today added. Deliberately quiet — no neon,
+   no toy plastic. The thread is one pixel, each pearl catches a single small
+   highlight, and the only motion is today's halo, slow as a breath.
+   ========================================================================= */
+.bead-thread {
+  --bead: 15px;
+  --fill-num: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+}
+/* The thread runs from the centre of the first bead to the centre of the last,
+   so the beads sit on it rather than beside it. The part already walked is lit
+   a shade warmer and finishes at the middle of the last filled bead. */
+.bead-thread::before,
+.bead-thread::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: 1px;
+  border-radius: 1px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.bead-thread::before {
+  left: calc(var(--bead) / 2);
+  right: calc(var(--bead) / 2);
+  background: linear-gradient(90deg,
+    rgba(126, 100, 168, .05) 0%,
+    rgba(126, 100, 168, .19) 16%,
+    rgba(126, 100, 168, .19) 84%,
+    rgba(126, 100, 168, .05) 100%);
+}
+.bead-thread::after {
+  left: calc(var(--bead) / 2);
+  width: calc((100% - var(--bead)) * var(--fill-num));
+  background: linear-gradient(90deg, rgba(184, 144, 82, .14), rgba(184, 144, 82, .50));
+  box-shadow: 0 0 3px rgba(214, 176, 110, .30);
+}
+
+/* A bead not yet reached: a clean frosted hollow, barely there. */
+.bead {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: var(--bead);
+  height: var(--bead);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, .42) 44%, rgba(236, 228, 248, .28) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(126, 100, 168, .24),
+    inset 0 1px 1px rgba(255, 255, 255, .95),
+    0 1px 2px -1px rgba(60, 44, 96, .16);
+}
+/* A bead kept: an amethyst pearl, lit from the upper left, with one small
+   specular catch and a shadow that lets it sit on the thread. */
+.bead.is-filled {
+  background:
+    radial-gradient(circle at 32% 26%, #fdfaff 0%, #ecdffd 14%, #cdb0f2 38%, #a882db 62%, #8560bd 84%, #67449b 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .90),
+    inset 0 -1px 2px rgba(56, 32, 92, .34),
+    0 0 0 .5px rgba(96, 64, 146, .30),
+    0 2px 4px -2px rgba(74, 48, 118, .40),
+    0 0 7px -3px rgba(150, 110, 200, .45);
+}
+.bead.is-filled::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  top: 16%;
+  width: 36%;
+  height: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0) 70%);
+}
+/* Today's bead: the same pearl, held in a warm gold breath that swells and
+   settles once every four and a half seconds. */
+.bead.is-today {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .90),
+    inset 0 -1px 2px rgba(56, 32, 92, .30),
+    0 0 0 2.5px rgba(226, 190, 122, .22),
+    0 0 0 4.5px rgba(226, 190, 122, .10),
+    0 2px 5px -2px rgba(74, 48, 118, .40);
+}
+.bead.is-today::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgba(206, 166, 96, .30);
+  animation: beadHalo 4.6s ease-in-out infinite;
+}
+@keyframes beadHalo {
+  0%, 100% { opacity: .35; transform: scale(.96); }
+  50% { opacity: .85; transform: scale(1.02); }
+}
+
+/* ------------------------------------------------- the routine tab's card */
+.attend-card { padding: 14px 16px 12px; }
+.attend-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.attend-head-text { min-width: 0; }
+.attend-card h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.attend-meta {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.attend-streak { color: var(--gold); }
+.attend-sep { color: rgba(102, 88, 121, .40); }
+.attend-open {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: -2px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(126, 100, 168, .18);
+  background: rgba(255, 255, 255, .80);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--violet);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset;
+  transition: transform .15s ease, background .2s ease;
+}
+.attend-open:active { transform: scale(.96); }
+
+.bead-thread-card { --bead: 12px; padding: 9px 0 7px; }
+
+/* The five tiers, as small jewels: hollow and pale until the day arrives,
+   then warm gold with the dot lit. */
+.attend-milestones {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+.ms-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 2px 4px;
+  border-radius: 11px;
+  border: 1px solid rgba(126, 100, 168, .12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(245, 240, 253, .52));
+  color: #9b92ad;
+  line-height: 1.18;
+  text-align: center;
+}
+.ms-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .45;
+}
+.ms-tier {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  word-break: keep-all;
+}
+.ms-days { font-size: 9.5px; font-weight: 700; letter-spacing: .005em; white-space: nowrap; }
+.ms-chip.is-on {
+  border-color: rgba(184, 138, 54, .30);
+  background: linear-gradient(174deg, #fdf6e7, #f7e9cb 60%, #efdcaa);
+  color: #7c5518;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .75) inset,
+    0 3px 8px -6px rgba(120, 84, 20, .70);
+}
+.ms-chip.is-on .ms-dot { opacity: 1; box-shadow: 0 0 4px rgba(180, 134, 50, .80); }
+
+/* ------------------------------------------------------ the day's own card */
+.attend-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: rgba(44, 32, 72, .28);
+  -webkit-backdrop-filter: blur(7px) saturate(112%);
+  backdrop-filter: blur(7px) saturate(112%);
+  animation: fade .2s ease both;
+}
+.attend-overlay[hidden] { display: none; }
+body.attend-open { overflow: hidden; }
+.attend-modal {
+  position: relative;
+  width: min(336px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 22px 18px 16px;
+  text-align: center;
+  border-radius: 24px;
+  color: var(--ink);
+  background:
+    radial-gradient(120% 68% at 50% -10%, rgba(255, 255, 255, .98), transparent 64%),
+    linear-gradient(180deg, #ffffff 0%, #fbf7ff 54%, #f2eafc 100%);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .90) inset,
+    0 30px 66px -30px rgba(38, 24, 68, .58);
+  animation: attendIn .26s cubic-bezier(.22, .68, .28, 1) both;
+  scrollbar-width: none;
+}
+.attend-modal::-webkit-scrollbar { display: none; }
+/* The card takes the focus so a screen reader starts inside it; it is not a
+   control, so it draws no ring of its own. */
+.attend-modal:focus, .attend-modal:focus-visible { outline: none; }
+@keyframes attendIn {
+  from { opacity: .3; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.attend-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(126, 100, 168, .14);
+  background: rgba(255, 255, 255, .82);
+  color: #8a7f9c;
+  font-size: 12px;
+  line-height: 1;
+  transition: transform .15s ease, background .2s ease;
+}
+.attend-close:active { transform: scale(.92); }
+
+.attend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 auto 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  border: 1px solid rgba(206, 166, 96, .26);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .90) inset,
+    0 3px 10px -8px rgba(120, 84, 20, .80);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  color: #7c5518;
+}
+.attend-flame { font-size: 11px; }
+
+.attend-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.attend-plus {
+  display: inline-flex;
+  margin: 6px 0 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--violet-soft);
+  color: var(--violet-strong);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.attend-beads { --bead: 17px; padding: 15px 0 12px; }
+
+.attend-progress {
+  margin: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.att-cheer {
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--gold);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.att-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* The tier a new bead completed: a small gold seal, the fifth of a string at
+   most, so it reads as an honour rather than a badge collection. */
+.attend-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 11px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(172deg, #fdf3dc, #f4e2ba 62%, #ecd39f);
+  border: 1px solid rgba(184, 138, 54, .30);
+  color: #7c5518;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .70) inset,
+    0 4px 10px -8px rgba(120, 84, 20, .90);
+}
+.attend-seal-star { font-size: 9px; opacity: .80; }
+
+.attend-bless {
+  margin: 15px 0 2px;
+  padding: 13px 13px 11px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf9 0%, #fdf7ec 58%, #f9f0de 100%);
+  border: 1px solid rgba(184, 138, 54, .16);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .85) inset;
+}
+.attend-bless-label {
+  margin: 0 0 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #8a6220;
+}
+.attend-bless-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.75;
+  font-weight: 600;
+  color: #3a2a52;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.attend-bless-ref {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: #8a7020;
+}
+
+.attend-ok {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(126, 100, 168, .16);
+  background: rgba(255, 255, 255, .86);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--violet-strong);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .90) inset,
+    0 6px 14px -12px rgba(70, 50, 120, .80);
+  transition: transform .15s ease, background .2s ease;
+}
+.attend-ok:active { transform: scale(.985); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
