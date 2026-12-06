@@ -442,14 +442,18 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 /* The strike: drawn only once the music is off, so the two states differ at a
    glance and not only in colour. */
-.bgm-toggle .bgm-slash { opacity: 0; stroke-width: 2.2; transition: opacity .18s ease; }
+.bgm-toggle .bgm-slash { opacity: 0; stroke-width: 2.6; transition: opacity .18s ease; }
+/* Off: the pearl turns to dark glass and the note is struck through in gold.
+   The two states must be readable at 34px on a photograph, so the mark that
+   says "off" is a colour the white note cannot hide behind. */
 .bgm-toggle[aria-pressed="false"] {
-  color: #fdfbff;
-  background: rgba(34, 25, 56, .52);
-  border-color: rgba(255, 255, 255, .42);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 4px 12px -6px rgba(16, 8, 34, .7);
+  color: #ffffff;
+  background: rgba(28, 20, 48, .6);
+  border-color: rgba(255, 255, 255, .38);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .16) inset, 0 4px 12px -6px rgba(16, 8, 34, .7);
 }
-.bgm-toggle[aria-pressed="false"] .bgm-slash { opacity: 1; }
+.bgm-toggle[aria-pressed="false"] .bgm-note { opacity: .9; }
+.bgm-toggle[aria-pressed="false"] .bgm-slash { opacity: 1; stroke: #f6cf8a; }
 @media (prefers-reduced-motion: reduce) {
   .bgm-toggle, .bgm-toggle .bgm-slash { transition: none; }
 }
