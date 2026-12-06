@@ -2420,7 +2420,8 @@ body.login-open { overflow: hidden; }
   margin-top: 11px;
   padding-top: 9px;
   border-top: 1px solid var(--line-soft);
-  font-size: 10.5px;
+  font-size: 11px;
+  font-weight: 500;
   line-height: 1.5;
   color: #4b4464;
   text-align: center;
@@ -2430,7 +2431,8 @@ body.login-open { overflow: hidden; }
    violet so the eye finds it without reading the sentence twice. */
 .welcome-hint {
   margin-top: 5px;
-  font-size: 10.5px;
+  font-size: 11px;
+  font-weight: 500;
   line-height: 1.5;
   color: #4b4464;
   text-align: center;
