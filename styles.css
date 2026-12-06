@@ -2761,40 +2761,38 @@ body.login-open { overflow: hidden; }
    specular catch and a shadow that lets it sit on the thread. */
 .bead.is-filled {
   background:
-    radial-gradient(circle at 32% 26%, #fdfaff 0%, #ecdffd 14%, #cdb0f2 38%, #a882db 62%, #8560bd 84%, #67449b 100%);
+    radial-gradient(circle at 33% 28%, #fbf6ff 0%, #e4d1fb 10%, #c6a4ec 32%, #9f76d3 56%, #7c55b3 78%, #5b3b8c 100%);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, .90),
-    inset 0 -1px 2px rgba(56, 32, 92, .34),
-    0 0 0 .5px rgba(96, 64, 146, .30),
-    0 2px 4px -2px rgba(74, 48, 118, .40),
-    0 0 7px -3px rgba(150, 110, 200, .45);
+    inset 0 -2px 3px rgba(44, 22, 78, .42),
+    0 1.5px 3px -1px rgba(64, 40, 104, .35);
 }
 .bead.is-filled::after {
   content: "";
   position: absolute;
-  left: 22%;
-  top: 16%;
-  width: 36%;
-  height: 30%;
+  left: 26%;
+  top: 20%;
+  width: 30%;
+  height: 26%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 72%);
 }
 /* Today's bead: the same pearl, held in a warm gold breath that swells and
    settles once every four and a half seconds. */
 .bead.is-today {
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, .90),
-    inset 0 -1px 2px rgba(56, 32, 92, .30),
-    0 0 0 2.5px rgba(226, 190, 122, .22),
-    0 0 0 4.5px rgba(226, 190, 122, .10),
-    0 2px 5px -2px rgba(74, 48, 118, .40);
+    inset 0 -2px 3px rgba(44, 22, 78, .38),
+    0 0 0 2px rgba(232, 196, 128, .35),
+    0 0 10px 2px rgba(226, 184, 112, .28),
+    0 1.5px 3px -1px rgba(64, 40, 104, .35);
 }
 .bead.is-today::before {
   content: "";
   position: absolute;
   inset: -5px;
   border-radius: 50%;
-  border: 1px solid rgba(206, 166, 96, .30);
+  border: 1px solid rgba(212, 172, 100, .40);
   animation: beadHalo 4.6s ease-in-out infinite;
 }
 @keyframes beadHalo {
@@ -2880,6 +2878,13 @@ body.login-open { overflow: hidden; }
 }
 .ms-days { font-size: 10px; font-weight: 800; letter-spacing: .005em; white-space: nowrap; }
 .ms-tier {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  /* Two lines' worth of room in every chip, so "5단 한 꿰미" can wrap without
+     pushing its chip taller than the other four. */
+  min-height: 2.3em;
+  line-height: 1.15;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: .01em;
@@ -2999,7 +3004,7 @@ body.attend-open { overflow: hidden; }
   font-weight: 800;
   letter-spacing: .02em;
 }
-.attend-beads { --bead: 19px; max-width: 292px; padding: 16px 0 13px; margin: 0 auto; }
+.attend-beads { --bead: 20px; max-width: 298px; padding: 16px 0 13px; margin: 0 auto; }
 
 .attend-progress {
   margin: 2px 0 0;
