@@ -544,9 +544,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 138px;
+  /* 2026-12-07: the plate steps back a little more — two lines of greeting plus
+     the question, the chips and today's card in the first screen. */
+  min-height: 122px;
   margin: calc(-1 * var(--main-pad)) calc(-1 * var(--main-pad)) 0;
-  padding: 12px calc(var(--main-pad) + 2px) 18px;
+  padding: 8px calc(var(--main-pad) + 2px) 13px;
   color: var(--hero-ink);
 }
 /* Three washes over the picture: a warm bloom where the sun crosses the glass,
@@ -579,7 +581,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
       rgba(253, 248, 255, .30) 78%,
       rgba(249, 243, 255, .62) 94%,
       rgba(246, 239, 255, .80) 100%),
-    #f8f2e9 var(--hero-photo) 50% 46% / cover no-repeat;
+    /* The photograph is drawn a touch wider than the band (124%) and anchored
+       to its left edge: the chapel's cross then sits right of the greeting
+       instead of under the second line, while the frosted scrim stays over the
+       text it was tuned for. */
+    #f8f2e9 var(--hero-photo) 0% 46% / 124% auto no-repeat;
   -webkit-mask-image: linear-gradient(180deg, #000 0 90%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0 90%, transparent 100%);
 }
@@ -604,6 +610,9 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
   text-shadow: 0 1px 8px var(--hero-halo);
 }
 #view-home .hero h2 {
+  /* One step down from the shared 21px: the greeting is the eye's first stop,
+     not the loudest thing on the screen. */
+  font-size: 19px;
   color: var(--hero-ink);
   text-shadow: 0 1px 0 var(--hero-halo), 0 0 18px var(--hero-halo);
 }
@@ -1866,7 +1875,7 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
       rgba(11, 7, 18, .82) 38%,
       rgba(10, 6, 16, .90) 70%,
       rgba(9, 5, 14, .97) 100%),
-    #120c1c var(--hero-photo) 50% 46% / cover no-repeat;
+    #120c1c var(--hero-photo) 0% 46% / 124% auto no-repeat;
 }
 .phone-frame.focus-mode #view-home .hero {
   box-shadow: none;
@@ -2011,8 +2020,8 @@ body[data-mode="catholic"] [data-mode-only="mind"] { display: none !important; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  margin: 4px 12px 7px;
-  padding: 4px;
+  margin: 5px 12px 8px;
+  padding: 5px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--surface-2) 72%, rgba(255, 255, 255, .8));
   border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
@@ -2025,14 +2034,14 @@ body[data-mode="catholic"] [data-mode-only="mind"] { display: none !important; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
-  min-height: 34px;
-  padding: 5px 7px;
+  min-height: 38px;
+  padding: 6px 4px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
-  font-size: 11.5px;
+  font-size: clamp(10.5px, 3.05vw, 12px);
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -.01em;
@@ -2040,7 +2049,7 @@ body[data-mode="catholic"] [data-mode-only="mind"] { display: none !important; }
   text-align: center;
   transition: color .18s ease, background .2s ease, box-shadow .2s ease, transform .16s ease;
 }
-.mode-opt .mode-ico { flex: 0 0 auto; font-size: 12px; line-height: 1; opacity: .95; }
+.mode-opt .mode-ico { flex: 0 0 auto; font-size: clamp(9.5px, 2.8vw, 11px); line-height: 1; opacity: .95; }
 .mode-opt.is-active {
   color: #fdfbff;
   background: var(--satin-violet);
@@ -2676,7 +2685,12 @@ body.login-open { overflow: hidden; }
   .app-main { --main-pad: 14px; padding: var(--main-pad) var(--main-pad) 16px; }
   .app-main.is-coach { padding-bottom: 0; }
   .hero h2 { font-size: 19.5px; }
-  #view-home .hero { min-height: 128px; padding-bottom: 14px; }
+  #view-home .hero h2 { font-size: 18px; }
+  #view-home .hero { min-height: 114px; padding-bottom: 12px; }
+  /* The longer half of the switch ("천주교 신자 · 묵상·묵주기도") needs a little
+     less type to stay on one line at this width; the bar keeps its height. */
+  .mode-opt { font-size: 11px; padding-left: 4px; padding-right: 4px; }
+  .mode-opt .mode-ico { font-size: 10px; }
   .chip-btn { font-size: 11px; }
   .vseg { font-size: 11px; min-height: 30px; padding: 0 5px; }
   .voice-label { min-width: 30px; font-size: 11px; }
@@ -2684,6 +2698,13 @@ body.login-open { overflow: hidden; }
   .sheet { padding-left: 16px; padding-right: 16px; }
   .composer textarea { padding: 11px 12px; }
   .send-btn { width: 44px; height: 44px; }
+}
+
+@media (max-width: 340px) {
+  /* The narrowest phones: the switch gives up a little side room so the two
+     labels still never break into a second line. */
+  .mode-opt { font-size: 10px; padding-left: 3px; padding-right: 3px; gap: 3px; }
+  .mode-opt .mode-ico { font-size: 9px; }
 }
 
 @media (max-width: 404px) {

@@ -1,23 +1,26 @@
 /* =========================================================================
    SoulSync — pi-adapter.js
-   One small layer that behaves the same everywhere:
-     • In Pi Browser (window.Pi exists)  → real Pi.authenticate / Pi.createPayment
-     • In any normal browser             → an honest demo simulation
-       (index.html loads the Pi SDK in every browser, so a plain Chrome tab
-        also ends up with window.Pi; the SDK alone no longer proves a Pi host —
-        see piHostSignals() below — and `?pi=1` on the URL forces a real Pi
-        session on a Pi Browser build whose signs we do not recognise.)
-     • In Pi Browser without a working approval server (static hosting such as
-       GitHub Pages, where POST /api/pi/approve answers 404/405) the adapter
-       never opens a broken payment sheet: it checks the backend first and, when
-       there is none, records the offering as a demo (`mode: "demo"`, no coins
-       move). Nothing here fakes a blockchain transaction.
+   One small layer that speaks for the Pi wallet, and only for the wallet:
+     • In Pi Browser (window.Pi on a Pi host) → real Pi.authenticate and
+       Pi.createPayment, approved by this app's own server.
+     • In any normal browser                  → no sign-in and no payment. The
+       promise rejects with `wallet_required` and the app points the reader at
+       Pi Browser. Nothing is ever recorded as a pretend payment.
 
-   `CONFIG.demoFallback` turns that last part off for a deployment that always
-   has an approval server. With it on (the default), a payment only goes to
-   Pi.createPayment after POST <approve endpoint> has actually answered like an
-   API — so a static page can never produce a 405 error in the middle of a
-   payment.
+   There is no demo offering any more (2026-12-07). A pioneer who had really
+   signed in through Pi Browser was shown "데모 모드로 봉헌을 기록했어요 (실제
+   결제 없음)" when a single start-up probe failed, which read like a receipt
+   for money that never moved. An offering that cannot be paid for is now
+   refused with a reason the app can put into words:
+
+     wallet_required     — no Pi session (a normal browser, or not signed in)
+     backend_unavailable — Pi Browser, but no approval server answered
+     sdk_error, cancelled, payment_error … — the payment sheet itself
+
+   `CONFIG.requireApprovalServer` keeps the one safety rule that matters on a
+   static host: the approve endpoint is asked (a real POST) before any payment
+   sheet opens, so a page without a server is told so plainly instead of failing
+   in the middle of a payment.
    ========================================================================= */
 (function (root) {
   "use strict";
@@ -43,16 +46,22 @@
     // Only fetched inside Pi Browser when the SDK was not injected by the shell.
     sdkUrl: "https://sdk.minepi.com/pi-sdk.js",
 
-    /* --- static-hosting safety (no approval server) -----------------------
-       true  : if the approve endpoint is missing (404/405) or unreachable,
-               run the offering as a clearly-labelled demo instead of failing.
-       false : always expect a real backend (Pi.createPayment then needs it).
-       Set false only when every deployment of this app has the server. */
-    demoFallback: true,
+    /* --- the approval server, asked first ---------------------------------
+       true  : before any payment sheet opens, POST the approve endpoint once
+               as a probe. A 404/405/501 or an HTML page means "no server
+               here", and the offering is refused with backend_unavailable
+               instead of failing halfway through a payment.
+       false : skip the probe and go straight to Pi.createPayment (only for a
+               deployment that is certain its server is there). */
+    requireApprovalServer: true,
     // How long the capability check / approve call may take before we treat
     // the backend as unavailable (ms).
     requestTimeoutMs: 6000,
-    // How long Pi.authenticate may take before the session continues in demo.
+    // The re-check that a real offering makes gets a longer window than the
+    // start-up probe: a serverless function can still be cold when the pioneer
+    // taps 1 π, and a payment should not be refused because of it.
+    payProbeTimeoutMs: 12000,
+    // How long Pi.authenticate may take before the sign-in counts as failed.
     // 12s, not 30s: a Pi Browser that does not answer must not leave the
     // connect button spinning.
     authTimeoutMs: 12000,
@@ -74,7 +83,7 @@
      signs on the page. They matter because index.html now loads the Pi SDK in
      every browser: SDK presence alone would turn a desktop visitor into a
      "Pi Browser" (12s sign-in waits, payment sheets that cannot open), while
-     the app promises an instant, honest demo everywhere else. Any one sign is
+     the app points a plain browser at Pi Browser. Any one sign is
      enough; `?pi=1` is the manual override for a Pi Browser build we cannot
      recognise. */
   function piHostSignals() {
@@ -187,7 +196,7 @@
     paymentMode: "demo",    // "pi" | "demo"          (whether Pi.createPayment is used)
     backend: "unknown",     // "unknown" | "live" | "missing"
     backendDetail: null,    // why: "live" | "missing" (404/405/HTML) | "network" | "error"
-    notice: null,           // "no_backend" | "demo_auth" | "sdk_error" | null
+    notice: null,           // "no_backend" | "sdk_error" | null
     authError: null,
     config: CONFIG,
     user: null,
@@ -274,8 +283,8 @@
       this.initialized = true;
       if (this._onChange) this._onChange(this.mode);
       // Ask the approve endpoint — before any payment — whether a real backend
-      // is there. On static hosting this answers 404/405 and payments turn into
-      // the demo path; no payment sheet is ever opened against a dead endpoint.
+      // is there. On static hosting this answers 404/405 and an offering is
+      // refused instead; no payment sheet is ever opened against a dead route.
       if (this.mode === "pi") this.checkBackend();
       return this.mode;
     },
@@ -293,14 +302,6 @@
       root.document.head.appendChild(s);
     },
 
-    /** Turn payments (and, for an unusable Pi session, the whole layer) into demo. */
-    _fallbackToDemo: function (notice) {
-      this.mode = "demo";
-      this.paymentMode = "demo";
-      this.notice = notice || this.notice;
-      if (this._onChange) this._onChange(this.mode);
-    },
-
     _setPaymentMode: function (mode, notice) {
       var changed = this.paymentMode !== mode || (notice && this.notice !== notice);
       this.paymentMode = mode;
@@ -314,14 +315,14 @@
      * paymentId), because only a POST can tell a real route from a static 405.
      * @returns {Promise<"live"|"missing">}
      */
-    checkBackend: function (force) {
+    checkBackend: function (force, timeoutMs) {
       var self = this;
-      if (!CONFIG.demoFallback) {
+      if (!CONFIG.requireApprovalServer) {
         self.backend = "live";
         return Promise.resolve("live");
       }
       if (self._backendPromise && !force) return self._backendPromise;
-      self._backendPromise = sendJSON(endpointUrl("approve"), { probe: "soulsync-capability-check" })
+      self._backendPromise = sendJSON(endpointUrl("approve"), { probe: "soulsync-capability-check" }, timeoutMs)
         .then(function (res) {
           var live = res.kind === "live";
           self.backend = live ? "live" : "missing";
@@ -342,19 +343,38 @@
       return self._backendPromise;
     },
 
+    /**
+     * Is the approval server there, asked once more because the user is about to
+     * offer for real?
+     *
+     * The start-up probe decides what the badge says, but it is only one POST on
+     * a phone at the edge of the network: a cold serverless function can make it
+     * time out, and an edge 404 can arrive while a deployment is warming up.
+     * Either one used to lock the whole session out of real payments — the
+     * pioneer had signed in through Pi and the offering was quietly recorded
+     * without money moving. So an offering attempt re-asks the server (with a
+     * longer window) before it gives up. A static host still answers 404/405, so
+     * a page without an approval endpoint refuses the offering and says why
+     * (backend_unavailable) instead of opening a sheet against a dead route.
+     * @returns {Promise<boolean>} true when a real payment may proceed.
+     */
     ensurePaymentBackend: function () {
       var self = this;
-      if (!CONFIG.demoFallback) return Promise.resolve(true);
-      if (self.backend === "live") return Promise.resolve(true);
-      if (self.backend === "missing") {
-        // A 404/405 is final. A network/CORS failure may have been a blip, so
-        // give the server one more chance when the user actually offers.
-        if (self.backendDetail === "missing" || self.backendDetail === "live") {
-          return Promise.resolve(false);
-        }
-        return self.checkBackend(true).then(function (state) { return state === "live"; });
-      }
-      return self.checkBackend().then(function (state) { return state === "live"; });
+      if (!CONFIG.requireApprovalServer) return Promise.resolve(true);
+      if (self.backend === "live" && self.paymentMode === "pi") return Promise.resolve(true);
+      if (self._payProbe) return self._payProbe;
+      // A pending start-up probe is already the freshest answer; take it.
+      var first = self.backend === "unknown" && self._backendPromise
+        ? self._backendPromise
+        : self.checkBackend(true, CONFIG.payProbeTimeoutMs);
+      self._payProbe = first.then(function (state) {
+        self._payProbe = null;
+        return state === "live";
+      }, function () {
+        self._payProbe = null;
+        return false;
+      });
+      return self._payProbe;
     },
 
     /** Handle a payment that was interrupted earlier (Pi SDK requirement). */
@@ -365,46 +385,29 @@
       sendJSON(endpointUrl("incomplete"), { paymentId: id });
     },
 
-    _demoUser: function (reason) {
-      var user = {
-        uid: "demo-uid-" + Date.now().toString(36),
-        username: "demo_pioneer",
-        mode: "demo"
-      };
-      if (reason) {
-        user.fallback = true;
-        user.reason = reason;
-      }
-      this.user = user;
-      return user;
-    },
-
-    _demoAuthenticate: function (reason) {
-      var self = this;
-      return new Promise(function (resolve) {
-        setTimeout(function () { resolve(self._demoUser(reason)); }, 650);
-      });
-    },
-
     /**
-     * Sign in.
-     * Pi Browser: real Pi.authenticate; if the Pi session cannot start (domain
-     * not registered in the Pi Developer Portal, user dismissed, offline) the
-     * app continues with a demo pioneer instead of stopping.
-     * @returns {Promise<{uid:string, username:string, mode:string, accessToken?:string, fallback?:boolean}>}
+     * Sign in — with the real Pi account, or not at all.
+     *
+     * A normal browser has no wallet to sign in to ({wallet_required}), so the
+     * app can point the reader at Pi Browser; no stand-in account is invented.
+     * Inside Pi Browser a failed Pi.authenticate (domain not registered in the
+     * Pi Developer Portal, dismissed by the pioneer, offline) rejects too: the
+     * pioneer stays signed out, and nothing is claimed on their behalf.
+     * @returns {Promise<{uid:string, username:string, mode:string, accessToken?:string}>}
      */
     authenticate: function () {
       var self = this;
-      if (self.mode !== "pi" || !hasPiSdk()) return self._demoAuthenticate(null);
+      if (self.mode !== "pi" || !hasPiSdk()) {
+        return Promise.reject(httpError("wallet_required"));
+      }
 
-      return new Promise(function (resolve) {
+      return new Promise(function (resolve, reject) {
         var settled = false;
         var timer = setTimeout(function () {
           if (settled) return;
           settled = true;
           self.authError = "timeout";
-          self._fallbackToDemo("demo_auth");
-          self._demoAuthenticate("auth_timeout").then(resolve);
+          reject(httpError("auth_timeout"));
         }, CONFIG.authTimeoutMs);
 
         function done(user) {
@@ -419,8 +422,7 @@
           settled = true;
           clearTimeout(timer);
           self.authError = reason;
-          self._fallbackToDemo("demo_auth");
-          self._demoAuthenticate("auth_unavailable").then(resolve);
+          reject(httpError("auth_failed"));
         }
 
         try {
@@ -449,23 +451,6 @@
         } catch (err) {
           fallBack(err && (err.message || String(err)));
         }
-      });
-    },
-
-    /** Demo offering — clearly marked, nothing is charged. */
-    _demoPay: function (amount, memo, reason) {
-      return new Promise(function (resolve) {
-        setTimeout(function () {
-          resolve({
-            identifier: "demo-pay-" + Date.now().toString(36),
-            txid: null,
-            amount: amount,
-            memo: memo,
-            mode: "demo",
-            simulated: true,
-            reason: reason || null
-          });
-        }, 900);
       });
     },
 
@@ -521,16 +506,22 @@
         try {
           root.Pi.createPayment(paymentData, callbacks);
         } catch (err) {
-          // createPayment never started, so no payment sheet is open: the
-          // offering can still be recorded as a demo.
-          self._setPaymentMode("demo", "sdk_error");
-          self._demoPay(amount, userMemo, "sdk_error").then(resolve, reject);
+          // The sheet never opened, so nothing was charged and nothing may be
+          // recorded: the offering fails, plainly.
+          reject(httpError("sdk_error"));
         }
       });
     },
 
     /**
      * Pay a small offering — a gratitude offering, or a challenge entry.
+     *
+     * There is no pretend path: a payment either runs through Pi.createPayment
+     * and the server's approval, or the promise rejects with
+     *   wallet_required      no Pi session here (normal browser / signed out)
+     *   backend_unavailable  Pi Browser, but no approval server answered
+     *   cancelled / approve_failed / complete_failed / sdk_error
+     * so the app can say what actually happened instead of writing a receipt.
      * @param {{amount:number, memo:string, prefix?:string, kind?:string, metadata?:object}} opts
      * @returns {Promise<{identifier:string, txid?:string, amount:number, memo:string, mode:string}>}
      */
@@ -546,12 +537,21 @@
         return Promise.reject(new Error("invalid_amount"));
       }
 
-      if (self.mode !== "pi" || !hasPiSdk()) return self._demoPay(amount, userMemo, null);
+      if (self.mode !== "pi" || !hasPiSdk()) {
+        return Promise.reject(httpError("wallet_required"));
+      }
 
       return self.ensurePaymentBackend().then(function (live) {
         if (!live) {
           self._setPaymentMode("demo", "no_backend");
-          return self._demoPay(amount, userMemo, "no_backend");
+          throw httpError("backend_unavailable");
+        }
+        // The re-check can be the thing that found the server: make the layer
+        // (and the card in front of the user) say live before the sheet opens.
+        if (self.paymentMode !== "pi" || self.notice) {
+          self.paymentMode = "pi";
+          self.notice = null;
+          if (self._onChange) self._onChange(self.mode);
         }
         return self._piPay(amount, userMemo, paymentMemo, kind, metadata);
       });
@@ -562,6 +562,8 @@
      * (PI_WALLET_SEED) can send it as an A2U transfer. This page never sends
      * coins: `paid` is only true when the server says the wallet actually paid,
      * and until then the claim stays visibly "지급 대기".
+     * Only a server that answers can hand the claim to a wallet; there is no
+     * pretend payout.
      * @param {{challengeId:string, amount:number, days?:number, paymentId?:string, username?:string}} opts
      * @returns {Promise<{ok:boolean, paid:boolean, mode:string, payout?:string, error?:string}>}
      */
@@ -577,10 +579,9 @@
       if (!isFinite(payload.amount) || payload.amount <= 0) {
         return Promise.resolve({ ok: false, paid: false, mode: self.mode, error: "invalid_amount" });
       }
-      // A plain browser has no wallet behind the claim: keep it an honest
-      // local record, the same way its demo entry payment works.
+      // A plain browser has no wallet behind the claim.
       if (self.mode !== "pi") {
-        return Promise.resolve({ ok: true, paid: false, mode: "demo", payout: "pending" });
+        return Promise.resolve({ ok: false, paid: false, mode: "demo", error: "wallet_required" });
       }
       return sendJSON(endpointUrl("reward"), payload).then(function (res) {
         var body = res.data || {};

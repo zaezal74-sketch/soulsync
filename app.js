@@ -106,6 +106,11 @@
       merged.routine = saved.routine || {};
       merged.coach = Array.isArray(saved.coach) ? saved.coach : [];
       merged.pi.offerings = Array.isArray(merged.pi.offerings) ? merged.pi.offerings : [];
+      // Pretend receipts from before 2026-12-07 are dropped, never shown as if
+      // money had moved. Only a payment the server completed stays on record.
+      merged.pi.offerings = merged.pi.offerings.filter(function (o) {
+        return o && o.mode === "pi" && o.amount > 0;
+      });
       // Challenge records from an older save: drop anything that is not a
       // usable record, and never let a broken day list break the progress bar.
       merged.challenges = (saved.challenges && typeof saved.challenges === "object") ? saved.challenges : {};
@@ -117,6 +122,9 @@
           return typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k);
         });
         if (rec.status !== "active" && rec.status !== "claimed") rec.status = "active";
+        // A challenge joined in the old demo path was never paid for: it cannot
+        // claim a reward, so it goes rather than sit there as a fake entry.
+        if (rec.mode !== "pi") { delete merged.challenges[id]; return; }
       });
       if (D.langs.indexOf(merged.lang) === -1) merged.lang = "ko";
       if (merged.mode !== "mind" && merged.mode !== "catholic") merged.mode = base.mode;
@@ -2874,8 +2882,11 @@
   function joinChallenge(id) {
     var def = challengeById(id);
     if (!def || joining[id]) return;
-    if (!state.pi.connected) {
-      toast(t("challenge.needConnect"));
+    // An entry is a real Pi payment: without a wallet there is nothing to join
+    // with, and no local record may stand in for the money.
+    if (!state.pi.connected || window.SS_PI.mode !== "pi") {
+      toast(t("pi.walletPrompt"));
+      if (window.SS_PI.mode === "pi" && !piLogin.open) openPiLogin();
       return;
     }
     var previous = state.challenges[id] || null;
@@ -2909,15 +2920,20 @@
       renderChallenges();
       renderPi();
       chime("finish");
-      toast(res.mode === "pi"
-        ? t("challenge.joined", { name: L(def.name), days: def.days })
-        : t("challenge.joinDemo"));
+      toast(t("challenge.joined", { name: L(def.name), days: def.days }));
     }).catch(function (err) {
       delete joining[id];
       renderChallenges();
       renderPi();
       var code = err && (err.code || String(err.message || ""));
-      toast(code.indexOf("cancelled") === 0 ? t("challenge.joinCancelled") : t("challenge.joinFailed"));
+      if (code.indexOf("wallet_required") === 0) {
+        toast(t("pi.walletPrompt"));
+        if (window.SS_PI.mode === "pi" && !piLogin.open) openPiLogin();
+        return;
+      }
+      var serverDown = code.indexOf("backend_unavailable") === 0 || code.indexOf("backend_missing") === 0;
+      toast(code.indexOf("cancelled") === 0 ? t("challenge.joinCancelled")
+        : (serverDown ? t("pi.backendMissing") : t("challenge.joinFailed")));
     });
   }
 
@@ -3010,8 +3026,12 @@
   function renderPi() {
     var piState = piUiState();
     var live = piState === "live";
-    el.piModeBadge.textContent = live ? t("pi.modeLive")
-      : (piState === "demoPay" ? t("pi.modeDemoPay") : t("pi.demo"));
+    var connected = !!state.pi.connected;
+    // The badge only ever states what is true: no wallet ("Pi 미연결"), a wallet
+    // with the payment server answering ("Pi Browser · 실결제"), or a wallet in
+    // Pi Browser whose server has not answered yet ("Pi Browser · 결제 확인 중").
+    el.piModeBadge.textContent = !connected ? t("pi.demo")
+      : (live ? t("pi.modeLive") : t("pi.modeNoServer"));
     el.piModeBadge.classList.toggle("live", live);
 
     el.piUserLine.hidden = !state.pi.connected;
@@ -3025,11 +3045,12 @@
     // layer is not connected (failed sign-in, or after disconnecting).
     if (!state.pi.connected) el.piConnectBtn.textContent = t("pi.connect");
     if (el.piHint) {
-      // A real wallet says so; a plain browser keeps the demo note. "Live" is a
-      // Pi Browser with a payment backend; a signed-in Pi account counts too,
-      // since the pioneer can offer as soon as the sheet opens.
-      var ready = live || (state.pi.connected && window.SS_PI && window.SS_PI.mode === "pi");
-      var hintKey = ready ? "pi.walletReady" : "pi.demoHint";
+      // One line under the card, and it has to match the badge above it. A
+      // wallet that can pay now says so; a wallet whose server is missing says
+      // the server is missing; no wallet at all says where to connect one. No
+      // state promises a pretend offering any more.
+      var hintKey = !connected ? "pi.walletPrompt"
+        : (live ? "pi.walletReady" : "pi.backendMissing");
       el.piHint.setAttribute("data-i18n", hintKey);
       el.piHint.textContent = t(hintKey);
     }
@@ -3082,17 +3103,14 @@
       // The card has asked its question and has an answer: it goes away, and the
       // header pill stays behind wearing the handle.
       closePiLogin();
-      // A Pi session that could not start (or no payment server) continues as
-      // a demo pioneer — say so instead of pretending it is a Pi account.
-      if (user.mode !== "pi") {
-        toast(t(user.fallback ? "pi.demoLogin" : "pi.demoConnection"));
-      } else {
-        toast("✓ " + t("pi.connectedAs") + ": @" + user.username);
-      }
-    }).catch(function () {
+      toast("✓ " + t("pi.connectedAs") + ": @" + user.username);
+    }).catch(function (err) {
+      // No invented pioneer: outside Pi Browser there is no wallet to sign in
+      // to, so the card says where to find one instead of connecting a stand-in.
+      var code = err && (err.code || String(err.message || ""));
       piLoginPending(false);
       renderPi();
-      toast(t("pi.failed"));
+      toast(code === "wallet_required" ? t("pi.walletPrompt") : t("pi.authFailed"));
     });
   }
 
@@ -3169,9 +3187,20 @@
     renderPi();
   }
 
+  /* No wallet, no payment. The one answer a plain browser (or a Pi Browser that
+     is not signed in) gets when it asks to offer: where to connect a wallet —
+     inside Pi Browser the sign-in card opens in the same tap. */
+  function askForWallet() {
+    el.piStatus.className = "pi-status is-error";
+    el.piStatus.textContent = t("pi.walletPrompt");
+    toast(t("pi.walletPrompt"));
+    if (window.SS_PI.mode === "pi" && !piLogin.open) openPiLogin();
+    renderPi();
+  }
+
   function offerPi() {
-    if (!state.pi.connected) {
-      toast(t("pi.needConnect"));
+    if (!state.pi.connected || window.SS_PI.mode !== "pi") {
+      askForWallet();
       return;
     }
     var memo = el.piMemo.value.trim();
@@ -3179,6 +3208,8 @@
     el.piStatus.className = "pi-status";
     el.piStatus.textContent = t("pi.processing");
     window.SS_PI.pay({ amount: piAmount, memo: memo }).then(function (res) {
+      // Only a payment the server has completed gets here; there is no local
+      // pretend receipt to write down.
       state.pi.offerings.unshift({
         amount: res.amount,
         memo: res.memo,
@@ -3191,19 +3222,21 @@
       el.piOfferBtn.disabled = false;
       el.piMemo.value = "";
       el.piStatus.className = "pi-status is-ok";
-      el.piStatus.textContent = res.mode === "pi"
-        ? t(mode === "mind" ? "pi.successMind" : "pi.success")
-        : t(mode === "mind" ? "pi.demoSuccessMind" : "pi.demoSuccess");
+      el.piStatus.textContent = t(mode === "mind" ? "pi.successMind" : "pi.success");
       chime("finish");
       renderPi();
     }).catch(function (err) {
       el.piOfferBtn.disabled = false;
       var code = err && (err.code || String(err.message || ""));
+      if (code.indexOf("wallet_required") === 0) {
+        askForWallet();
+        return;
+      }
       var cancelled = code.indexOf("cancelled") === 0;
-      var noBackend = code.indexOf("backend_missing") === 0;
+      var serverDown = code.indexOf("backend_unavailable") === 0 || code.indexOf("backend_missing") === 0;
       el.piStatus.className = "pi-status is-error";
       el.piStatus.textContent = cancelled ? t("pi.cancelled")
-        : (noBackend ? t("pi.backendMissing") : t("pi.failed"));
+        : (serverDown ? t("pi.backendMissing") : t("pi.failed"));
       renderPi();
     });
   }

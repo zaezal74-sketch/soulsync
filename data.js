@@ -333,13 +333,13 @@
 
     "pi.title": { ko: "Pi와 연결", en: "Pi connection", zh: "连接 Pi", vi: "Kết nối Pi", ja: "Piとつながる" },
     "pi.sub": { ko: "기도 기록은 내 계정에, 작은 감사는 투명하게.", en: "Your prayer record stays with your account; small thanks are given openly.", zh: "祈祷记录留在我的账户，小小的感恩透明地留下。", vi: "Lời nguyện ở lại trong tài khoản của bạn; lòng biết ơn nhỏ được ghi lại minh bạch.", ja: "祈りの記録は自分のアカウントに、小さな感謝は透明に。" },
-    "pi.demo": { ko: "데모 모드", en: "Demo mode", zh: "演示模式", vi: "Chế độ demo", ja: "デモモード" },
+    "pi.demo": { ko: "Pi 미연결", en: "Pi not connected", zh: "未连接 Pi", vi: "Chưa kết nối Pi", ja: "Pi未接続" },
     "pi.piBrowser": { ko: "Pi Browser 감지됨", en: "Pi Browser detected", zh: "已检测到 Pi Browser", vi: "Đã nhận ra Pi Browser", ja: "Pi Browser を検出しました" },
     "pi.connect": { ko: "Pi로 로그인", en: "Sign in with Pi", zh: "用 Pi 登录", vi: "Đăng nhập bằng Pi", ja: "Piでログイン" },
     "pi.connecting": { ko: "연결 중…", en: "Connecting…", zh: "连接中…", vi: "Đang kết nối…", ja: "接続中…" },
-    "pi.demoConnection": { ko: "데모 파이오니어로 연결했어요 (실제 결제 없음)", en: "Connected as a demo pioneer (no real payment)", zh: "已以演示先锋身份连接（没有实际支付）", vi: "Đã kết nối với tư cách pioneer demo (không thanh toán thật)", ja: "デモパイオニアとして接続しました（実際の支払いはありません）" },
+    "pi.demoConnection": { ko: "Pi 계정으로 연결했어요", en: "Connected with your Pi account", zh: "已用 Pi 账户连接", vi: "Đã kết nối bằng tài khoản Pi", ja: "Piアカウントで接続しました" },
     "pi.connectedAs": { ko: "Pi 계정", en: "Pi account", zh: "Pi 账户", vi: "Tài khoản Pi", ja: "Piアカウント" },
-    "pi.demoUser": { ko: "pi 데모 파이오니어", en: "demo-pioneer", zh: "Pi 演示先锋", vi: "pioneer demo Pi", ja: "Piデモパイオニア" },
+    "pi.demoUser": { ko: "Pi 파이오니어", en: "pi-pioneer", zh: "Pi 先锋", vi: "pioneer Pi", ja: "Piパイオニア" },
     "pi.logout": { ko: "연결 해제", en: "Disconnect", zh: "解除连接", vi: "Ngắt kết nối", ja: "接続を解除" },
     "pi.offerTitle": { ko: "감사 봉헌", en: "Gratitude offering", zh: "感恩奉献", vi: "Dâng lòng biết ơn", ja: "感謝のささげもの" },
     "pi.offerDesc": { ko: "마음에 남은 감사만큼 작은 Pi를 봉헌해 보세요. 봉헌 내역은 투명하게 남습니다.", en: "Offer a small amount of Pi for the thanks you carry. Every offering is recorded openly.", zh: "按留在心里的感恩，献上少量的 Pi 吧。奉献明细会透明地留下。", vi: "Hãy dâng một lượng Pi nhỏ cho lòng biết ơn còn đọng lại. Mọi lần dâng đều được ghi lại minh bạch.", ja: "心に残った感謝の分だけ、小さなPiをささげてみましょう。ささげた記録は透明に残ります。" },
@@ -349,11 +349,13 @@
     "pi.offerBtn": { ko: "Pi로 봉헌하기", en: "Offer with Pi", zh: "用 Pi 奉献", vi: "Dâng bằng Pi", ja: "Piでささげる" },
     "pi.processing": { ko: "결제 확인 중…", en: "Confirming payment…", zh: "确认支付中…", vi: "Đang xác nhận thanh toán…", ja: "支払いを確認中…" },
     "pi.success": { ko: "감사 봉헌이 기록되었어요", en: "Your offering is recorded", zh: "感恩奉献已记录", vi: "Lần dâng của bạn đã được ghi lại", ja: "感謝のささげものが記録されました" },
-    "pi.demoSuccess": { ko: "데모 모드로 봉헌을 기록했어요 (실제 결제 없음)", en: "Recorded in demo mode (no real payment)", zh: "已用演示模式记录奉献（没有实际支付）", vi: "Đã ghi lại ở chế độ demo (không thanh toán thật)", ja: "デモモードで記録しました（実際の支払いはありません）" },
     "pi.cancelled": { ko: "봉헌이 취소되었어요", en: "Offering cancelled", zh: "奉献已取消", vi: "Đã hủy lần dâng", ja: "ささげものを取りやめました" },
     "pi.failed": { ko: "결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.", en: "Payment did not complete. Please try again shortly.", zh: "没能完成支付。请稍后再试。", vi: "Chưa hoàn tất thanh toán. Vui lòng thử lại sau một lát.", ja: "支払いを完了できませんでした。しばらくしてからもう一度お試しください。" },
-    "pi.backendMissing": { ko: "결제 승인 서버에 연결하지 못해 실제 결제는 진행되지 않았어요.", en: "No approval server was reachable, so no real payment was made.", zh: "没能连上支付确认服务器，所以没有进行实际支付。", vi: "Không kết nối được máy chủ phê duyệt, nên chưa có thanh toán thật.", ja: "支払い承認サーバーに接続できず、実際の支払いは行われていません。" },
-    "pi.demoLogin": { ko: "Pi 로그인을 시작하지 못해 데모 파이오니어로 이어가요 (실제 결제 없음)", en: "Continuing as a demo pioneer (no real payment)", zh: "没能开始 Pi 登录，将以演示先锋身份继续（没有实际支付）", vi: "Không bắt đầu được đăng nhập Pi, tiếp tục với tư cách pioneer demo (không thanh toán thật)", ja: "Piログインを始められず、デモパイオニアとして続けます（実際の支払いはありません）" },
+    "pi.backendMissing": { ko: "결제 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.", en: "The payment server could not be reached. Please try again in a moment.", zh: "没能连上支付服务器。请稍后再试。", vi: "Không kết nối được máy chủ thanh toán. Vui lòng thử lại sau một lát.", ja: "決済サーバーに接続できませんでした。しばらくしてからもう一度お試しください。" },
+    // No wallet, no payment: the one line a plain browser (or a signed-out Pi
+    // Browser) gets instead of a pretend offering.
+    "pi.walletPrompt": { ko: "Pi Browser에서 지갑을 연결한 뒤 이용해 주세요.", en: "Please connect your wallet in Pi Browser to use this.", zh: "请在 Pi Browser 中连接钱包后再使用。", vi: "Vui lòng kết nối ví trong Pi Browser rồi sử dụng.", ja: "Pi Browser でウォレットを接続してからご利用ください。" },
+    "pi.authFailed": { ko: "Pi 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.", en: "Pi sign-in could not start. Please try again in a moment.", zh: "没能开始 Pi 登录。请稍后再试。", vi: "Không bắt đầu được đăng nhập Pi. Vui lòng thử lại sau một lát.", ja: "Piログインを開始できませんでした。しばらくしてからもう一度お試しください。" },
     "pi.needConnect": { ko: "먼저 Pi로 로그인해 주세요.", en: "Sign in with Pi first.", zh: "请先用 Pi 登录。", vi: "Vui lòng đăng nhập bằng Pi trước.", ja: "まずPiでログインしてください。" },
     "pi.recent": { ko: "최근 봉헌", en: "Recent offerings", zh: "最近的奉献", vi: "Các lần dâng gần đây", ja: "最近のささげもの" },
     "pi.noRecent": { ko: "아직 봉헌 기록이 없어요", en: "No offerings yet", zh: "还没有奉献记录", vi: "Chưa có lần dâng nào", ja: "まだささげものの記録がありません" },
@@ -361,19 +363,20 @@
     "pi.noRecentMind": { ko: "아직 응원 기록이 없어요", en: "No support yet", zh: "还没有应援记录", vi: "Chưa có ủng hộ nào", ja: "まだ応援の記録がありません" },
     "pi.solidTitle": { ko: "글로벌 묵주기도 연대", en: "Global Rosary Solidarity", zh: "全球玫瑰经共融", vi: "Hiệp thông Chuỗi Mân Côi toàn cầu", ja: "グローバル・ロザリオの連帯" },
     "pi.solidDesc": { ko: "오늘 함께 기도한 파이오니어", en: "Pioneers praying with you today", zh: "今天一起祈祷的先锋", vi: "Các pioneer cùng cầu nguyện hôm nay", ja: "今日一緒に祈ったパイオニア" },
-    "pi.solidNote": { ko: "데모 모드에서는 예시 숫자로 표시돼요.", en: "Shown as a sample number in demo mode.", zh: "演示模式下显示为示例数字。", vi: "Ở chế độ demo, chỉ hiển thị con số ví dụ.", ja: "デモモードでは例の数字で表示されます。" },
+    "pi.solidNote": { ko: "이 숫자는 앱이 보여 주는 예시 값이에요.", en: "This number is the app's own sample value.", zh: "这个数字是应用显示的示例值。", vi: "Con số này là giá trị ví dụ của ứng dụng.", ja: "この数字はアプリが表示する例の値です。" },
     "pi.solidMine": { ko: "내가 함께한 횟수 {n}회", en: "Your part: {n} times", zh: "我参与的次数 {n} 次", vi: "Phần của bạn: {n} lần", ja: "あなたの参加 {n}回" },
     "pi.solidAdd": { ko: "오늘의 기도로 한 사람이 더 함께했어요", en: "Your prayer added one more today", zh: "今天的祈祷让又一个人一起参与了", vi: "Lời nguyện hôm nay đã thêm một người cùng tham gia", ja: "今日の祈りで、もう一人がともに祈りました" },
     "pi.reset": { ko: "내 기록 초기화", en: "Reset my data", zh: "重置我的记录", vi: "Xóa dữ liệu của tôi", ja: "自分の記録を初期化" },
     "pi.resetConfirm": { ko: "저장된 기도 기록과 Pi 기록을 모두 지울까요? 되돌릴 수 없어요.", en: "Delete all saved prayer and Pi records? This cannot be undone.", zh: "要删除已保存的祈祷记录和 Pi 记录吗？无法恢复。", vi: "Xóa toàn bộ lời nguyện và dữ liệu Pi đã lưu? Không thể hoàn tác.", ja: "保存された祈りとPiの記録をすべて消しますか？元に戻せません。" },
     "pi.resetConfirmMind": { ko: "저장된 마음 기록과 Pi 기록을 모두 지울까요? 되돌릴 수 없어요.", en: "Delete all saved mind and Pi records? This cannot be undone.", zh: "要删除已保存的心情记录和 Pi 记录吗？无法恢复。", vi: "Xóa toàn bộ ghi chép cảm xúc và dữ liệu Pi đã lưu? Không thể hoàn tác.", ja: "保存された心の記録とPiの記録をすべて消しますか？元に戻せません。" },
     "pi.note": { ko: "이 프로토타입은 브라우저 로컬 저장소에만 기록해요. 실제 Pi 결제는 Pi Browser와 서버 승인 API가 있어야 해요.", en: "This prototype stores data only in your browser. Real Pi payments need Pi Browser and server approval endpoints.", zh: "这个原型只记录在浏览器本地存储里。实际 Pi 支付需要 Pi Browser 和服务器确认 API。", vi: "Nguyên mẫu này chỉ lưu trong bộ nhớ trình duyệt. Thanh toán Pi thật cần Pi Browser và API phê duyệt trên máy chủ.", ja: "このプロトタイプはブラウザのローカル保存にだけ記録します。実際のPi決済にはPi Browserとサーバー承認APIが必要です。" },
-    "pi.demoHint": { ko: "일반 브라우저에서는 안전한 데모 시뮬레이션으로 동작해요.", en: "In a normal browser this runs as a safe demo simulation.", zh: "在普通浏览器里会以安全的演示模拟运行。", vi: "Trong trình duyệt thường, ứng dụng chạy như một mô phỏng demo an toàn.", ja: "通常のブラウザでは安全なデモとして動作します。" },
-    // The same line when the wallet is real: a signed-in Pi account (or live
-    // payments) can offer at once, so the demo sentence would be wrong there.
+    // Pi Browser without an approval server: the badge already says "데모", so
+    // this line says the same thing in words instead of promising a wallet.
+    // The same line when the wallet is real: the badge says "실결제" only after
+    // an approval server has answered, so the pioneer can offer at once.
     "pi.walletReady": { ko: "Pi 지갑이 연결돼 있어 바로 응원할 수 있어요.", en: "Your Pi wallet is connected, so you can offer right away.", zh: "Pi 钱包已连接，可以直接支持。", vi: "Ví Pi đã kết nối, bạn có thể ủng hộ ngay.", ja: "Piウォレットが接続されているので、すぐに応援できます。" },
     "pi.modeLive": { ko: "Pi Browser · 실결제", en: "Pi Browser · live", zh: "Pi Browser · 实际支付", vi: "Pi Browser · thanh toán thật", ja: "Pi Browser・実際の決済" },
-    "pi.modeDemoPay": { ko: "Pi Browser · 데모", en: "Pi Browser · demo", zh: "Pi Browser · 演示", vi: "Pi Browser · demo", ja: "Pi Browser・デモ" },
+    "pi.modeNoServer": { ko: "Pi Browser · 결제 확인 중", en: "Pi Browser · checking payments", zh: "Pi Browser · 正在确认支付", vi: "Pi Browser · đang kiểm tra thanh toán", ja: "Pi Browser・決済を確認中" },
     "pi.subMind": { ko: "마음의 기록은 내 계정에, 작은 응원은 투명하게.", en: "Your mind record stays with your account; small support is given openly.", zh: "心的记录留在我的账户，小小的应援透明地留下。", vi: "Ghi chép tâm trí ở lại trong tài khoản của bạn; sự ủng hộ nhỏ được ghi lại minh bạch.", ja: "心の記録は自分のアカウントに、小さな応援は透明に。" },
     "pi.offerTitleMind": { ko: "마음 돌봄 응원", en: "Mind care support", zh: "心灵照护应援", vi: "Ủng hộ chăm sóc tâm trí", ja: "心のケアの応援" },
     "pi.offerDescMind": {
@@ -383,7 +386,6 @@
     "pi.memoPlaceholderMind": { ko: "오늘 마음에 남은 것", en: "What stayed with me today", zh: "今天留在心里的事", vi: "Điều còn đọng lại trong lòng hôm nay", ja: "今日心に残ったこと" },
     "pi.offerBtnMind": { ko: "Pi로 응원하기", en: "Support with Pi", zh: "用 Pi 应援", vi: "Ủng hộ bằng Pi", ja: "Piで応援する" },
     "pi.successMind": { ko: "응원이 기록되었어요", en: "Your support is recorded", zh: "应援已记录", vi: "Sự ủng hộ của bạn đã được ghi lại", ja: "応援が記録されました" },
-    "pi.demoSuccessMind": { ko: "데모 모드로 응원을 기록했어요 (실제 결제 없음)", en: "Recorded in demo mode (no real payment)", zh: "已用演示模式记录应援（没有实际支付）", vi: "Đã ghi lại ở chế độ demo (không thanh toán thật)", ja: "デモモードで応援を記録しました（実際の支払いはありません）" },
     "pi.solidTitleMind": { ko: "글로벌 마음 돌봄", en: "Global Mind Care", zh: "全球心灵照护", vi: "Chăm sóc tâm trí toàn cầu", ja: "グローバル・マインドケア" },
     "pi.solidDescMind": { ko: "오늘 함께 마음을 돌본 파이오니어", en: "Pioneers caring for their minds today", zh: "今天一起照护心灵的先锋", vi: "Các pioneer cùng chăm sóc tâm trí hôm nay", ja: "今日一緒に心をケアしたパイオニア" },
 
@@ -412,7 +414,6 @@
     "challenge.join": { ko: "{n} Pi로 참여하기", en: "Join with {n} Pi", zh: "用 {n} Pi 参加", vi: "Tham gia với {n} Pi", ja: "{n} Piで参加する" },
     "challenge.joining": { ko: "결제 확인 중…", en: "Confirming payment…", zh: "确认支付中…", vi: "Đang xác nhận thanh toán…", ja: "支払いを確認中…" },
     "challenge.joined": { ko: "{name}에 참여했어요. 오늘부터 {days}일이에요.", en: "You've joined {name}. Your {days} days begin today.", zh: "已参加{name}。从今天起 {days} 天。", vi: "Bạn đã tham gia {name}. {days} ngày của bạn bắt đầu từ hôm nay.", ja: "{name}に参加しました。今日から{days}日間です。" },
-    "challenge.joinDemo": { ko: "데모 모드로 챌린지에 참여했어요 (실제 결제 없음)", en: "Challenge joined in demo mode (no real payment)", zh: "已用演示模式参加挑战（没有实际支付）", vi: "Đã tham gia thử thách ở chế độ demo (không thanh toán thật)", ja: "デモモードでチャレンジに参加しました（実際の支払いはありません）" },
     "challenge.joinCancelled": { ko: "참여 결제가 취소되었어요", en: "Join payment cancelled", zh: "参加支付已取消", vi: "Đã hủy thanh toán tham gia", ja: "参加の支払いが取り消されました" },
     "challenge.joinFailed": { ko: "참여 결제를 마치지 못했어요. 잠시 후 다시 시도해 주세요.", en: "The join payment did not complete. Please try again shortly.", zh: "没能完成参加支付。请稍后再试。", vi: "Chưa hoàn tất thanh toán tham gia. Vui lòng thử lại sau một lát.", ja: "参加の支払いを完了できませんでした。しばらくしてからもう一度お試しください。" },
     "challenge.needConnect": {
@@ -472,8 +473,8 @@
       en: "You can sign in from Pi Browser or Pi Sandbox.", zh: "可以从 Pi Browser 或 Pi Sandbox 登录。", vi: "Bạn có thể đăng nhập từ Pi Browser hoặc Pi Sandbox.", ja: "Pi Browser または Pi Sandbox からログインできます。"
     },
     "pi.loginDemo": {
-      ko: "일반 브라우저에서는 안전한 데모 연결로 시작해요.",
-      en: "In a normal browser this starts a safe demo connection.", zh: "在普通浏览器里会以安全的演示连接开始。", vi: "Trong trình duyệt thường, ứng dụng bắt đầu bằng kết nối demo an toàn.", ja: "通常のブラウザでは安全なデモ接続で始まります。"
+      ko: "Pi Browser에서 지갑을 연결한 뒤 이용해 주세요.",
+      en: "Please connect your wallet in Pi Browser to use this.", zh: "请在 Pi Browser 中连接钱包后再使用。", vi: "Vui lòng kết nối ví trong Pi Browser rồi sử dụng.", ja: "Pi Browser でウォレットを接続してからご利用ください。"
     },
     "pi.loginSkip": {
       ko: "로그인 없이도 앱의 모든 기능을 쓸 수 있어요.",

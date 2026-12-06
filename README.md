@@ -99,8 +99,8 @@ python3 -m http.server 4300
 - **마음 챌린지 · Pi 리워드**(탭 맨 위): 🌱 1주(0.1 Pi → 0.11 Pi, +10%) · 🌿 2주(0.3 Pi → 0.35 Pi, +17%) · 🌳 한 달(0.5 Pi → 0.6 Pi, +20%). 참여 Pi는 하나의 챌린지 리워드 풀에 모여 매일 루틴을 완주한 사람에게 보너스와 함께 돌아갑니다. 참여는 기존 Pi 결제(`createPayment` → `/api/pi/approve` → `/api/pi/complete`)로 진행되고, 하루 한 번 `오늘 루틴 인증하기`로 진행률이 차며(같은 날 중복 불가), 100%에서 `리워드 청구하기`가 열립니다. 청구 기록은 `리워드 청구 완료 · A2U 지급 대기`로 남고(`/api/pi/reward`), 실제 A2U 송금은 서버 `PI_WALLET_SEED`를 연결한 앱 지갑이 맡습니다.
 - 연속 달성 Streak, 최고 기록, 최근 7일 기록(기도·묵주·말씀 / 마음 돌봄 모드는 호흡·명상·기록 3색 점)
 - 오늘 체크 상태 + 흐름 피드백(3일 이상 쉬면 "1분 기도부터" 제안)
-- **Pi 연동 카드**: Pi 로그인(또는 데모), 감사 봉헌(0.1 / 1 / 3.14 π), 최근 봉헌 내역
-- **글로벌 묵주기도 연대 카운터**: 오늘 함께 기도한 파이오니어 수(데모에서는 예시 숫자 + 내 기도 횟수)
+- **Pi 연동 카드**: Pi 로그인(Pi Browser 전용), 감사 봉헌(0.1 / 1 / 3.14 π), 최근 봉헌 내역
+- **글로벌 묵주기도 연대 카운터**: 오늘 함께 기도한 파이오니어 수(앱이 보여 주는 예시 값 + 내 기도 횟수)
 - 내 기록 초기화
 
 ---
@@ -108,23 +108,23 @@ python3 -m http.server 4300
 ## 3. Pi 연동 가이드
 
 ### 3.1 동작 방식
-`pi-adapter.js` 하나로 두 환경을 모두 처리합니다.
+`pi-adapter.js` 하나로 두 환경을 모두 처리합니다. **가짜(데모) 결제 기록은 없습니다**(2026-12-07). 결제는 Pi Browser의 Pi 지갑으로만 이뤄지고, 결제할 수 없는 상태에서는 기록을 남기지 않고 안내만 합니다.
 
 | 환경 | 감지 | 동작 |
 | --- | --- | --- |
-| Pi Browser + 승인 서버 있음 | `SS_PI.mode === "pi"`, `paymentMode === "pi"` | `Pi.init` → `Pi.authenticate` → `Pi.createPayment` (서버 승인) |
-| Pi Browser + 승인 서버 없음(정적 호스팅, `/api/pi/approve` 404·405·501, 또는 `PI_API_KEY` 미설정) | `SS_PI.mode === "pi"`, `paymentMode === "demo"` | 로그인은 실제 Pi로 시도하고, 봉헌은 결제창 없이 데모로 기록(`mode: "demo"`, 실제 차감 없음) |
-| 일반 브라우저 | `SS_PI.mode === "demo"` | 0.65초 지연 후 데모 로그인 / 0.9초 후 데모 봉헌 기록. 모든 결과에 `mode: "demo"` 표시 |
+| Pi Browser + 승인 서버 있음 | `SS_PI.mode === "pi"`, `paymentMode === "pi"` | `Pi.init` → `Pi.authenticate` → `Pi.createPayment` (서버 승인 후에만 기록) |
+| Pi Browser + 승인 서버 없음(정적 호스팅, `/api/pi/approve` 404·405·501, 또는 `PI_API_KEY` 미설정) | `SS_PI.mode === "pi"`, `paymentMode === "demo"` | 로그인은 실제 Pi로, 봉헌은 결제창 없이 거절: "결제 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." (기록 없음) |
+| 일반 브라우저 | `SS_PI.mode === "demo"` | 로그인·결제 불가: "Pi Browser에서 지갑을 연결한 뒤 이용해 주세요." (기록 없음) |
 
 - **Pi SDK는 `index.html`이 모든 브라우저에서 불러옵니다**(`<script src="https://sdk.minepi.com/pi-sdk.js" async>`). 그래서 Pi Browser의 사용자 에이전트가 `PiBrowser`를 달고 있지 않아도 `window.Pi`가 있고, SDK가 늦게 도착해도 어댑터가 알아서 붙잡습니다(최대 8초 기다림). `async`라서 느린 회선·오프라인에서도 페이지를 붙잡지 않습니다.
 - **대신 `window.Pi`의 존재만으로 Pi Browser라고 단정하지 않습니다.** SDK를 모든 브라우저에서 불러오므로 그렇게 하면 PC 크롬 사용자가 12초 로그인 대기와 열리지 않는 결제창을 만나게 됩니다. `pi-adapter.js`는 Pi Browser의 흔적(`PiBrowser` UA · Pi가 주입한 SDK · Pi 호스트가 띄운 프레임/리퍼러) 중 하나가 있을 때만 실결제 모드로 들어갑니다. 흔적을 알아보지 못하는 Pi Browser 빌드라면 주소 끝에 **`?pi=1`**을 붙이면 강제로 실결제 모드가 됩니다(예: `https://soulsync-sandy.vercel.app/?pi=1`).
-- **승인 서버 확인이 먼저입니다.** `Pi.createPayment`를 열기 전에 `POST <approve endpoint>`를 `{ probe: "soulsync-capability-check" }`로 한 번 두드려 봅니다(POST만이 진짜 라우트와 정적 호스팅의 405를 구분합니다). 404·405·501, HTML 응답, 네트워크 실패면 결제창을 열지 않고 데모로 기록합니다. 그래서 GitHub Pages 같은 정적 호스팅에서도 결제 도중 405가 뜨지 않습니다.
-- 확인 결과는 `SS_PI.backend`(`"live" | "missing"`)와 `SS_PI.paymentMode`에 남고, 화면 배지는 `Pi Browser · 실결제` / `Pi Browser · 데모` / `데모 모드`로 구분됩니다.
-- `Pi.authenticate`가 실패하거나 **12초** 안에 응답하지 않으면(도메인 미등록, 사용자 취소, 오프라인) 그 세션은 데모 파이오니어로 이어지고 토스트로 알려 줍니다. 연결 버튼이 30초씩 돌지 않도록 12초로 줄였습니다.
-- 승인 서버가 항상 있는 배포라면 `CONFIG.demoFallback = false`로 두면 됩니다(이때는 항상 실결제 경로).
+- **승인 서버 확인이 먼저입니다.** `Pi.createPayment`를 열기 전에 `POST <approve endpoint>`를 `{ probe: "soulsync-capability-check" }`로 한 번 두드려 봅니다(POST만이 진짜 라우트와 정적 호스팅의 405를 구분합니다). 404·405·501, HTML 응답, 네트워크 실패면 결제창을 열지 않고 위 안내만 보여 줍니다. 봉헌 버튼을 누를 때 한 번 더(12초 여유) 확인하므로, 첫 확인이 콜드 스타트·회선 문제로 실패해도 실제 결제로 이어집니다.
+- 확인 결과는 `SS_PI.backend`(`"live" | "missing"`)와 `SS_PI.paymentMode`에 남고, 화면 배지는 `Pi 미연결` / `Pi Browser · 실결제` / `Pi Browser · 결제 확인 중`으로 구분됩니다.
+- `Pi.authenticate`가 실패하거나 **12초** 안에 응답하지 않으면(도메인 미등록, 사용자 취소, 오프라인) 그 세션은 로그인되지 않은 상태로 남고 토스트로 알려 줍니다. 대신 만들어 주는 계정은 없습니다.
+- 승인 서버가 항상 있는 배포라면 `CONFIG.requireApprovalServer = false`로 두면 됩니다(확인 없이 항상 `Pi.createPayment`).
 
 - Pi Browser인데 SDK 태그가 없는 페이지(예: 단일 파일 미리보기)에서 열리면, 어댑터가 `https://sdk.minepi.com/pi-sdk.js`를 한 번만 동적으로 불러옵니다.
-- 데모 모드에서는 **실제 결제가 일어나지 않으며**, UI에도 "데모 모드 / 실제 결제 없음"이라고 표시됩니다.
+- 결제가 일어나지 않는 상태(일반 브라우저·지갑 미연결·승인 서버 없음)에서는 **봉헌 기록을 남기지 않고** 안내 문구만 보여 줍니다. 저장된 옛 데모 기록은 불러올 때 정리됩니다.
 - `Pi.init`의 `sandbox` 값은 `pi-adapter.js` 상단 `CONFIG.sandbox`에서 바꿉니다(테스트: `true`, 실결제: `false`).
 
 ### 3.2 Pi Developer Portal 등록
