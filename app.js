@@ -241,10 +241,13 @@
   // Controls whose own look does not change under a tap: the light gives the
   // thumb an answer. The mood chips and routine rows are not on this list —
   // they re-draw themselves and answer with a pulse of their own below.
+  // The two dialog × buttons stay off it as well: .ripple-host makes a node
+  // position: relative, and these × are absolutely placed in their panel's
+  // corner — the glow's class would leave the button under a finger that had
+  // already landed, so the release fell outside it and the dialog never shut.
   var RIPPLE_TARGETS = ".tab, .mode-opt, .mode-card, .seg, .med-dur, .quick-chip, " +
     ".amount-chip, .vseg, .btn, .chip-btn, .step-jump, .bead-btn, .icon-btn, " +
-    ".help-btn, .lang-toggle, .pi-auth-pill, .login-btn, .login-close, " +
-    ".welcome-close, .text-link";
+    ".help-btn, .lang-toggle, .pi-auth-pill, .login-btn, .text-link";
 
   function spawnRipple(node, x, y) {
     var rect = node.getBoundingClientRect();

@@ -2656,6 +2656,10 @@ body.login-open { overflow: hidden; }
 
 /* -- the light under a press: app.js drops it where the finger landed ----- */
 .ripple-host { position: relative; overflow: hidden; }
+/* A dialog's × keeps the corner its panel gave it. If one is ever put back on
+   the ripple list, the glow still must not turn absolute into relative — that
+   moves the button out from under the finger and the tap lands nowhere. */
+.login-close.ripple-host, .welcome-close.ripple-host { position: absolute; }
 .tap-ripple {
   position: absolute;
   z-index: 0;

@@ -229,6 +229,7 @@ projects/soulsync/
 ├── tests/verse-check.test.js # 말씀 카드 ✓와 루틴 목록 양방향 연동·코치 메시지의 감사 기록 (선택)
 ├── tests/journal-go.test.js # 감사·감정 기록 라벨 → AI 코치 이동·입력창 포커스, 동그라미 수동 체크 (선택)
 ├── tests/rosary-mysteries.test.js # 신비 20단 정식 문구·요일·기본 신비와 화면 (선택)
+├── tests/modal-close.test.js # 첫 방문·Pi 로그인 모달의 ×가 한 번 탭에 닫히는지 (선택)
 ├── README.md
 └── SUBMISSION_EN.md    # Pi Next 제출용 영문 소개 + 개인정보처리방침 초안
 ```
@@ -248,10 +249,12 @@ node tests/header-footer.test.js                                                
 node tests/verse-check.test.js                                                         # 말씀 카드 ✓ ↔ 말씀 1개 연동 14개 항목 통과
 node tests/journal-go.test.js                                                          # 감사·감정 기록 라벨 → AI 코치 이동·포커스 13개 항목 통과
 node tests/rosary-mysteries.test.js                                                    # 신비 정식 문구·요일 매핑 14개 항목 통과
+node tests/modal-close.test.js                                                         # 모달 × 한 번 탭 닫힘·물결 클래스 미부여 7개 항목 통과
 ```
 
 - `tests/header-footer.test.js`: 상단 오른쪽 `Pi 로그인` 필(로그인 후 `@username`) · 흰 로그인 카드(×·배경·Esc로 닫힘, 포커스·배경 잠금, 일반 브라우저 데모 안내) · 카드에서 로그인하면 필과 오른쪽 탭이 `@username`으로 바뀌고 새로고침 후에도 유지 · 로그인 후 필은 루틴 탭 바로가기 · KR/EN 모두 같은 상태 유지 · 흰 탭 바(1px 구분선, 배경 박스 없는 보라 활성, 10.5px 한 줄 라벨) · 홈 푸터의 소개 문구와 `개인정보처리방침 · 이용약관` · `terms.html`의 12개 조항·톤 일치·상호 링크 · `validation-key.txt`·`avenue.js`·히어로 사진·기도 음성이 그대로인지 확인
 
+- `tests/modal-close.test.js`: 첫 방문 `어떤 마음으로 시작할까요?` 패널과 `Pi 로그인` 카드의 `×`가 실제 `pointerdown`→`pointerup`→`click` 한 번에 닫히는지, 물결 효과의 `.ripple-host`(`position: relative`)가 `×`에 붙어 버튼을 제자리에서 밀어내지 않는지, `styles.css`가 `.login-close.ripple-host`·`.welcome-close.ripple-host`를 `position: absolute`로 지키는지 확인
 - `node --check`: 5개 JS 파일 모두 통과
 - `tests/verse-check.test.js`: 오늘의 말씀 카드의 `✓`를 누르면 `말씀 1개`가 체크되고 루틴 목록·진행도·스트릭이 함께 바뀌는지, 반대로 목록에서 체크/해제해도 카드의 `✓`가 따라오는지, 새로고침 뒤에도 상태가 남는지, KR/EN 라벨과 `aria-pressed`, 마음 돌봄 모드에서 코치 메시지 한 번이 `감사·감정 기록 1회`를 조용히 채우는지(천주교 모드 메시지는 건드리지 않는지), 완료 항목에 `line-through`가 없는지 확인
 - `tests/journal-go.test.js`: 홈 `오늘의 작은 루틴`의 `감사·감정 기록 1회`에서 라벨 글자를 누르면 `AI 코치` 탭으로 전환되고 `#coachInput`에 포커스가 들어가는지(기록은 채우지 않는지), 왼쪽 동그라미를 누르면 예전처럼 수동 체크/해제만 되고 화면은 홈에 머무는지, 나머지 두 줄(`1분 호흡`·`오늘의 한 줄`)은 라벨을 눌러도 체크만 되는지, 루틴 탭의 같은 줄도 같은 문을 쓰는지, 영어(`One gratitude note`)에서도 같게 동작하는지, 화살표가 라벨 뒤 인라인(`→`, 12px·line-height 1)이라 줄 높이가 늘지 않는지 확인
