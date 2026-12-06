@@ -416,35 +416,38 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
    after a signed-in phone showed the row of pills (안내 · ♪ · KR · @handle)
    squeezing the brand name into "SoulS…"; the note is still one tap away at the
    top of Home, and every other screen it matters on — the rosary, the 1-minute
-   prayer, a meditation — is a room the piano steps out of anyway. */
+   prayer, a meditation — is a room the piano steps out of anyway.
+   It must read on a bright sky as clearly as on the dark evening plate, so the
+   lit state is a near-opaque cream pearl with a deep violet note and its own
+   shadow, and the off state is a dimmed dark glass with the strike drawn. */
 .bgm-toggle {
   flex: 0 0 auto;
   width: 34px; height: 34px;
   display: inline-flex; align-items: center; justify-content: center;
   padding: 0;
   border-radius: 999px;
-  color: var(--hero-ink, var(--violet));
-  background: rgba(255, 255, 255, .42);
-  border: 1px solid rgba(255, 255, 255, .72);
+  color: #4c2d8f;
+  background: rgba(255, 253, 248, .94);
+  border: 1px solid rgba(255, 255, 255, .95);
   -webkit-backdrop-filter: blur(10px) saturate(150%);
   backdrop-filter: blur(10px) saturate(150%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 6px 16px -10px rgba(46, 30, 76, .6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 5px 14px -6px rgba(38, 24, 62, .55);
   transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;
 }
 .bgm-toggle:active { transform: scale(.92); }
 .bgm-toggle svg {
-  width: 15px; height: 15px;
-  fill: none; stroke: currentColor; stroke-width: 1.9;
+  width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 2.1;
   stroke-linecap: round; stroke-linejoin: round;
 }
 /* The strike: drawn only once the music is off, so the two states differ at a
    glance and not only in colour. */
-.bgm-toggle .bgm-slash { opacity: 0; transition: opacity .18s ease; }
+.bgm-toggle .bgm-slash { opacity: 0; stroke-width: 2.2; transition: opacity .18s ease; }
 .bgm-toggle[aria-pressed="false"] {
-  color: color-mix(in srgb, var(--hero-ink, var(--muted)) 52%, transparent);
-  background: rgba(255, 255, 255, .2);
+  color: #fdfbff;
+  background: rgba(34, 25, 56, .52);
   border-color: rgba(255, 255, 255, .42);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 4px 12px -6px rgba(16, 8, 34, .7);
 }
 .bgm-toggle[aria-pressed="false"] .bgm-slash { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
@@ -2062,17 +2065,17 @@ body[data-mode="mind"][data-hero="evening"] { --hero-photo: url("assets/hero-min
    that is still there behind them, softly blurred, with the ten-second guide
    underneath. The same panel comes back from the header's "안내" at any time. */
 
-/* The guide pill is the language toggle's twin: same 30px height, same ink and
-   ground, so the header keeps one row of matching pills instead of a lone ?
-   button. The width follows the word — "안내" in Korean, "Guide" in English. */
+/* The guide is the language toggle's round twin: the same 30px height, ink and
+   ground, so the header keeps one row of matching buttons — but an ⓘ instead
+   of a word, which gives the brand name back 24px of room next to a signed-in
+   handle. The name it lost lives in the aria label (guide.open), translated
+   into all five languages by applyI18n(). */
 .help-btn {
   flex: 0 0 auto;
+  width: 30px;
   height: 30px;
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 0 11px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .02em;
+  padding: 0;
   line-height: 1;
   white-space: nowrap;
   color: var(--violet);
@@ -2082,6 +2085,13 @@ body[data-mode="mind"][data-hero="evening"] { --hero-photo: url("assets/hero-min
   transition: transform .15s ease, background .2s ease;
 }
 .help-btn:active { transform: scale(.94); }
+.help-btn svg {
+  width: 17px; height: 17px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round;
+}
+/* The dot of the i, painted rather than stroked so it keeps its weight. */
+.help-btn .help-dot { fill: currentColor; stroke: none; }
 
 .welcome-overlay {
   position: fixed; inset: 0; z-index: 60;
@@ -2408,16 +2418,23 @@ body.login-open { overflow: hidden; }
   border-top: 1px solid var(--line-soft);
   font-size: 10.5px;
   line-height: 1.5;
-  color: var(--muted);
+  color: #4b4464;
   text-align: center;
 }
-/* Where the note went, said once to a first-time reader: the home banner's ♫. */
+/* Where the note went, said once to a first-time reader: the home banner's ♫.
+   Both closing lines wear the same fuller ink, and the mark itself is set in
+   violet so the eye finds it without reading the sentence twice. */
 .welcome-hint {
   margin-top: 5px;
   font-size: 10.5px;
   line-height: 1.5;
-  color: var(--muted);
+  color: #4b4464;
   text-align: center;
+}
+.welcome-foot .hint-mark, .welcome-hint .hint-mark {
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--violet);
 }
 
 /* A wider window gets the two cards side by side, the way a tablet or a
@@ -2673,7 +2690,6 @@ body.login-open { overflow: hidden; }
   .app-header { padding: 13px 14px 12px; }
   .header-actions { gap: 6px; }
   .streak-pill { display: none; }
-  .help-btn { padding: 0 8px; }
   .lang-toggle { padding: 7px 8px; }
   .pi-auth-pill { padding: 0 9px 0 8px; gap: 4px; }
   .brand-text h1 { font-size: 18px; }
@@ -2694,7 +2710,6 @@ body.login-open { overflow: hidden; }
 /* A 360-class phone: the handle is the first thing to give way (the routine
    tab and the Pi card still carry it whole), and the name stays untouched. */
 @media (max-width: 374px) {
-  .help-btn { padding: 0 7px; }
   .lang-toggle { padding: 6px 7px; }
   .pi-auth-pill { padding: 0 8px; gap: 3px; }
   .pi-auth-label { max-width: 58px; }

@@ -722,6 +722,11 @@
     }
     document.documentElement.lang = lang;
     document.title = "SoulSync · " + t("common.docTitle");
+    // The welcome sheet's music line names the note by its mark, so the mark is
+    // set in its own violet span after each translation pass — the eye finds
+    // where the music switch lives without reading the sentence twice.
+    var hint = document.getElementById("welcomeBgmHint");
+    if (hint) hint.innerHTML = escapeHtml(hint.textContent).replace(/♫/g, '<b class="hint-mark">♫</b>');
     // The compact button wears the current language's own tag (KR · EN · 中文 ·
     // VI · JP) and the menu marks the row that is already open.
     if (el.langToggleTag) el.langToggleTag.textContent = (D.langTags && D.langTags[lang]) || lang.toUpperCase();

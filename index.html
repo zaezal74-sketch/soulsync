@@ -44,9 +44,19 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     </div>
     <div class="header-actions">
       <span class="streak-pill" id="streakPill" title="streak" hidden>🔥 <b>0</b></span>
-      <!-- The guide is a named pill now, not a lone ?: the welcome dialog, on
-           demand, for anyone who skipped it the first time. -->
-      <button class="help-btn" id="guideBtn" type="button" data-i18n="guide.label" data-i18n-aria="guide.open" aria-label="사용 안내">안내</button>
+      <!-- The guide is an ⓘ now, the language pill's round twin: the welcome
+           dialog, on demand, for anyone who skipped it the first time. Its
+           word lives in the aria label (guide.open, all five languages) so a
+           screen reader still hears "사용 안내" while the header row keeps a
+           30px circle's width for the brand name. -->
+      <button class="help-btn" id="guideBtn" type="button"
+              data-i18n-aria="guide.open" aria-label="사용 안내">
+        <svg class="help-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="10.9" x2="12" y2="16.4" />
+          <circle class="help-dot" cx="12" cy="7.7" r="1.15" />
+        </svg>
+      </button>
       <!-- Five ways to read the app: the button wears the current language's
            own tag, and one tap opens a white menu of native names under it.
            aria-expanded is kept in step by app.js so a screen reader hears
@@ -634,7 +644,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       </ol>
     </div>
     <p class="welcome-foot" data-i18n="welcome.switchHint">고른 모드는 홈 위쪽 바에서 언제든 바꿀 수 있어요.</p>
-    <p class="welcome-hint" data-i18n="welcome.bgmHint">홈 배너 위 ♫ 버튼으로 배경음악을 켜고 끌 수 있어요.</p>
+    <p class="welcome-hint" id="welcomeBgmHint" data-i18n="welcome.bgmHint">홈 배너 위 ♫ 버튼으로 배경음악을 켜고 끌 수 있어요.</p>
   </div>
 </div>
 
