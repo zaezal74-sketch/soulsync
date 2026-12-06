@@ -74,6 +74,10 @@
       challenges: {},
       pi: { connected: false, username: null, offerings: [], mine: 0 },
       settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true, mindSound: true },
+      // The felt piano under the whole app. On until the reader turns it off
+      // with the header's note; the choice outlives the visit, so someone who
+      // silenced it is never met by music again.
+      bgmEnabled: true,
       // The rosary opens on the mystery the Church gives this weekday, until
       // today's heart (or a tap on a tab) chooses another.
       rosary: { mystery: D.mysteryForDay(new Date()) },
@@ -146,6 +150,8 @@
       if (["slow", "normal", "fast"].indexOf(merged.settings.voicePace) === -1) {
         merged.settings.voicePace = "slow";
       }
+      // Only a saved "off" is a choice; no record at all means the music plays.
+      merged.bgmEnabled = saved.bgmEnabled !== false;
       return merged;
     } catch (err) {
       return base;
@@ -183,6 +189,7 @@
   function cacheEls() {
     [
       "phoneFrame", "langToggle", "langMenu", "langDropdown", "langToggleTag", "streakPill", "appMain", "todayLabel", "greeting",
+      "bgmToggle",
       "guideBtn", "welcomeOverlay", "welcomePanel", "welcomeClose", "welcomeCards",
       "modeBar", "modeMindBtn", "modeCatholicBtn",
       "moodChips", "moodMessage", "homeMinuteLink", "homeVerseText", "homeVerseRef",
@@ -731,6 +738,8 @@
     // The account pill and the routine tab name carry state, not just copy, so
     // they are painted again after every label has been reset.
     syncPiChrome();
+    // The header's note names the next tap in the language now chosen.
+    renderBgm();
   }
 
   /* ------------------------------------------------------------------ HOME */
@@ -1496,7 +1505,10 @@
     if (!data) return;
     if (recordedVoiceOn()) {
       var name = rosaryAudioName();
-      if (name && playRecordedVoice(name, function () { say(data.text, voiceProfile()); }, organIntroWait())) return;
+      if (name && playRecordedVoice(name, function () { say(data.text, voiceProfile()); }, organIntroWait())) {
+        syncBgm(); // the words have the room now
+        return;
+      }
     }
     if (typeof window.speechSynthesis === "undefined") {
       toast(t("rosary.voiceUnsupported"));
@@ -1506,11 +1518,13 @@
       return;
     }
     say(data.text, voiceProfile());
+    syncBgm();
   }
 
   function stopSpeech() {
     stopRecordedVoice();
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    syncBgm(); // the piano may come back if nothing else is sounding
   }
 
   // Pause without losing the place. The recording keeps its currentTime and the
@@ -1524,6 +1538,7 @@
       var synth = window.speechSynthesis;
       if (synth && synth.speaking && !synth.paused) synth.pause();
     } catch (e) { /* ignore */ }
+    syncBgm();
   }
 
   function resumeSpeech() {
@@ -1632,19 +1647,26 @@
   }
 
   function syncAmbient() {
-    if (!window.SS_ORGAN) return;
-    if (ambientShouldPlay()) {
-      var ctx = ensureAudioCtx();
-      if (!ctx) return;
-      if (window.SS_ORGAN.isPlaying()) { window.SS_ORGAN.play(ctx); return; }
-      // A fresh pad: it swells up inside its own intro second, and the voice
-      // that follows this call is held back by organIntroWait().
-      window.SS_ORGAN.play(ctx, ORGAN_INTRO);
-      padWarmAt = Date.now();
-    } else {
-      window.SS_ORGAN.stop();
-      padWarmAt = 0;
+    if (window.SS_ORGAN) {
+      if (ambientShouldPlay()) {
+        var ctx = ensureAudioCtx();
+        if (ctx) {
+          if (window.SS_ORGAN.isPlaying()) window.SS_ORGAN.play(ctx);
+          else {
+            // A fresh pad: it swells up inside its own intro second, and the
+            // voice that follows this call is held back by organIntroWait().
+            window.SS_ORGAN.play(ctx, ORGAN_INTRO);
+            padWarmAt = Date.now();
+          }
+        }
+      } else {
+        window.SS_ORGAN.stop();
+        padWarmAt = 0;
+      }
     }
+    // The piano makes way for the organ, or takes the room back once it has
+    // let go — after the stop above, never before it.
+    syncBgm();
   }
 
   // How long the words should wait for the pad. Only the organ's own opening:
@@ -1671,14 +1693,16 @@
   }
 
   function syncMindPad() {
-    if (!window.SS_PAD) return;
-    if (mindPadLive()) {
-      var ctx = ensureAudioCtx();
-      if (!ctx) return;
-      window.SS_PAD.play(ctx);
-    } else {
-      window.SS_PAD.stop();
+    if (window.SS_PAD) {
+      if (mindPadLive()) {
+        var ctx = ensureAudioCtx();
+        if (ctx) window.SS_PAD.play(ctx);
+      } else {
+        window.SS_PAD.stop();
+      }
     }
+    // The meditation pad owns the mind mode's sound; the piano waits.
+    syncBgm();
   }
 
   function toggleMindSound() {
@@ -1706,6 +1730,113 @@
     }
     syncAmbient();
     renderRosary();
+  }
+
+  /* ------------------------------------------------- app background music */
+  // 은아 님이 SoulSync에 선물한 피아노 (Felt Piano at 50 BPM), softened to
+  // -12 dB with a 1.5s rise and a 2s fall so it can run under the whole app.
+  // It plays under the screens a reader browses and never under a prayer: the
+  // moment a recording, the device voice, the cathedral organ or the meditation
+  // pad sounds — or a rosary, 1-minute prayer or 마음 명상 is under way even
+  // with its own sound switched off — the piano steps aside, and it comes back
+  // only where it left off, and only while the reader still has it on.
+  var BGM_SRC = "audio/bgm-felt-piano.mp3";
+  var bgmAudio = null;
+  var bgmUnlocked = false; // the page has had its first tap or key
+
+  function bgmOn() { return state.bgmEnabled !== false; }
+
+  // Made on the first tap, not at load: a page that is only glanced at grabs
+  // no 4MB, and the element is born inside the gesture a phone needs before it
+  // will let any sound out.
+  function ensureBgm() {
+    if (bgmAudio) return bgmAudio;
+    var a;
+    try { a = new Audio(BGM_SRC); } catch (e) { return null; }
+    if (!a || typeof a.play !== "function") return null;
+    a.loop = true;
+    a.preload = "auto";
+    // The file is already mastered at the level 혀니 님이 chose by ear
+    // (-12 dB, about -29.5 LUFS), so the element adds nothing: raise the volume
+    // here and that choice is undone.
+    a.volume = 1;
+    bgmAudio = a;
+    return a;
+  }
+
+  // Sounds that own the room already. A paused prayer keeps its place and is
+  // no sound at all; a prayer held back for the organ's opening second is.
+  function bgmVoiceLive() {
+    if (prayerIntroPending) return true;
+    var a = prayerAudio;
+    if (a && a.src && !a.paused && !a.ended) return true;
+    try {
+      var synth = window.speechSynthesis;
+      if (liveUtterance && synth && (synth.speaking || synth.pending)) return true;
+    } catch (e) { /* ignore */ }
+    if (window.SS_ORGAN && window.SS_ORGAN.isPlaying()) return true;
+    if (window.SS_PAD && window.SS_PAD.isPlaying()) return true;
+    return false;
+  }
+
+  // A sitting of its own, even in silence: the reader is praying or resting,
+  // and the piano has no business under it.
+  function bgmSittingLive() {
+    if (minute.open && minute.running && !minute.finished) return true;
+    if (med && med.running && !med.finished) return true;
+    return !!rosaryLive || !!auto.on;
+  }
+
+  function bgmShouldPlay() {
+    if (!bgmOn() || !bgmUnlocked) return false;
+    if (document.hidden) return false;
+    return !bgmVoiceLive() && !bgmSittingLive();
+  }
+
+  // One way in and out, called after every change that could free the room:
+  // a prayer started, paused, finished or closed; a tab left; the screen gone
+  // dark. Idempotent, so it may be called as often as the state moves.
+  function syncBgm() {
+    if (!bgmShouldPlay()) {
+      var a = bgmAudio;
+      if (a && !a.paused) { try { a.pause(); } catch (e) { /* ignore */ } }
+      return;
+    }
+    var on = ensureBgm();
+    if (!on || !on.paused) return;
+    try {
+      var p = on.play();
+      if (p && typeof p.catch === "function") p.catch(function () { /* refused */ });
+    } catch (e) { /* ignore */ }
+  }
+
+  function renderBgm() {
+    if (!el.bgmToggle) return;
+    var on = bgmOn();
+    el.bgmToggle.setAttribute("aria-pressed", on ? "true" : "false");
+    var label = t(on ? "bgm.turnOff" : "bgm.turnOn");
+    el.bgmToggle.setAttribute("aria-label", label);
+    el.bgmToggle.setAttribute("title", label);
+  }
+
+  // The reader's switch, and the only place the choice is written down: off
+  // stays off on the next visit too.
+  function toggleBgm() {
+    state.bgmEnabled = !bgmOn();
+    save();
+    bgmUnlocked = true; // this very tap is the gesture a phone needs
+    buzz(8);
+    syncBgm();
+    renderBgm();
+    toast("🎵 " + t(state.bgmEnabled ? "bgm.toastOn" : "bgm.toastOff"));
+  }
+
+  // The first thing the reader does anywhere lets the piano in — a tap on the
+  // welcome card, a bead, a language pill, even a scroll-stopping touch.
+  function unlockBgm() {
+    if (bgmUnlocked) return;
+    bgmUnlocked = true;
+    syncBgm();
   }
 
   /* -------------------------------------------------------------- auto flow */
@@ -3116,6 +3247,9 @@
     if (name === "rosary") renderRosary();
     if (name === "meditation") renderMeditation();
     if (name === "coach") scrollThread();
+    // A new screen may be a room the piano may or may not enter: leaving the
+    // prayer frees it, entering the rosary gives it back to the prayer.
+    syncBgm();
   }
 
   /* ------------------------------------------------------------------ mode */
@@ -3534,6 +3668,17 @@
     el.autoBtn.addEventListener("click", toggleAuto);
     el.voiceBtn.addEventListener("click", toggleVoice);
     el.bgmBtn.addEventListener("click", toggleAmbient);
+    if (el.bgmToggle) el.bgmToggle.addEventListener("click", toggleBgm);
+    // The first touch anywhere — the welcome card, a bead, a language pill, a
+    // plain tap — lets the piano in, the one gesture a phone requires before
+    // any sound may start. Every later touch also gives it a way back if the
+    // phone itself interrupted the sound (a call, another app, a browser that
+    // refused one start); syncBgm does nothing when the piano is already fine.
+    document.addEventListener("pointerdown", function () {
+      if (!bgmUnlocked) { unlockBgm(); return; }
+      syncBgm();
+    }, { passive: true });
+    document.addEventListener("keydown", unlockBgm, { once: true, passive: true });
     el.prevStepBtn.addEventListener("click", function () { jumpStep(-1); });
     el.nextStepBtn.addEventListener("click", function () { jumpStep(1); });
 
@@ -3678,6 +3823,7 @@
       if (document.hidden) {
         if (window.SS_ORGAN) window.SS_ORGAN.stop();
         if (window.SS_PAD) window.SS_PAD.stop();
+        syncBgm(); // the piano rests with the screen
       } else {
         syncAmbient();
         syncMindPad();
@@ -3724,6 +3870,8 @@
     bindEvents();
     applyMode(state.mode || "mind");
     switchTab("home");
+    // The header's note starts in the state the reader left it in.
+    renderBgm();
     // Reflect the live/demo Pi environment in the routine header.
     renderPi();
     // First visit: the choice comes first, over the home it lands on.
@@ -3862,6 +4010,26 @@
     // The live audio objects, so a browser check can read the voice's real
     // playhead and the organ's context state.
     debugAudio: function () { return { ctx: audioCtx, voicing: prayerAudio }; },
+    // The felt piano: the choice, whether a gesture has let it in, why it is
+    // silent right now, and what the element itself is doing.
+    bgm: function () {
+      return {
+        enabled: bgmOn(),
+        unlocked: bgmUnlocked,
+        shouldPlay: bgmShouldPlay(),
+        voice: bgmVoiceLive(),
+        sitting: bgmSittingLive(),
+        playing: !!(bgmAudio && !bgmAudio.paused),
+        time: bgmAudio ? bgmAudio.currentTime : null,
+        duration: bgmAudio && isFinite(bgmAudio.duration) ? bgmAudio.duration : null,
+        readyState: bgmAudio ? bgmAudio.readyState : null,
+        src: bgmAudio ? bgmAudio.src : null,
+        loop: bgmAudio ? bgmAudio.loop : null,
+        volume: bgmAudio ? bgmAudio.volume : null
+      };
+    },
+    toggleBgm: toggleBgm,
+    syncBgm: syncBgm,
     rosary: function () { return rosary; }
   };
 })();

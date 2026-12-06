@@ -55,6 +55,8 @@ python3 -m http.server 4300
 
 모든 탭의 **상단 오른쪽에 `Pi 로그인` 필 버튼**이 있습니다(로그인 전 `Pi 로그인` / `Pi Sign In`, 로그인 후 `@username`). 누르면 VouPi처럼 흰 카드 하나가 뜨고 — `×`로 닫으면 로그인 없이 그대로 쓰고, 카드 안의 `Pi로 로그인`이 기존 `window.SS_PI.authenticate()`를 실행합니다 — 로그인이 끝나면 카드가 닫히고 필 버튼과 오른쪽 탭 이름이 `@username`으로 바뀝니다. 로그인은 **선택**이라 기도·마음 돌봄 기능은 로그인 없이 모두 동작합니다. **하단 탭 바**는 흰 바탕에 1px 구분선, 얇은 선 아이콘, 활성 탭만 보라색입니다. 홈 맨 아래에는 `SoulSync · 개인정보처리방침 · 이용약관`이 **한 줄**로 있습니다(390px에서도 줄바꿈 없이, 위 여백 8px).
 
+그 왼쪽 `안내`와 언어 필 사이에 **작은 음표 버튼**이 하나 있습니다: 앱 전체의 배경음악(은아 님이 선물한 `Felt Piano at 50 BPM`, `-12 dB`)을 켜고 끄는 스위치입니다. 처음에는 켜져 있고, 화면을 처음 한 번 터치할 때 조용히 흐르기 시작합니다(폰이 요구하는 제스처·4.3MB 다운로드도 그때 시작). 기도·명상이 시작되면 — 녹음 기도 음성, 기기 음성, 성당 오르간, 마음 명상 패드가 소리 내는 동안은 물론 그 소리를 꺼 두어도 **묵주기도·1분 기도·마음 명상이 진행되는 동안** — 피아노는 스스로 멈추고, 기도가 끝나거나 일시정지하면 멈춘 자리에서 이어집니다. 버튼을 한 번 누르면 꺼지고 그 선택은 `localStorage`(`state.bgmEnabled`)에 남아 다음 방문에도 켜지지 않습니다. 기도 중에는 상단 버튼보다 기도 흐름이 우선이라, 버튼의 켜짐 상태와 실제 소리가 잠시 다를 수 있지만 기도가 끝나면 그 상태 그대로 이어집니다.
+
 ### 🏠 홈
 - 처음 방문 시 **모드 선택 + 사용 안내** 환영 창(두 모드 카드 · 3단계 안내 · `×` 닫기), 이후에는 헤더의 `안내`로 다시 열람
 - 오늘의 감정 선택 칩 6종 (지침 · 불안 · 평온 · 감사 · 외로움 · 기쁨) — 고른 칩은 보라 새틴 타일과 1px·4px 두 겹의 링으로 나머지 다섯 칩과 구분됩니다
@@ -214,6 +216,7 @@ projects/soulsync/
 ├── audio/ko-female/    # 녹음된 한국어 여성 기도 음성 54개(mp3): 같은 54개 문장, 같은 파일 이름
 ├── audio/en-male/      # 녹음된 영어 남성 기도 음성 54개(mp3): 같은 54개 키, data.js의 영어 문장(AndrewMultilingual)
 ├── audio/en-female/    # 녹음된 영어 여성 기도 음성 54개(mp3): 같은 54개 키, data.js의 영어 문장(AvaMultilingual)
+├── audio/bgm-felt-piano.mp3 # 앱 전체 배경음악 — 은아 님의 Felt Piano at 50 BPM, -12 dB·1.5초 페이드인·2초 페이드아웃(3분·4.4MB)
 ├── tools/              # 음성 재생성 스크립트(export-voices.js → make-voice-audio.py / export-voices-en.js → make-en-audio.py)
 ├── data.js             # KR/EN UI 문구, 기도문, 신비, 성경 구절, 코치 테마
 ├── rosary.js           # 묵주기도 진행 엔진(순수 로직, Node로 단위 테스트 가능)
@@ -230,6 +233,7 @@ projects/soulsync/
 ├── tests/journal-go.test.js # 감사·감정 기록 라벨 → AI 코치 이동·입력창 포커스, 동그라미 수동 체크 (선택)
 ├── tests/rosary-mysteries.test.js # 신비 20단 정식 문구·요일·기본 신비와 화면 (선택)
 ├── tests/modal-close.test.js # 첫 방문·Pi 로그인 모달의 ×가 한 번 탭에 닫히는지 (선택)
+├── tests/bgm.test.js   # 배경음악: 파일·토글·저장, 기도/명상/오르간/화면 꺼짐에 양보하는지 (선택)
 ├── README.md
 └── SUBMISSION_EN.md    # Pi Next 제출용 영문 소개 + 개인정보처리방침 초안
 ```
@@ -250,6 +254,7 @@ node tests/verse-check.test.js                                                  
 node tests/journal-go.test.js                                                          # 감사·감정 기록 라벨 → AI 코치 이동·포커스 13개 항목 통과
 node tests/rosary-mysteries.test.js                                                    # 신비 정식 문구·요일 매핑 14개 항목 통과
 node tests/modal-close.test.js                                                         # 모달 × 한 번 탭 닫힘·물결 클래스 미부여 7개 항목 통과
+node tests/bgm.test.js                                                                 # 배경음악 파일·토글·저장·자동 양보 22개 항목 통과
 ```
 
 - `tests/header-footer.test.js`: 상단 오른쪽 `Pi 로그인` 필(로그인 후 `@username`) · 흰 로그인 카드(×·배경·Esc로 닫힘, 포커스·배경 잠금, 일반 브라우저 데모 안내) · 카드에서 로그인하면 필과 오른쪽 탭이 `@username`으로 바뀌고 새로고침 후에도 유지 · 로그인 후 필은 루틴 탭 바로가기 · KR/EN 모두 같은 상태 유지 · 흰 탭 바(1px 구분선, 배경 박스 없는 보라 활성, 10.5px 한 줄 라벨) · 홈 푸터의 소개 문구와 `개인정보처리방침 · 이용약관` · `terms.html`의 12개 조항·톤 일치·상호 링크 · `validation-key.txt`·`avenue.js`·히어로 사진·기도 음성이 그대로인지 확인

@@ -190,6 +190,12 @@
     "rosary.bgmLabel": { ko: "성당 배경음", en: "Cathedral organ", zh: "圣堂背景音", vi: "Âm nền nhà thờ", ja: "聖堂のBGM" },
     "rosary.bgmToastOn": { ko: "성당 배경음 켜짐", en: "Cathedral organ on", zh: "圣堂背景音已开启", vi: "Đã bật âm nền nhà thờ", ja: "聖堂のBGMをオンにしました" },
     "rosary.bgmToastOff": { ko: "성당 배경음 꺼짐", en: "Cathedral organ off", zh: "圣堂背景音已关闭", vi: "Đã tắt âm nền nhà thờ", ja: "聖堂のBGMをオフにしました" },
+    // The header's note: the app-wide felt piano, which gives way to any prayer
+    // or meditation that starts. The label always names the next tap.
+    "bgm.turnOff": { ko: "배경음악 끄기", en: "Turn background music off", zh: "关闭背景音乐", vi: "Tắt nhạc nền", ja: "BGMをオフにする" },
+    "bgm.turnOn": { ko: "배경음악 켜기", en: "Turn background music on", zh: "开启背景音乐", vi: "Bật nhạc nền", ja: "BGMをオンにする" },
+    "bgm.toastOn": { ko: "배경음악 켜짐", en: "Background music on", zh: "背景音乐已开启", vi: "Đã bật nhạc nền", ja: "BGMをオンにしました" },
+    "bgm.toastOff": { ko: "배경음악 꺼짐", en: "Background music off", zh: "背景音乐已关闭", vi: "Đã tắt nhạc nền", ja: "BGMをオフにしました" },
     "rosary.prevStep": { ko: "이전 기도", en: "Previous prayer", zh: "上一段祈祷", vi: "Lời nguyện trước", ja: "前の祈り" },
     "rosary.nextStep": { ko: "다음 기도", en: "Next prayer", zh: "下一段祈祷", vi: "Lời nguyện tiếp", ja: "次の祈り" },
     "rosary.seek": { ko: "기도 진행 위치", en: "Prayer position", zh: "祈祷进度位置", vi: "Vị trí trong lời nguyện", ja: "祈りの進行位置" },
