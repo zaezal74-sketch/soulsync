@@ -192,7 +192,8 @@
       "medTopics", "medGuide", "medOrb", "medTime", "medPhase", "medBreathCount",
       "medRhythm", "medRhythmFill", "medDurations", "medStartBtn", "medResetBtn",
       "medDone", "medAgainBtn", "medRoutineBtn", "medFocusBtn",
-      "medSoundBtn", "medSoundState",
+      "medSoundBtn", "medSoundState", "medTriSvg", "medTriIn", "medTriHold", "medTriOut",
+      "medTriDot", "medTriHalo",
       "mysteryTabs", "rosaryRecNote", "mysteryStrip", "decadeDots", "rosaryStepInfo",
       "beads", "prayerLabel", "beadCounter", "prayerText", "stepProgress", "beadBtn",
       "seekBar", "seekThumb", "prevStepBtn", "nextStepBtn",
@@ -2033,8 +2034,9 @@
   // The mind mode's second tab: four things to rest on, three lengths, and a
   // breathing guide on the same kind of clock as the rosary — a hundred
   // milliseconds a tick, paused exactly where it stopped. The 4-2-6 cycle is
-  // the guide: the circle grows on the in-breath, waits, and lets go on the
-  // out-breath, and the rhythm bar under it shows where in the cycle we are.
+  // the guide: a dot climbs the left edge of an inverted triangle on the
+  // in-breath, crosses its flat top on the hold and slides down the right edge
+  // on the out-breath; the rhythm bar under it shows where in the cycle we are.
   var med = {
     topic: "breath",
     minutes: (D.meditation && D.meditation.defaultDuration) || 10,
@@ -2072,6 +2074,122 @@
 
   function easeInOut(p) { return p * p * (3 - 2 * p); }
 
+  /* The inverted-triangle guide (▽). The three lines it draws live in
+     index.html as SVG paths; these are the same curves as plain numbers, so
+     the dot can be placed on the line by arithmetic — every path carries
+     pathLength="100", so a stroke needs no measuring either, and a headless
+     check can walk the second-by-second rhythm without a browser. */
+  var MED_TRI = (function () {
+    function flatten(pieces) {
+      var pts = [[pieces[0][0][0], pieces[0][0][1]]];
+      pieces.forEach(function (piece) {
+        var p0 = piece[0], c = piece[1], p1 = piece[2];
+        var steps = c ? 24 : 48;
+        for (var i = 1; i <= steps; i++) {
+          var t = i / steps, u = 1 - t;
+          if (c) {
+            pts.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0],
+                      u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]);
+          } else {
+            pts.push([p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t]);
+          }
+        }
+      });
+      var cum = [0], total = 0;
+      for (var k = 1; k < pts.length; k++) {
+        var dx = pts[k][0] - pts[k - 1][0], dy = pts[k][1] - pts[k - 1][1];
+        total += Math.sqrt(dx * dx + dy * dy);
+        cum.push(total);
+      }
+      return { pts: pts, cum: cum, total: total };
+    }
+
+    // The tips of the three rounded corners — the points the dot turns at,
+    // and where it rests when the guide is idle.
+    var L = {
+      C: [140, 180.2223],
+      A: [30.1431, 45.8889],
+      B: [249.8569, 45.8889]
+    };
+    var lines = {
+      // up the left edge: C → A
+      inhale: [
+        [[140, 180.2223], [133.7139, 180.2223], [127.4277, 172.4446]],
+        [[127.4277, 172.4446], null, [34.5723, 57.5554]],
+        [[34.5723, 57.5554], [28.2862, 49.7777], [30.1431, 45.8889]]
+      ],
+      // across the flat top: A → B
+      hold: [
+        [[30.1431, 45.8889], [32, 42], [42, 42]],
+        [[42, 42], null, [238, 42]],
+        [[238, 42], [248, 42], [249.8569, 45.8889]]
+      ],
+      // down the right edge: B → C
+      exhale: [
+        [[249.8569, 45.8889], [251.7139, 49.7777], [245.4277, 57.5554]],
+        [[245.4277, 57.5554], null, [152.5723, 172.4446]],
+        [[152.5723, 172.4446], [146.2862, 180.2223], [140, 180.2223]]
+      ]
+    };
+    var track = { inhale: flatten(lines.inhale), hold: flatten(lines.hold), exhale: flatten(lines.exhale) };
+
+    function pointAt(key, frac) {
+      var t = track[key] || track.inhale;
+      var d = Math.max(0, Math.min(1, frac)) * t.total;
+      var i = 1;
+      while (i < t.cum.length - 1 && t.cum[i] < d) i++;
+      var a = t.pts[i - 1], b = t.pts[i];
+      var span = t.cum[i] - t.cum[i - 1];
+      var r = span ? (d - t.cum[i - 1]) / span : 0;
+      return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r];
+    }
+
+    return { start: L.C.slice(), A: L.A, B: L.B, C: L.C, pointAt: pointAt, length: {
+      inhale: track.inhale.total, hold: track.hold.total, exhale: track.exhale.total } };
+  })();
+
+  /* Where the guide is at a moment of the session: the phase, the eased share
+     of it, how much of each line is drawn, and the dot's place on the curve.
+     One breath fills the whole triangle — in, across, down — and the next
+     breath clears it. */
+  function medGuideAt(seconds) {
+    var ph = medPhaseAt(seconds);
+    var eased = easeInOut(ph.frac);
+    var filled = { inhale: 0, hold: 0, exhale: 0 };
+    if (ph.key === "hold") filled.inhale = 1;
+    if (ph.key === "exhale") { filled.inhale = 1; filled.hold = 1; }
+    filled[ph.key] = Math.max(filled[ph.key], eased);
+    return {
+      phase: ph.key,
+      frac: ph.frac,
+      eased: eased,
+      filled: filled,
+      dot: MED_TRI.pointAt(ph.key, eased)
+    };
+  }
+
+  function setMedStroke(node, v) {
+    if (!node) return;
+    var pct = Math.max(0, Math.min(1, v));
+    node.style.strokeDashoffset = (100 - pct * 100).toFixed(2);
+    node.style.opacity = pct > 0.004 ? "1" : "0";
+  }
+
+  function paintMedGuide(guide) {
+    if (!el.medTriDot) return;
+    setMedStroke(el.medTriIn, guide.filled.inhale);
+    setMedStroke(el.medTriHold, guide.filled.hold);
+    setMedStroke(el.medTriOut, guide.filled.exhale);
+    var x = guide.dot[0].toFixed(2), y = guide.dot[1].toFixed(2);
+    el.medTriDot.setAttribute("cx", x);
+    el.medTriDot.setAttribute("cy", y);
+    if (el.medTriHalo) {
+      el.medTriHalo.setAttribute("cx", x);
+      el.medTriHalo.setAttribute("cy", y);
+    }
+    el.medOrb.setAttribute("data-phase", guide.phase);
+  }
+
   function paintMeditation() {
     var total = medTotal();
     var time = mmss(Math.max(0, total - med.elapsed));
@@ -2086,6 +2204,19 @@
       else scale = 1 - 0.14 * easeInOut(ph.frac);
     }
     el.medOrb.style.setProperty("--orb", scale.toFixed(3));
+
+    // The triangle: a running breath draws its three lines and walks the dot;
+    // an idle or paused one leaves the clean ▽ with the dot at the bottom
+    // vertex, and a finished sit keeps the whole outline lit.
+    var guide;
+    if (med.finished) {
+      guide = { phase: "done", filled: { inhale: 1, hold: 1, exhale: 1 }, dot: MED_TRI.start };
+    } else if (med.running) {
+      guide = medGuideAt(med.elapsed);
+    } else {
+      guide = { phase: "idle", filled: { inhale: 0, hold: 0, exhale: 0 }, dot: MED_TRI.start };
+    }
+    paintMedGuide(guide);
 
     var phase;
     if (med.finished) phase = t("med.doneTitle");
@@ -2153,6 +2284,9 @@
     }
 
     el.medGuide.textContent = t(medTopic(med.topic).guide);
+    // The triangle is a picture to the eye; its label is the same 4-2-6 line
+    // the dictionary already holds in all five languages.
+    if (el.medTriSvg) el.medTriSvg.setAttribute("aria-label", t("med.cycle"));
     if (el.medSoundBtn) {
       el.medSoundBtn.setAttribute("aria-pressed", state.settings.mindSound ? "true" : "false");
       el.medSoundBtn.setAttribute("aria-label", t("med.soundLabel"));
@@ -3646,6 +3780,11 @@
         cycle: MED_CYCLE
       };
     },
+    // The inverted-triangle guide at any second of the cycle (0–12), so a
+    // check can walk the in-breath, the hold and the out-breath without
+    // waiting on a real clock.
+    meditationGuide: medGuideAt,
+    meditationTriangle: function () { return { start: MED_TRI.start, A: MED_TRI.A, B: MED_TRI.B, C: MED_TRI.C, length: MED_TRI.length }; },
     startMeditation: startMeditation,
     pauseMeditation: pauseMeditation,
     resetMeditation: resetMeditation,

@@ -1808,9 +1808,10 @@
 
   /* ------------------------------------------------------ meditation mode */
   /* Four things to rest on, and the 4-2-6 rhythm the breathing guide follows:
-     the circle fills on the in-breath, waits, and empties on the out-breath.
-     Twelve seconds a breath, so the count is the same whether the reader is on
-     a Korean phone or an English one. */
+     the dot climbs a side, crosses the top, and comes back down — up on the
+     in-breath, level on the hold, down on the out-breath. Twelve seconds a
+     breath, so the count is the same whether the reader is on a Korean phone
+     or an English one. */
   var MEDITATION = {
     cycle: { inhale: 4, hold: 2, exhale: 6 },
     durations: [3, 5, 10],

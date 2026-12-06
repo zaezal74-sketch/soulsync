@@ -303,11 +303,40 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       <article class="card med-card">
         <p class="med-guide" id="medGuide"></p>
 
+        <!-- The guide is an inverted triangle: the dot climbs the left edge on
+             the in-breath (4s), crosses the flat top on the hold (2s) and slides
+             down the right edge on the out-breath (6s) — rising, level, falling.
+             The three phase paths carry pathLength="100", so app.js can fill
+             each one with a percentage instead of measuring the curve; the
+             numbers of the curve live in app.js's MED_TRI and must stay equal
+             to the d="" strings here. -->
         <div class="breath-wrap med-wrap">
-          <div class="breath-ring med-orb" id="medOrb"><span id="medTime">10:00</span></div>
+          <div class="med-orb" id="medOrb">
+            <svg class="med-tri-svg" id="medTriSvg" viewBox="0 0 280 212" role="img" aria-label="" focusable="false">
+              <defs>
+                <filter id="medTriGlow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="1.5" />
+                </filter>
+                <radialGradient id="medTriHaloGrad">
+                  <stop offset="0%" stop-opacity=".42" />
+                  <stop offset="52%" stop-opacity=".16" />
+                  <stop offset="100%" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <path class="tri-track" id="medTriTrack" d="M 140 180.2223 Q 133.7139 180.2223 127.4277 172.4446 L 34.5723 57.5554 Q 28.2862 49.7777 30.1431 45.8889 Q 32 42 42 42 L 238 42 Q 248 42 249.8569 45.8889 Q 251.7139 49.7777 245.4277 57.5554 L 152.5723 172.4446 Q 146.2862 180.2223 140 180.2223 Z" />
+              <path class="tri-prog tri-in" id="medTriIn" pathLength="100" d="M 140 180.2223 Q 133.7139 180.2223 127.4277 172.4446 L 34.5723 57.5554 Q 28.2862 49.7777 30.1431 45.8889" />
+              <path class="tri-prog tri-hold" id="medTriHold" pathLength="100" d="M 30.1431 45.8889 Q 32 42 42 42 L 238 42 Q 248 42 249.8569 45.8889" />
+              <path class="tri-prog tri-out" id="medTriOut" pathLength="100" d="M 249.8569 45.8889 Q 251.7139 49.7777 245.4277 57.5554 L 152.5723 172.4446 Q 146.2862 180.2223 140 180.2223" />
+              <circle class="tri-halo" id="medTriHalo" cx="140" cy="180.2223" r="17" />
+              <circle class="tri-dot" id="medTriDot" cx="140" cy="180.2223" r="6.8" filter="url(#medTriGlow)" />
+            </svg>
+            <div class="med-center">
+              <span class="med-time" id="medTime">10:00</span>
+              <p class="med-phase" id="medPhase"></p>
+            </div>
+          </div>
         </div>
 
-        <p class="med-phase" id="medPhase"></p>
         <p class="med-breath-count" id="medBreathCount"></p>
 
         <div class="med-rhythm" id="medRhythm" aria-hidden="true">
