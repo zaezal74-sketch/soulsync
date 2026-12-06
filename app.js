@@ -68,7 +68,9 @@
       challenges: {},
       pi: { connected: false, username: null, offerings: [], mine: 0 },
       settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true, mindSound: true },
-      rosary: { mystery: "joyful" },
+      // The rosary opens on the mystery the Church gives this weekday, until
+      // today's heart (or a tap on a tab) chooses another.
+      rosary: { mystery: D.mysteryForDay(new Date()) },
       best: 0
     };
   }
@@ -105,7 +107,7 @@
       });
       if (D.langs.indexOf(merged.lang) === -1) merged.lang = "ko";
       if (merged.mode !== "mind" && merged.mode !== "catholic") merged.mode = base.mode;
-      if (!D.mysteries[merged.rosary.mystery]) merged.rosary.mystery = "joyful";
+      if (!D.mysteries[merged.rosary.mystery]) merged.rosary.mystery = D.mysteryForDay(new Date());
       // Voice choices: keep an older save working, and never let a stale value
       // through to the speech profile.
       if (merged.settings.voiceGender !== "female" && merged.settings.voiceGender !== "male") {
@@ -667,17 +669,21 @@
       tabs[i].setAttribute("aria-pressed", key === rosary.mystery ? "true" : "false");
     }
 
-    // recommendation line
+    // recommendation line: the mystery's own days ride along in brackets, so
+    // Sunday's Glorious set reads "영광의 신비 (수·일)" without the four short
+    // tabs growing a character.
     var mood = todayMood();
     var rec = mood
       ? D.moods.filter(function (m) { return m.key === mood; })[0]
       : null;
+    var shown = D.mysteries[rosary.mystery];
+    function dayTagFor(set) { return set && set.days ? " (" + L(set.days) + ")" : ""; }
     if (rec) {
       var recMystery = D.mysteries[rec.mystery];
       el.rosaryRecNote.textContent =
-        t("rosary.recLabel") + ": " + L(recMystery.label) + " — " + t("rosary.recReason." + rec.mystery);
+        t("rosary.recLabel") + ": " + L(recMystery.label) + dayTagFor(recMystery) + " — " + t("rosary.recReason." + rec.mystery);
     } else {
-      el.rosaryRecNote.textContent = t("rosary.recLabel") + ": " + L(D.mysteries[rosary.mystery].label);
+      el.rosaryRecNote.textContent = t("rosary.dayLabel") + ": " + L(shown.label) + dayTagFor(shown);
     }
 
     // mystery list for this set

@@ -162,6 +162,7 @@
     "rosary.title": { ko: "묵주기도", en: "Rosary", zh: "玫瑰经", vi: "Chuỗi Mân Côi", ja: "ロザリオ" },
     "rosary.sub": { ko: "한 단은 10알, 모두 5단이에요", en: "Ten beads a decade, five decades a rosary", zh: "一端十颗，全串共五端", vi: "Mỗi chục mười hạt, cả chuỗi năm chục", ja: "1連は10粒、全部で5連です" },
     "rosary.recLabel": { ko: "오늘 마음에 맞춘 신비", en: "A mystery for your heart today", zh: "配合今天心情的奥迹", vi: "Mầu nhiệm hợp với lòng bạn hôm nay", ja: "今日の心に合わせた神秘" },
+    "rosary.dayLabel": { ko: "오늘의 추천 신비", en: "Today's mystery", zh: "今天的推荐奥迹", vi: "Mầu nhiệm gợi ý hôm nay", ja: "今日のおすすめの神秘" },
     "rosary.beadCount": { ko: "10알", en: "10 beads", zh: "10颗", vi: "10 hạt", ja: "10粒" },
     "rosary.recReason.joyful": { ko: "기쁨과 감사의 날에 잘 어울려요.", en: "A good match for a day of joy and thanks.", zh: "很适合喜乐与感恩的日子。", vi: "Rất hợp với ngày vui mừng và biết ơn.", ja: "喜びと感謝の日にぴったりです。" },
     "rosary.recReason.luminous": { ko: "평온한 일상의 결을 따라가기 좋아요.", en: "Good for following the grain of an ordinary day.", zh: "很适合顺着平常日子的纹理走。", vi: "Hợp để theo nhịp một ngày bình thường.", ja: "穏やかな日常の流れをたどるのに良いです。" },
@@ -891,38 +892,41 @@
       key: "joyful",
       label: { ko: "환희의 신비", en: "The Joyful Mysteries", zh: "欢喜奥迹", vi: "Năm Sự Vui", ja: "喜びの神秘" },
       short: { ko: "환희", en: "Joyful", zh: "欢喜", vi: "Vui", ja: "喜び" },
+      // The days the Church prays this set; the rosary screen shows it beside
+      // the recommended mystery, never inside the four short tabs.
+      days: { ko: "월·토", en: "Mon · Sat", zh: "周一·周六", vi: "Thứ Hai · Thứ Bảy", ja: "月・土" },
       accent: "#E0A458",
       items: [
         {
-          name: { ko: "수태고지", en: "The Annunciation", zh: "预报救主降生", vi: "Truyền Tin", ja: "受胎告知" },
+          name: { ko: "마리아께서 예수님을 잉태하심을 묵상합시다.", en: "The Annunciation", zh: "预报救主降生", vi: "Truyền Tin", ja: "受胎告知" },
           meditation: {
             ko: "천사 가브리엘의 인사 앞에 '예' 하고 응답하신 마리아의 겸손을 묵상합니다.",
             en: "Contemplate Mary's humble yes to the angel Gabriel's greeting.", zh: "默想玛利亚在天使加俾额尔的问候前答「是」的谦逊。", vi: "Suy niệm sự khiêm nhường của Maria khi thưa “xin vâng” trước lời chào của thiên sứ Gabriel.", ja: "天使ガブリエルの挨拶に「はい」と答えたマリアの謙遜を黙想します。"
           }
         },
         {
-          name: { ko: "마리아의 엘리사벳 방문", en: "The Visitation", zh: "圣母访亲", vi: "Thăm viếng", ja: "エリザベト訪問" },
+          name: { ko: "마리아께서 엘리사벳을 찾아보심을 묵상합시다.", en: "The Visitation", zh: "圣母访亲", vi: "Thăm viếng", ja: "エリザベト訪問" },
           meditation: {
             ko: "도움이 필요한 이를 찾아간 마리아처럼, 오늘 내 곁의 한 사람을 떠올립니다.",
             en: "Like Mary going to Elizabeth, remember one person near you who needs help.", zh: "像玛利亚一样去探望需要帮助的人，想起今天身边的一位。", vi: "Như Maria đến với người cần giúp, hãy nhớ đến một người bên bạn hôm nay.", ja: "助けを必要とする人を訪ねたマリアのように、今日の自分のそばにいる一人を思い浮かべます。"
           }
         },
         {
-          name: { ko: "예수 탄생", en: "The Nativity", zh: "耶稣诞生", vi: "Chúa Giáng Sinh", ja: "ご誕生" },
+          name: { ko: "마리아께서 예수님을 낳으심을 묵상합시다.", en: "The Nativity", zh: "耶稣诞生", vi: "Chúa Giáng Sinh", ja: "ご誕生" },
           meditation: {
             ko: "가장 낮은 곳에서 빛난 아기 예수, 그 작은 빛을 마음에 모십니다.",
             en: "The child who shone in the lowest place — gather that small light into your heart.", zh: "在最卑微的地方发光的婴孩耶稣，把那小小的光迎进心里。", vi: "Hài Nhi Giêsu tỏa sáng nơi thấp hèn nhất — hãy đón ánh sáng nhỏ đó vào lòng.", ja: "最も低いところで輝いた幼子イエス、その小さな光を心に迎えます。"
           }
         },
         {
-          name: { ko: "예수 성전 봉헌", en: "The Presentation", zh: "耶稣献于圣殿", vi: "Dâng Con vào Đền Thờ", ja: "神殿奉献" },
+          name: { ko: "마리아께서 예수님을 성전에 바치심을 묵상합시다.", en: "The Presentation", zh: "耶稣献于圣殿", vi: "Dâng Con vào Đền Thờ", ja: "神殿奉献" },
           meditation: {
             ko: "봉헌은 내가 가진 것을 기꺼이 내려놓는 일임을 기억합니다.",
             en: "I remember that to offer is to set down what I hold, willingly.", zh: "记住，奉献是甘愿把自己所有的放下。", vi: "Con nhớ rằng dâng hiến là sẵn lòng đặt xuống điều mình có.", ja: "ささげるとは、自分が持っているものを喜んで手放すことだと覚えます。"
           }
         },
         {
-          name: { ko: "예수 성전에서 발견", en: "The Finding in the Temple", zh: "耶稣十二龄讲道", vi: "Tìm Thấy Chúa trong Đền Thờ", ja: "神殿で見出される" },
+          name: { ko: "마리아께서 잃으셨던 예수님을 성전에서 찾으심을 묵상합시다.", en: "The Finding in the Temple", zh: "耶稣十二龄讲道", vi: "Tìm Thấy Chúa trong Đền Thờ", ja: "神殿で見出される" },
           meditation: {
             ko: "잃어버린 것 같던 마음이 다시 길을 찾을 때, 함께 기뻐합니다.",
             en: "Rejoice when a heart that seemed lost finds its way again.", zh: "像失而复得的心再次找到路时，一起欢喜。", vi: "Cùng vui khi một tấm lòng tưởng đã mất lại tìm được đường về.", ja: "なくしたと思っていた心が再び道を見つけるとき、一緒に喜びます。"
@@ -934,38 +938,39 @@
       key: "luminous",
       label: { ko: "빛의 신비", en: "The Luminous Mysteries", zh: "光明奥迹", vi: "Năm Sự Sáng", ja: "光の神秘" },
       short: { ko: "빛", en: "Luminous", zh: "光明", vi: "Sáng", ja: "光" },
+      days: { ko: "목", en: "Thu", zh: "周四", vi: "Thứ Năm", ja: "木" },
       accent: "#8FA9D9",
       items: [
         {
-          name: { ko: "예수 세례", en: "The Baptism of Jesus", zh: "耶稣受洗", vi: "Chúa Giêsu chịu phép rửa", ja: "イエスの洗礼" },
+          name: { ko: "예수님께서 세례 받으심을 묵상합시다.", en: "The Baptism of Jesus", zh: "耶稣受洗", vi: "Chúa Giêsu chịu phép rửa", ja: "イエスの洗礼" },
           meditation: {
             ko: "물 위에 머무는 성령처럼, 오늘 하루가 조용히 채워지길 바랍니다.",
             en: "Like the Spirit over the water, let today be quietly filled.", zh: "像停留在水上的圣神一样，愿今天的一天被静静充满。", vi: "Như Thánh Thần ngự trên mặt nước, mong hôm nay được lặng lẽ đong đầy.", ja: "水の上にとどまる聖霊のように、今日の一日が静かに満たされますように。"
           }
         },
         {
-          name: { ko: "가나 혼인 잔치", en: "The Wedding at Cana", zh: "加纳婚宴", vi: "Tiệc cưới Cana", ja: "カナの婚礼" },
+          name: { ko: "예수님께서 카나에서 첫 기적을 행하심을 묵상합시다.", en: "The Wedding at Cana", zh: "加纳婚宴", vi: "Tiệc cưới Cana", ja: "カナの婚礼" },
           meditation: {
             ko: "기쁨의 자리에서 첫 표징을 보이신 예수님, 작은 기쁨을 알아채게 하소서.",
             en: "You showed your first sign at a celebration — teach me to notice small joys.", zh: "在喜乐的场合显出第一个征兆的耶稣，请让我留意小小的喜乐。", vi: "Chúa đã làm dấu lạ đầu tiên trong niềm vui — xin dạy con nhận ra những niềm vui nhỏ.", ja: "喜びの席で最初のしるしを示されたイエス、小さな喜びに気づかせてください。"
           }
         },
         {
-          name: { ko: "하느님 나라 선포", en: "The Proclamation of the Kingdom", zh: "宣讲天国", vi: "Rao giảng Nước Trời", ja: "神の国の宣教" },
+          name: { ko: "예수님께서 하느님 나라를 선포하심을 묵상합시다.", en: "The Proclamation of the Kingdom", zh: "宣讲天国", vi: "Rao giảng Nước Trời", ja: "神の国の宣教" },
           meditation: {
             ko: "가난한 마음이 복되다고 하셨으니, 오늘 내 마음의 가난을 받아들입니다.",
             en: "Blessed are the poor in spirit — let me accept the poverty of my own heart today.", zh: "你说神贫的人是有福的，今天我接纳自己心里的贫乏。", vi: "Phúc thay ai có tâm hồn nghèo khó — hôm nay con đón nhận sự nghèo khó nơi lòng mình.", ja: "心の貧しい人は幸いと言われたから、今日は自分の心の貧しさを受け入れます。"
           }
         },
         {
-          name: { ko: "거룩한 변화", en: "The Transfiguration", zh: "耶稣显圣容", vi: "Chúa Hiển Dung", ja: "御姿の変容" },
+          name: { ko: "예수님께서 거룩하게 변모하심을 묵상합시다.", en: "The Transfiguration", zh: "耶稣显圣容", vi: "Chúa Hiển Dung", ja: "御姿の変容" },
           meditation: {
             ko: "빛나는 얼굴처럼, 내 안의 좋은 마음이 드러나게 하소서.",
             en: "Like that shining face, let the good in me become visible.", zh: "像那发光的面容一样，让我心里的美好显露出来。", vi: "Như gương mặt sáng ngời ấy, xin cho điều tốt trong con được hiện ra.", ja: "輝く顔のように、私の中の良い心が表れますように。"
           }
         },
         {
-          name: { ko: "성체성사 제정", en: "The Institution of the Eucharist", zh: "建立圣体圣事", vi: "Lập Bí tích Thánh Thể", ja: "聖体の制定" },
+          name: { ko: "예수님께서 성체성사를 세우심을 묵상합시다.", en: "The Institution of the Eucharist", zh: "建立圣体圣事", vi: "Lập Bí tích Thánh Thể", ja: "聖体の制定" },
           meditation: {
             ko: "나를 내어주신 사랑 앞에 서면, 너무 많은 것이 가벼워집니다.",
             en: "Standing before a love that gave itself away, many burdens grow light.", zh: "站在为我舍己的爱面前，许多重担都变轻了。", vi: "Đứng trước tình yêu đã trao mình đi, nhiều gánh nặng bỗng nhẹ đi.", ja: "自分を与えてくださった愛の前に立つと、たくさんのものが軽くなります。"
@@ -977,38 +982,39 @@
       key: "sorrowful",
       label: { ko: "고통의 신비", en: "The Sorrowful Mysteries", zh: "痛苦奥迹", vi: "Năm Sự Thương", ja: "苦しみの神秘" },
       short: { ko: "고통", en: "Sorrowful", zh: "痛苦", vi: "Thương", ja: "苦しみ" },
+      days: { ko: "화·금", en: "Tue · Fri", zh: "周二·周五", vi: "Thứ Ba · Thứ Sáu", ja: "火・金" },
       accent: "#B58BA6",
       items: [
         {
-          name: { ko: "겟세마니에서의 기도", en: "The Agony in the Garden", zh: "耶稣在山园祈祷", vi: "Chúa hấp hối trong vườn", ja: "ゲツセマネの祈り" },
+          name: { ko: "예수님께서 우리를 위하여 피땀 흘리심을 묵상합시다.", en: "The Agony in the Garden", zh: "耶稣在山园祈祷", vi: "Chúa hấp hối trong vườn", ja: "ゲツセマネの祈り" },
           meditation: {
             ko: "피 같은 땀을 흘리신 기도, 내가 감당 못 할 것 같을 때 떠올립니다.",
             en: "A prayer in blood and sweat — remember it when you feel you cannot bear this.", zh: "流着血汗的祈祷，在我觉得承担不了时想起它。", vi: "Lời nguyện đổ mồ hôi máu — con nhớ đến khi thấy mình không gánh nổi.", ja: "血の汗を流された祈り、耐えられないと思えるときに思い出します。"
           }
         },
         {
-          name: { ko: "채찍질", en: "The Scourging", zh: "受鞭打", vi: "Chúa chịu đánh đòn", ja: "鞭打ち" },
+          name: { ko: "예수님께서 우리를 위하여 매 맞으심을 묵상합시다.", en: "The Scourging", zh: "受鞭打", vi: "Chúa chịu đánh đòn", ja: "鞭打ち" },
           meditation: {
             ko: "상처받은 몸과 마음도 주님 앞에서 존귀합니다.",
             en: "A wounded body and heart are still precious before the Lord.", zh: "受伤的身体和心，在主面前也是尊贵的。", vi: "Thân thể và tấm lòng bị thương vẫn quý trước mặt Chúa.", ja: "傷ついた体も心も、主の前では尊いものです。"
           }
         },
         {
-          name: { ko: "가시관 씌움", en: "The Crowning with Thorns", zh: "受茨冠之苦", vi: "Chúa chịu đội mão gai", ja: "茨の冠" },
+          name: { ko: "예수님께서 우리를 위하여 가시관 쓰심을 묵상합시다.", en: "The Crowning with Thorns", zh: "受茨冠之苦", vi: "Chúa chịu đội mão gai", ja: "茨の冠" },
           meditation: {
             ko: "조롱과 온갖 무게를 지신 주님이 오늘 내 피로를 이해하십니다.",
             en: "He who carried mockery and weight understands today's fatigue.", zh: "承受嘲笑与一切重担的主，明白我今天的疲倦。", vi: "Đấng đã chịu chế giễu và bao gánh nặng hiểu nỗi mệt hôm nay của con.", ja: "嘲りとあらゆる重みを負われた主は、今日の私の疲れを理解してくださいます。"
           }
         },
         {
-          name: { ko: "십자가의 길", en: "The Carrying of the Cross", zh: "背十字架", vi: "Vác thập giá", ja: "十字架の道" },
+          name: { ko: "예수님께서 우리를 위하여 십자가 지심을 묵상합시다.", en: "The Carrying of the Cross", zh: "背十字架", vi: "Vác thập giá", ja: "十字架の道" },
           meditation: {
             ko: "넘어지고 또 일어나신 걸음, 오늘의 작은 한 걸음을 견디게 합니다.",
             en: "He fell and rose again — let that steady today's one small step.", zh: "跌倒了又起来的脚步，让我撑过今天的一小步。", vi: "Người ngã rồi lại đứng lên — xin cho con đi được bước nhỏ của hôm nay.", ja: "倒れてはまた立ち上がった歩みが、今日の小さな一歩を耐えさせます。"
           }
         },
         {
-          name: { ko: "십자가형", en: "The Crucifixion", zh: "被钉十字架", vi: "Chịu đóng đinh", ja: "十字架刑" },
+          name: { ko: "예수님께서 우리를 위하여 십자가에 못 박혀 돌아가심을 묵상합시다.", en: "The Crucifixion", zh: "被钉十字架", vi: "Chịu đóng đinh", ja: "十字架刑" },
           meditation: {
             ko: "용서하시고 마지막까지 사랑하신 그 마음에 내 슬픔을 맡깁니다.",
             en: "I entrust my sorrow to the heart that forgave and loved to the end.", zh: "把悲伤交托给那宽恕、爱到底的心。", vi: "Con trao nỗi buồn cho tấm lòng đã tha thứ và yêu đến cùng.", ja: "ゆるし、最後まで愛されたその心に、私の悲しみをお任せします。"
@@ -1020,38 +1026,39 @@
       key: "glorious",
       label: { ko: "영광의 신비", en: "The Glorious Mysteries", zh: "荣福奥迹", vi: "Năm Sự Mừng", ja: "栄えの神秘" },
       short: { ko: "영광", en: "Glorious", zh: "荣福", vi: "Mừng", ja: "栄え" },
+      days: { ko: "수·일", en: "Wed · Sun", zh: "周三·主日", vi: "Thứ Tư · Chúa Nhật", ja: "水・日" },
       accent: "#C9AE6A",
       items: [
         {
-          name: { ko: "부활", en: "The Resurrection", zh: "复活", vi: "Phục sinh", ja: "復活" },
+          name: { ko: "예수님께서 부활하심을 묵상합시다.", en: "The Resurrection", zh: "复活", vi: "Phục sinh", ja: "復活" },
           meditation: {
             ko: "죽음보다 강한 빛, 지금 막막한 일에도 그 빛이 있습니다.",
             en: "A light stronger than death — it is in today's dead ends too.", zh: "比死亡更强的光，此刻的僵局里也有那光。", vi: "Ánh sáng mạnh hơn sự chết — có cả trong những bế tắc hôm nay.", ja: "死より強い光、今の行き詰まりにもその光があります。"
           }
         },
         {
-          name: { ko: "승천", en: "The Ascension", zh: "升天", vi: "Lên trời", ja: "昇天" },
+          name: { ko: "예수님께서 승천하심을 묵상합시다.", en: "The Ascension", zh: "升天", vi: "Lên trời", ja: "昇天" },
           meditation: {
             ko: "보이지 않아도 함께 계신다는 약속을 붙잡습니다.",
             en: "I hold the promise that he is with us even unseen.", zh: "我抓住那个应许：即使看不见，他也同在。", vi: "Con nắm giữ lời hứa rằng Người ở cùng chúng con dù không nhìn thấy.", ja: "見えなくてもともにいてくださるという約束を、しっかり握ります。"
           }
         },
         {
-          name: { ko: "성령 강림", en: "The Descent of the Holy Spirit", zh: "圣神降临", vi: "Chúa Thánh Thần hiện xuống", ja: "聖霊降臨" },
+          name: { ko: "예수님께서 성령을 보내심을 묵상합시다.", en: "The Descent of the Holy Spirit", zh: "圣神降临", vi: "Chúa Thánh Thần hiện xuống", ja: "聖霊降臨" },
           meditation: {
             ko: "다른 언어로도 같은 마음이 되게 하신 성령, 서로를 이해하게 하소서.",
             en: "Spirit who made one heart out of many languages, help us understand one another.", zh: "让不同语言成为同一颗心的圣神，请让我们彼此理解。", vi: "Lạy Chúa Thánh Thần, Đấng đã làm nên một tấm lòng từ nhiều ngôn ngữ, xin giúp chúng con hiểu nhau.", ja: "多くの言葉を一つの心にされた聖霊、互いに理解し合えますように。"
           }
         },
         {
-          name: { ko: "성모 승천", en: "The Assumption", zh: "圣母蒙召升天", vi: "Đức Mẹ lên trời", ja: "聖母の被昇天" },
+          name: { ko: "예수님께서 마리아를 하늘에 불러올리심을 묵상합시다.", en: "The Assumption", zh: "圣母蒙召升天", vi: "Đức Mẹ lên trời", ja: "聖母の被昇天" },
           meditation: {
             ko: "끝이 이별이 아니라 돌아감임을 기억합니다.",
             en: "Remember that the end is not a goodbye but a homecoming.", zh: "我记住：结局不是离别，而是回家。", vi: "Con nhớ rằng kết thúc không phải là chia ly mà là trở về nhà.", ja: "終わりは別れではなく、帰ることだと覚えます。"
           }
         },
         {
-          name: { ko: "성모 관관", en: "The Coronation", zh: "圣母加冕", vi: "Đức Mẹ được tôn vinh", ja: "聖母の戴冠" },
+          name: { ko: "예수님께서 마리아께 천상 모후의 관을 씌우심을 묵상합시다.", en: "The Coronation", zh: "圣母加冕", vi: "Đức Mẹ được tôn vinh", ja: "聖母の戴冠" },
           meditation: {
             ko: "감사로 남은 하루가 마음의 왕관이 되게 하소서.",
             en: "Let a day kept in gratitude become a crown for the heart.", zh: "愿以感恩留存的一天，成为心的冠冕。", vi: "Xin cho một ngày được giữ trong lòng biết ơn trở thành vương miện của tâm hồn.", ja: "感謝で残った一日が、心の王冠となりますように。"
@@ -1060,6 +1067,25 @@
       ]
     }
   };
+
+  /* -------------------------------------------------- the day's own mystery
+     The Church gives each weekday its set: Sunday and Wednesday the Glorious,
+     Monday and Saturday the Joyful, Tuesday and Friday the Sorrowful, Thursday
+     the Luminous. `getDay()` counts from Sunday = 0, so the list starts there. */
+  var MYSTERY_BY_WEEKDAY = [
+    "glorious", // 0 Sun
+    "joyful",   // 1 Mon
+    "sorrowful",// 2 Tue
+    "glorious", // 3 Wed
+    "luminous", // 4 Thu
+    "sorrowful",// 5 Fri
+    "joyful"    // 6 Sat
+  ];
+
+  function mysteryForDay(date) {
+    var d = date instanceof Date ? date : new Date();
+    return MYSTERY_BY_WEEKDAY[d.getDay()] || "joyful";
+  }
 
   /* ---------------------------------------------------------------- Verses */
   var VERSES = {
@@ -1789,6 +1815,8 @@
     moodMessagesFor: moodMessagesFor,
     prayers: PRAYERS,
     mysteries: MYSTERIES,
+    mysteryByWeekday: MYSTERY_BY_WEEKDAY,
+    mysteryForDay: mysteryForDay,
     verses: VERSES,
     coachThemes: COACH_THEMES,
     coachThemeOrder: ["tired", "anxious", "guilt", "lonely", "family", "grateful", "lost", "sad"],
