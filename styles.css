@@ -2730,10 +2730,10 @@ body.login-open { overflow: hidden; }
   left: calc(var(--bead) / 2);
   right: calc(var(--bead) / 2);
   background: linear-gradient(90deg,
-    rgba(126, 100, 168, .05) 0%,
-    rgba(126, 100, 168, .19) 16%,
-    rgba(126, 100, 168, .19) 84%,
-    rgba(126, 100, 168, .05) 100%);
+    rgba(126, 100, 168, .06) 0%,
+    rgba(126, 100, 168, .26) 16%,
+    rgba(126, 100, 168, .26) 84%,
+    rgba(126, 100, 168, .06) 100%);
 }
 .bead-thread::after {
   left: calc(var(--bead) / 2);
@@ -2753,9 +2753,9 @@ body.login-open { overflow: hidden; }
   background:
     radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, .42) 44%, rgba(236, 228, 248, .28) 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(126, 100, 168, .24),
+    inset 0 0 0 1px rgba(126, 100, 168, .34),
     inset 0 1px 1px rgba(255, 255, 255, .95),
-    0 1px 2px -1px rgba(60, 44, 96, .16);
+    0 1px 2px -1px rgba(60, 44, 96, .18);
 }
 /* A bead kept: an amethyst pearl, lit from the upper left, with one small
    specular catch and a shadow that lets it sit on the thread. */
@@ -2848,7 +2848,7 @@ body.login-open { overflow: hidden; }
 }
 .attend-open:active { transform: scale(.96); }
 
-.bead-thread-card { --bead: 12px; padding: 9px 0 7px; }
+.bead-thread-card { --bead: 13px; max-width: 258px; padding: 10px 0 8px; margin: 0 auto; }
 
 /* The five tiers, as small jewels: hollow and pale until the day arrives,
    then warm gold with the dot lit. */
@@ -2878,13 +2878,15 @@ body.login-open { overflow: hidden; }
   background: currentColor;
   opacity: .45;
 }
+.ms-days { font-size: 10px; font-weight: 800; letter-spacing: .005em; white-space: nowrap; }
 .ms-tier {
-  font-size: 8.5px;
-  font-weight: 800;
+  font-size: 8px;
+  font-weight: 700;
   letter-spacing: .01em;
   word-break: keep-all;
+  color: inherit;
+  opacity: .82;
 }
-.ms-days { font-size: 9.5px; font-weight: 700; letter-spacing: .005em; white-space: nowrap; }
 .ms-chip.is-on {
   border-color: rgba(184, 138, 54, .30);
   background: linear-gradient(174deg, #fdf6e7, #f7e9cb 60%, #efdcaa);
@@ -2997,7 +2999,7 @@ body.attend-open { overflow: hidden; }
   font-weight: 800;
   letter-spacing: .02em;
 }
-.attend-beads { --bead: 17px; padding: 15px 0 12px; }
+.attend-beads { --bead: 19px; max-width: 292px; padding: 16px 0 13px; margin: 0 auto; }
 
 .attend-progress {
   margin: 2px 0 0;

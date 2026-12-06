@@ -536,7 +536,9 @@
     var mind = mode === "mind";
     var view = decadeView(info.total);
 
-    if (el.attendStreak) el.attendStreak.textContent = t("attend.streak", { n: info.streak });
+    if (el.attendStreak) {
+      el.attendStreak.textContent = t(info.streak === 1 ? "attend.streakOne" : "attend.streak", { n: info.streak });
+    }
     if (el.attendTitle) el.attendTitle.textContent = t(mind ? "attend.titleMind" : "attend.titleCatholic");
     if (el.attendPlus) el.attendPlus.textContent = t(mind ? "attend.plusMind" : "attend.plusCatholic");
     if (el.attendBeads) {
@@ -568,8 +570,10 @@
         var next = nextMilestone(info.total);
         var left = Math.max(0, (next === null ? info.total : next) - info.total);
         var line = mind
-          ? t("attend.progressMind", { total: info.total, left: left })
-          : t("attend.progress", { total: info.total, tier: milestoneTier(next), left: left });
+          ? t(info.total === 1 ? "attend.progressMindOne" : "attend.progressMind",
+              { total: info.total, left: left })
+          : t(info.total === 1 ? "attend.progressOne" : "attend.progress",
+              { total: info.total, tier: milestoneTier(next), left: left });
         html = '<span class="att-count">' + escapeHtml(line) + "</span>";
       }
       el.attendProgress.innerHTML = html;
@@ -598,7 +602,10 @@
     paintBeadRow(el.attBeads, view.filled, {});
     if (el.attStreak) el.attStreak.textContent = "🔥 " + t("attend.streakShort", { n: a.streak });
     if (el.attTotal) {
-      el.attTotal.textContent = t(mind ? "attend.totalDrops" : "attend.totalBeads", { n: a.total });
+      var totalKey = mind
+        ? (a.total === 1 ? "attend.totalDropsOne" : "attend.totalDrops")
+        : (a.total === 1 ? "attend.totalBeadsOne" : "attend.totalBeads");
+      el.attTotal.textContent = t(totalKey, { n: a.total });
     }
     if (!el.attBadges) return;
     el.attBadges.innerHTML = "";
@@ -610,9 +617,11 @@
       chip.className = "ms-chip" + (on ? " is-on" : "");
       chip.setAttribute("data-ms", String(m));
       chip.setAttribute("title", mind ? days : tier + " · " + days);
+      // The day count leads and the tier's name follows, so the five counts
+      // line up across the row even when "5단 한 꿰미" wraps to a second line.
       chip.innerHTML = '<i class="ms-dot" aria-hidden="true"></i>' +
-        (mind ? "" : '<b class="ms-tier">' + escapeHtml(tier) + "</b>") +
-        '<span class="ms-days">' + escapeHtml(days) + "</span>";
+        '<span class="ms-days">' + escapeHtml(days) + "</span>" +
+        (mind ? "" : '<b class="ms-tier">' + escapeHtml(tier) + "</b>");
       el.attBadges.appendChild(chip);
     });
   }

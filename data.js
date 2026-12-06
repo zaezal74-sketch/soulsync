@@ -283,6 +283,14 @@
        agree on what the tenth bead is called. */
     "attend.cardTitleCatholic": { ko: "매일 출석 · 묵주 한 알", en: "Daily check-in · a rosary bead", zh: "每日签到 · 一颗玫瑰经珠", vi: "Điểm danh mỗi ngày · một hạt Mân Côi", ja: "毎日の出席・ロザリオの一珠" },
     "attend.cardTitleMind": { ko: "매일 출석 · 마음 빛방울", en: "Daily check-in · a drop of light", zh: "每日签到 · 一滴心光", vi: "Điểm danh mỗi ngày · một giọt sáng", ja: "毎日の出席・心のしずく" },
+    /* The morning of a streak is a single day, so English needs its own line:
+       "1 days of showing up" is wrong in a way a Korean reader never sees. The
+       other four languages do not inflect, so their lines stay as they are. */
+    "attend.streakOne": { ko: "{n}일 연속 출석", en: "{n} day of showing up", zh: "连续出席 {n} 天", vi: "Điểm danh {n} ngày liền", ja: "{n}日連続で出席" },
+    "attend.totalBeadsOne": { ko: "총 {n}알", en: "{n} bead in all", zh: "共 {n} 颗", vi: "Tổng {n} hạt", ja: "計 {n}珠" },
+    "attend.totalDropsOne": { ko: "총 {n}방울", en: "{n} drop in all", zh: "共 {n} 滴", vi: "Tổng {n} giọt", ja: "計 {n}雫" },
+    "attend.progressOne": { ko: "누적 {total}알 · {tier} 완성까지 {left}일", en: "{total} bead so far · {left} to go until {tier}", zh: "累计 {total} 颗 · 距{tier}完成还有 {left} 天", vi: "Đã có {total} hạt · còn {left} ngày đến {tier}", ja: "累計 {total}珠 · {tier}まであと{left}日" },
+    "attend.progressMindOne": { ko: "누적 {total}방울 · 다음 이정표까지 {left}일", en: "{total} drop so far · {left} to the next marker", zh: "累计 {total} 滴 · 距下一个里程碑还有 {left} 天", vi: "Đã có {total} giọt · còn {left} ngày đến mốc tiếp theo", ja: "累計 {total}雫 · 次の節目まであと{left}日" },
     "attend.streakShort": { ko: "{n}일 연속", en: "{n}-day streak", zh: "连续 {n} 天", vi: "Chuỗi {n} ngày", ja: "{n}日連続" },
     "attend.streak": { ko: "{n}일 연속 출석", en: "{n} days of showing up", zh: "连续出席 {n} 天", vi: "Điểm danh {n} ngày liền", ja: "{n}日連続で出席" },
     "attend.totalBeads": { ko: "총 {n}알", en: "{n} beads in all", zh: "共 {n} 颗", vi: "Tổng {n} hạt", ja: "計 {n}珠" },
