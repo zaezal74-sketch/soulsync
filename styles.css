@@ -581,11 +581,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
       rgba(253, 248, 255, .30) 78%,
       rgba(249, 243, 255, .62) 94%,
       rgba(246, 239, 255, .80) 100%),
-    /* The photograph is drawn a touch wider than the band (124%) and anchored
-       to its left edge: the chapel's cross then sits right of the greeting
-       instead of under the second line, while the frosted scrim stays over the
-       text it was tuned for. */
-    #f8f2e9 var(--hero-photo) 0% 46% / 124% auto no-repeat;
+    /* The photograph is drawn a touch wider than the band and anchored to its
+       left edge (--hero-size / --hero-pos, set per plate below). On the two
+       chapel plates that puts the cross about two thirds across — right of the
+       greeting, clear of the second line — while the frosted scrim stays over
+       the text it was tuned for. */
+    #f8f2e9 var(--hero-photo) var(--hero-pos, 50% 46%) / var(--hero-size, cover) no-repeat;
   -webkit-mask-image: linear-gradient(180deg, #000 0 90%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0 90%, transparent 100%);
 }
@@ -594,6 +595,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
    already right before the script runs. */
 body[data-hero="day"] { --hero-photo: url("assets/hero-day.webp"); }
 body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
+/* The two chapel plates carry the cross in the frame. Drawn 132% wide from the
+   left edge and a little above centre, it lands right of the greeting instead
+   of behind it (about 52% on the daylight wall, 62% on the evening nave). The
+   morning plate is a centred statue and keeps the plain cover framing. */
+body[data-hero="day"],
+body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 #view-home .hero > * { position: relative; z-index: 1; }
 /* The note keeps the photograph's own 12px breathing room and the same right
    edge the greeting text has, pinned over the picture instead of pushed into
@@ -1875,7 +1882,7 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
       rgba(11, 7, 18, .82) 38%,
       rgba(10, 6, 16, .90) 70%,
       rgba(9, 5, 14, .97) 100%),
-    #120c1c var(--hero-photo) 0% 46% / 124% auto no-repeat;
+    #120c1c var(--hero-photo) var(--hero-pos, 50% 46%) / var(--hero-size, cover) no-repeat;
 }
 .phone-frame.focus-mode #view-home .hero {
   box-shadow: none;

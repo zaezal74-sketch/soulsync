@@ -3241,6 +3241,18 @@
     });
   }
 
+  /* A Pi wallet exists only inside Pi Browser. A save that says otherwise — a
+     session carried over from a plain browser, or the demo pioneer of an older
+     build — is not a wallet, and leaving it on the card would promise a payment
+     that cannot happen. It is cleared once the environment has settled. */
+  function dropImpossibleWallet() {
+    if (!window.SS_PI || (state.pi.connected && window.SS_PI.mode === "pi")) return;
+    if (!state.pi.connected) return;
+    state.pi.connected = false;
+    state.pi.username = null;
+    save();
+  }
+
   function resetData() {
     if (!window.confirm(t(mode === "mind" ? "pi.resetConfirmMind" : "pi.resetConfirm"))) return;
     try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
@@ -3913,8 +3925,15 @@
   function init() {
     cacheEls();
     lang = state.lang;
+    // The old demo pioneer was never a wallet, so it never survives a load.
+    if (state.pi.username === "demo_pioneer") {
+      state.pi.connected = false;
+      state.pi.username = null;
+      save();
+    }
     window.SS_PI.init(function () {
       // The SDK can arrive a moment after start-up inside Pi Browser.
+      dropImpossibleWallet();
       renderPi();
     });
     bindEvents();
