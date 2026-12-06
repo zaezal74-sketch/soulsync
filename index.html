@@ -502,8 +502,9 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
 
       <!-- The reader's own offering comes before the account card: what they
            can do today first (응원), then how the wallet behind it is wired.
-           The same block was under Pi와 연결 until 2026-12-07, which read as
-           paperwork before the act. -->
+           The same block was under the Pi connection card ("Pi와 연결", now
+           "Pi 지갑 연결") until 2026-12-07, which read as paperwork before the
+           act. -->
       <article class="card offer-card">
         <div class="card-eyebrow" data-i18n="pi.offerTitle" data-i18n-mind="pi.offerTitleMind">감사 봉헌</div>
         <p class="offer-desc" data-i18n="pi.offerDesc" data-i18n-mind="pi.offerDescMind">마음에 남은 감사만큼 작은 Pi를 봉헌해 보세요.</p>
@@ -520,7 +521,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
 
       <article class="card pi-card">
         <div class="pi-head">
-          <h3 data-i18n="pi.title">Pi와 연결</h3>
+          <h3 data-i18n="pi.title">Pi 지갑 연결</h3>
           <span class="badge" id="piModeBadge">Pi 미연결</span>
         </div>
         <p class="pi-user" id="piUserLine" hidden></p>
@@ -531,7 +532,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <!-- One line, two truths: inside Pi Browser with a wallet the offering
              can be made now; without a wallet the same line says where to
              connect one. renderPi() swaps the key. -->
-        <p class="card-note" id="piHint" data-i18n="pi.walletPrompt">Pi Browser에서 지갑을 연결한 뒤 이용해 주세요.</p>
+        <p class="card-note" id="piHint" data-i18n="pi.walletPrompt">Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다.</p>
       </article>
 
       <article class="card solidarity-card">
@@ -718,7 +719,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     <button class="login-btn" id="piLoginBtn" type="button" data-i18n="pi.loginBtn">Pi로 로그인</button>
     <p class="login-note" data-i18n="pi.loginNote">Pi 인증 후 계정을 확인합니다.</p>
     <p class="login-hint" data-i18n="pi.loginHint">Pi Browser 또는 Pi Sandbox에서 로그인할 수 있어요.</p>
-    <p class="login-hint demo" id="piLoginDemoNote" data-i18n="pi.loginDemo" hidden>Pi Browser에서 지갑을 연결한 뒤 이용해 주세요.</p>
+    <p class="login-hint demo" id="piLoginDemoNote" data-i18n="pi.loginDemo" hidden>Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다.</p>
     <p class="login-skip" data-i18n="pi.loginSkip">로그인 없이도 앱의 모든 기능을 쓸 수 있어요.</p>
   </div>
 </div>

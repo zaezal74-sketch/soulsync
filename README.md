@@ -114,13 +114,14 @@ python3 -m http.server 4300
 | --- | --- | --- |
 | Pi Browser + 승인 서버 있음 | `SS_PI.mode === "pi"`, `paymentMode === "pi"` | `Pi.init` → `Pi.authenticate` → `Pi.createPayment` (서버 승인 후에만 기록) |
 | Pi Browser + 승인 서버 없음(정적 호스팅, `/api/pi/approve` 404·405·501, 또는 `PI_API_KEY` 미설정) | `SS_PI.mode === "pi"`, `paymentMode === "demo"` | 로그인은 실제 Pi로, 봉헌은 결제창 없이 거절: "결제 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." (기록 없음) |
-| 일반 브라우저 | `SS_PI.mode === "demo"` | 로그인·결제 불가: "Pi Browser에서 지갑을 연결한 뒤 이용해 주세요." (기록 없음) |
+| 일반 브라우저 | `SS_PI.mode === "demo"` | 로그인·결제 불가: "Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다." (기록 없음) |
 
 - **Pi SDK는 `index.html`이 모든 브라우저에서 불러옵니다**(`<script src="https://sdk.minepi.com/pi-sdk.js" async>`). 그래서 Pi Browser의 사용자 에이전트가 `PiBrowser`를 달고 있지 않아도 `window.Pi`가 있고, SDK가 늦게 도착해도 어댑터가 알아서 붙잡습니다(최대 8초 기다림). `async`라서 느린 회선·오프라인에서도 페이지를 붙잡지 않습니다.
 - **대신 `window.Pi`의 존재만으로 Pi Browser라고 단정하지 않습니다.** SDK를 모든 브라우저에서 불러오므로 그렇게 하면 PC 크롬 사용자가 12초 로그인 대기와 열리지 않는 결제창을 만나게 됩니다. `pi-adapter.js`는 Pi Browser의 흔적(`PiBrowser` UA · Pi가 주입한 SDK · Pi 호스트가 띄운 프레임/리퍼러) 중 하나가 있을 때만 실결제 모드로 들어갑니다. 흔적을 알아보지 못하는 Pi Browser 빌드라면 주소 끝에 **`?pi=1`**을 붙이면 강제로 실결제 모드가 됩니다(예: `https://soulsync-sandy.vercel.app/?pi=1`).
 - **승인 서버 확인이 먼저입니다.** `Pi.createPayment`를 열기 전에 `POST <approve endpoint>`를 `{ probe: "soulsync-capability-check" }`로 한 번 두드려 봅니다(POST만이 진짜 라우트와 정적 호스팅의 405를 구분합니다). 404·405·501, HTML 응답, 네트워크 실패면 결제창을 열지 않고 위 안내만 보여 줍니다. 봉헌 버튼을 누를 때 한 번 더(12초 여유) 확인하므로, 첫 확인이 콜드 스타트·회선 문제로 실패해도 실제 결제로 이어집니다.
 - 확인 결과는 `SS_PI.backend`(`"live" | "missing"`)와 `SS_PI.paymentMode`에 남고, 화면 배지는 `Pi 미연결` / `Pi Browser · 실결제` / `Pi Browser · 결제 확인 중`으로 구분됩니다.
 - `Pi.authenticate`가 실패하거나 **12초** 안에 응답하지 않으면(도메인 미등록, 사용자 취소, 오프라인) 그 세션은 로그인되지 않은 상태로 남고 토스트로 알려 줍니다. 대신 만들어 주는 계정은 없습니다.
+- **재방문한 파이오니어는 결제 전에 자동으로 다시 로그인합니다**(2026-12-07). Pi Browser는 방문할 때마다 `Pi.authenticate`를 새로 요구하므로, `localStorage`에 남아 있던 `@username`은 세션이 아닙니다. 그래서 `SS_PI.sessionAuthenticated`는 이번 페이지 로드에서 실제로 로그인에 성공했는지를 따로 기억하고, 봉헌·챌린지 참여를 누를 때 세션이 없으면 `Pi.createPayment`로 바로 가지 않고 `Pi.authenticate(["username", "payments"])`를 먼저 실행합니다. 성공하면 받은 핸들로 화면(상단 필·`Pi 지갑 연결` 카드)을 갱신하고 곧바로 결제창이 열리며, 실패·취소면 결제창 없이 `Pi 로그인을 시작하지 못했어요` / 취소 안내를 보여 줍니다. `연결 해제 → 다시 로그인`을 손으로 할 필요가 없습니다.
 - 승인 서버가 항상 있는 배포라면 `CONFIG.requireApprovalServer = false`로 두면 됩니다(확인 없이 항상 `Pi.createPayment`).
 
 - Pi Browser인데 SDK 태그가 없는 페이지(예: 단일 파일 미리보기)에서 열리면, 어댑터가 `https://sdk.minepi.com/pi-sdk.js`를 한 번만 동적으로 불러옵니다.

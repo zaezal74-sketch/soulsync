@@ -331,7 +331,7 @@
     "attend.beadsAria": { ko: "이번 단 10알 가운데 {n}알", en: "{n} of the ten beads in this decade", zh: "这一端十颗中的 {n} 颗", vi: "{n} trong mười hạt của chục này", ja: "この連の十珠のうち{n}珠" },
     "attend.beadToday": { ko: "오늘 받은 알", en: "today's bead", zh: "今天的一颗", vi: "hạt của hôm nay", ja: "今日の珠" },
 
-    "pi.title": { ko: "Pi와 연결", en: "Pi connection", zh: "连接 Pi", vi: "Kết nối Pi", ja: "Piとつながる" },
+    "pi.title": { ko: "Pi 지갑 연결", en: "Pi wallet connection", zh: "Pi 钱包连接", vi: "Kết nối ví Pi", ja: "Piウォレット接続" },
     "pi.sub": { ko: "기도 기록은 내 계정에, 작은 감사는 투명하게.", en: "Your prayer record stays with your account; small thanks are given openly.", zh: "祈祷记录留在我的账户，小小的感恩透明地留下。", vi: "Lời nguyện ở lại trong tài khoản của bạn; lòng biết ơn nhỏ được ghi lại minh bạch.", ja: "祈りの記録は自分のアカウントに、小さな感謝は透明に。" },
     "pi.demo": { ko: "Pi 미연결", en: "Pi not connected", zh: "未连接 Pi", vi: "Chưa kết nối Pi", ja: "Pi未接続" },
     "pi.piBrowser": { ko: "Pi Browser 감지됨", en: "Pi Browser detected", zh: "已检测到 Pi Browser", vi: "Đã nhận ra Pi Browser", ja: "Pi Browser を検出しました" },
@@ -352,9 +352,10 @@
     "pi.cancelled": { ko: "봉헌이 취소되었어요", en: "Offering cancelled", zh: "奉献已取消", vi: "Đã hủy lần dâng", ja: "ささげものを取りやめました" },
     "pi.failed": { ko: "결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.", en: "Payment did not complete. Please try again shortly.", zh: "没能完成支付。请稍后再试。", vi: "Chưa hoàn tất thanh toán. Vui lòng thử lại sau một lát.", ja: "支払いを完了できませんでした。しばらくしてからもう一度お試しください。" },
     "pi.backendMissing": { ko: "결제 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.", en: "The payment server could not be reached. Please try again in a moment.", zh: "没能连上支付服务器。请稍后再试。", vi: "Không kết nối được máy chủ thanh toán. Vui lòng thử lại sau một lát.", ja: "決済サーバーに接続できませんでした。しばらくしてからもう一度お試しください。" },
-    // No wallet, no payment: the one line a plain browser (or a signed-out Pi
-    // Browser) gets instead of a pretend offering.
-    "pi.walletPrompt": { ko: "Pi Browser에서 지갑을 연결한 뒤 이용해 주세요.", en: "Please connect your wallet in Pi Browser to use this.", zh: "请在 Pi Browser 中连接钱包后再使用。", vi: "Vui lòng kết nối ví trong Pi Browser rồi sử dụng.", ja: "Pi Browser でウォレットを接続してからご利用ください。" },
+    // No wallet, no payment. The one line a plain browser (or a signed-out Pi
+    // Browser) reads under the wallet card: connection happens as part of paying
+    // (2026-12-07), so it says when, not "go and find a button first".
+    "pi.walletPrompt": { ko: "Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다.", en: "In Pi Browser, your Pi wallet connects when you go ahead with a payment.", zh: "在 Pi Browser 里进行支付时，会连接 Pi 钱包。", vi: "Trong Pi Browser, ví Pi được kết nối khi bạn tiến hành thanh toán.", ja: "Pi Browserでお支払いのときにPiウォレットがつながります。" },
     "pi.authFailed": { ko: "Pi 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.", en: "Pi sign-in could not start. Please try again in a moment.", zh: "没能开始 Pi 登录。请稍后再试。", vi: "Không bắt đầu được đăng nhập Pi. Vui lòng thử lại sau một lát.", ja: "Piログインを開始できませんでした。しばらくしてからもう一度お試しください。" },
     "pi.needConnect": { ko: "먼저 Pi로 로그인해 주세요.", en: "Sign in with Pi first.", zh: "请先用 Pi 登录。", vi: "Vui lòng đăng nhập bằng Pi trước.", ja: "まずPiでログインしてください。" },
     "pi.recent": { ko: "최근 봉헌", en: "Recent offerings", zh: "最近的奉献", vi: "Các lần dâng gần đây", ja: "最近のささげもの" },
@@ -370,11 +371,10 @@
     "pi.resetConfirm": { ko: "저장된 기도 기록과 Pi 기록을 모두 지울까요? 되돌릴 수 없어요.", en: "Delete all saved prayer and Pi records? This cannot be undone.", zh: "要删除已保存的祈祷记录和 Pi 记录吗？无法恢复。", vi: "Xóa toàn bộ lời nguyện và dữ liệu Pi đã lưu? Không thể hoàn tác.", ja: "保存された祈りとPiの記録をすべて消しますか？元に戻せません。" },
     "pi.resetConfirmMind": { ko: "저장된 마음 기록과 Pi 기록을 모두 지울까요? 되돌릴 수 없어요.", en: "Delete all saved mind and Pi records? This cannot be undone.", zh: "要删除已保存的心情记录和 Pi 记录吗？无法恢复。", vi: "Xóa toàn bộ ghi chép cảm xúc và dữ liệu Pi đã lưu? Không thể hoàn tác.", ja: "保存された心の記録とPiの記録をすべて消しますか？元に戻せません。" },
     "pi.note": { ko: "이 프로토타입은 브라우저 로컬 저장소에만 기록해요. 실제 Pi 결제는 Pi Browser와 서버 승인 API가 있어야 해요.", en: "This prototype stores data only in your browser. Real Pi payments need Pi Browser and server approval endpoints.", zh: "这个原型只记录在浏览器本地存储里。实际 Pi 支付需要 Pi Browser 和服务器确认 API。", vi: "Nguyên mẫu này chỉ lưu trong bộ nhớ trình duyệt. Thanh toán Pi thật cần Pi Browser và API phê duyệt trên máy chủ.", ja: "このプロトタイプはブラウザのローカル保存にだけ記録します。実際のPi決済にはPi Browserとサーバー承認APIが必要です。" },
-    // Pi Browser without an approval server: the badge already says "데모", so
-    // this line says the same thing in words instead of promising a wallet.
-    // The same line when the wallet is real: the badge says "실결제" only after
-    // an approval server has answered, so the pioneer can offer at once.
-    "pi.walletReady": { ko: "Pi 지갑이 연결돼 있어 바로 응원할 수 있어요.", en: "Your Pi wallet is connected, so you can offer right away.", zh: "Pi 钱包已连接，可以直接支持。", vi: "Ví Pi đã kết nối, bạn có thể ủng hộ ngay.", ja: "Piウォレットが接続されているので、すぐに応援できます。" },
+    // Pi Browser with a wallet that can pay: same sentence, and the promise that
+    // the pioneer can go ahead right now. The badge says "실결제" only after an
+    // approval server has answered.
+    "pi.walletReady": { ko: "결제를 진행할 때 Pi 지갑이 연결됩니다. 바로 응원할 수 있어요.", en: "Your Pi wallet connects when you go ahead with a payment — you can offer right away.", zh: "进行支付时会连接 Pi 钱包，现在就可以直接支持。", vi: "Ví Pi được kết nối khi bạn tiến hành thanh toán — bạn có thể ủng hộ ngay.", ja: "お支払いのときにPiウォレットがつながります。すぐに応援できます。" },
     "pi.modeLive": { ko: "Pi Browser · 실결제", en: "Pi Browser · live", zh: "Pi Browser · 实际支付", vi: "Pi Browser · thanh toán thật", ja: "Pi Browser・実際の決済" },
     "pi.modeNoServer": { ko: "Pi Browser · 결제 확인 중", en: "Pi Browser · checking payments", zh: "Pi Browser · 正在确认支付", vi: "Pi Browser · đang kiểm tra thanh toán", ja: "Pi Browser・決済を確認中" },
     "pi.subMind": { ko: "마음의 기록은 내 계정에, 작은 응원은 투명하게.", en: "Your mind record stays with your account; small support is given openly.", zh: "心的记录留在我的账户，小小的应援透明地留下。", vi: "Ghi chép tâm trí ở lại trong tài khoản của bạn; sự ủng hộ nhỏ được ghi lại minh bạch.", ja: "心の記録は自分のアカウントに、小さな応援は透明に。" },
@@ -417,8 +417,8 @@
     "challenge.joinCancelled": { ko: "참여 결제가 취소되었어요", en: "Join payment cancelled", zh: "参加支付已取消", vi: "Đã hủy thanh toán tham gia", ja: "参加の支払いが取り消されました" },
     "challenge.joinFailed": { ko: "참여 결제를 마치지 못했어요. 잠시 후 다시 시도해 주세요.", en: "The join payment did not complete. Please try again shortly.", zh: "没能完成参加支付。请稍后再试。", vi: "Chưa hoàn tất thanh toán tham gia. Vui lòng thử lại sau một lát.", ja: "参加の支払いを完了できませんでした。しばらくしてからもう一度お試しください。" },
     "challenge.needConnect": {
-      ko: "먼저 Pi로 로그인해 주세요. 아래 'Pi와 연결'에서 한 번이면 돼요.",
-      en: "Sign in with Pi first — the Pi connection card below takes one tap.", zh: "请先用 Pi 登录。下面的「连接 Pi」卡片点一次就好。", vi: "Hãy đăng nhập bằng Pi trước — thẻ 「Kết nối Pi」 bên dưới chỉ cần một lần chạm.", ja: "まずPiでログインしてください。下の「Piとつながる」カードなら一度で済みます。"
+      ko: "먼저 Pi로 로그인해 주세요. 아래 'Pi 지갑 연결'에서 한 번이면 돼요.",
+      en: "Sign in with Pi first — the Pi wallet card below takes one tap.", zh: "请先用 Pi 登录。下面的「Pi 钱包连接」卡片点一次就好。", vi: "Hãy đăng nhập bằng Pi trước — thẻ 「Kết nối ví Pi」 bên dưới chỉ cần một lần chạm.", ja: "まずPiでログインしてください。下の「Piウォレット接続」カードなら一度で済みます。"
     },
     "challenge.checkIn": { ko: "오늘 루틴 인증하기", en: "Check in today's routine", zh: "为今天的习惯打卡", vi: "Điểm danh thói quen hôm nay", ja: "今日の習慣をチェックイン" },
     "challenge.checkInDone": { ko: "오늘 인증 완료 ✓", en: "Checked in today ✓", zh: "今天已打卡 ✓", vi: "Đã điểm danh hôm nay ✓", ja: "今日のチェックイン完了 ✓" },
@@ -473,8 +473,8 @@
       en: "You can sign in from Pi Browser or Pi Sandbox.", zh: "可以从 Pi Browser 或 Pi Sandbox 登录。", vi: "Bạn có thể đăng nhập từ Pi Browser hoặc Pi Sandbox.", ja: "Pi Browser または Pi Sandbox からログインできます。"
     },
     "pi.loginDemo": {
-      ko: "Pi Browser에서 지갑을 연결한 뒤 이용해 주세요.",
-      en: "Please connect your wallet in Pi Browser to use this.", zh: "请在 Pi Browser 中连接钱包后再使用。", vi: "Vui lòng kết nối ví trong Pi Browser rồi sử dụng.", ja: "Pi Browser でウォレットを接続してからご利用ください。"
+      ko: "Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다.",
+      en: "In Pi Browser, your Pi wallet connects when you go ahead with a payment.", zh: "在 Pi Browser 里进行支付时，会连接 Pi 钱包。", vi: "Trong Pi Browser, ví Pi được kết nối khi bạn tiến hành thanh toán.", ja: "Pi Browserでお支払いのときにPiウォレットがつながります。"
     },
     "pi.loginSkip": {
       ko: "로그인 없이도 앱의 모든 기능을 쓸 수 있어요.",

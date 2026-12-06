@@ -21,6 +21,14 @@
    static host: the approve endpoint is asked (a real POST) before any payment
    sheet opens, so a page without a server is told so plainly instead of failing
    in the middle of a payment.
+
+   A payment also needs a sign-in from *this* page load (2026-12-07). Pi Browser
+   asks for a fresh Pi.authenticate on every visit, so a @username carried in
+   localStorage is a remembered name, not a wallet session; Pi.createPayment
+   refuses one. A pioneer who returns and taps 응원하기 used to meet "결제를
+   완료하지 못했어요" and had to disconnect and sign in again by hand. Now pay()
+   signs in first when the session is missing and goes straight on to the
+   payment sheet, and the app is told the handle that answered.
    ========================================================================= */
 (function (root) {
   "use strict";
@@ -129,6 +137,14 @@
     return MISSING_STATUS.indexOf(status) !== -1;
   }
 
+  /* A refused sign-in is told apart by what Pi said: a pioneer who dismissed
+     the sheet is not the same as a domain that could not sign in. */
+  function authErrorCode(reason) {
+    return /cancel|dismiss|denied|reject/i.test(String(reason || ""))
+      ? "auth_cancelled"
+      : "auth_failed";
+  }
+
   function httpError(code, status) {
     var err = new Error(code);
     err.code = code;
@@ -201,6 +217,12 @@
     config: CONFIG,
     user: null,
     initialized: false,
+    // Did Pi.authenticate succeed during *this* page load? Only this flag — not
+    // a username remembered in localStorage — says a payment may open.
+    sessionAuthenticated: false,
+    // Called with the Pi user whenever a sign-in succeeds, including the one a
+    // payment makes for itself, so the screen can wear the live handle.
+    onUser: null,
 
     isPiBrowser: function () { return hasPiSdk() && isPiHost(); },
 
@@ -415,6 +437,11 @@
           settled = true;
           clearTimeout(timer);
           self.user = user;
+          self.sessionAuthenticated = true;
+          self.authError = null;
+          if (typeof self.onUser === "function") {
+            try { self.onUser(user); } catch (e) { /* a listener cannot fail a sign-in */ }
+          }
           resolve(user);
         }
         function fallBack(reason) {
@@ -422,7 +449,7 @@
           settled = true;
           clearTimeout(timer);
           self.authError = reason;
-          reject(httpError("auth_failed"));
+          reject(httpError(authErrorCode(reason)));
         }
 
         try {
@@ -452,6 +479,37 @@
           fallBack(err && (err.message || String(err)));
         }
       });
+    },
+
+    /**
+     * Does this page load hold a wallet session? A @username saved by an earlier
+     * visit does not count: Pi Browser asks for Pi.authenticate on every visit.
+     */
+    hasSession: function () { return !!this.sessionAuthenticated; },
+
+    /**
+     * Make sure this page load is signed in before a payment.
+     *
+     * A returning pioneer still has their @username on screen but no session
+     * this visit, so paying would otherwise meet an unauthenticated wallet. This
+     * runs Pi.authenticate once (sharing one attempt with any other caller) and
+     * resolves with the user; a refusal rejects with
+     *   auth_failed / auth_timeout / auth_cancelled
+     * so the app can say the sign-in could not start, or was cancelled.
+     * @returns {Promise<{uid:string, username:string, mode:string}>}
+     */
+    ensureSession: function () {
+      var self = this;
+      if (self.sessionAuthenticated && self.user) return Promise.resolve(self.user);
+      if (self._sessionPromise) return self._sessionPromise;
+      self._sessionPromise = self.authenticate().then(function (user) {
+        self._sessionPromise = null;
+        return user;
+      }, function (err) {
+        self._sessionPromise = null;
+        throw err;
+      });
+      return self._sessionPromise;
     },
 
     /** Real Pi payment. Only called once the approval backend has answered. */
@@ -519,6 +577,8 @@
      * There is no pretend path: a payment either runs through Pi.createPayment
      * and the server's approval, or the promise rejects with
      *   wallet_required      no Pi session here (normal browser / signed out)
+     *   auth_failed / auth_cancelled / auth_timeout
+     *                        the sign-in this payment had to make was refused
      *   backend_unavailable  Pi Browser, but no approval server answered
      *   cancelled / approve_failed / complete_failed / sdk_error
      * so the app can say what actually happened instead of writing a receipt.
@@ -553,7 +613,12 @@
           self.notice = null;
           if (self._onChange) self._onChange(self.mode);
         }
-        return self._piPay(amount, userMemo, paymentMemo, kind, metadata);
+        // Pi.createPayment needs a sign-in from this visit. Sign in first when
+        // the page does not have one yet (a returning pioneer whose @username
+        // was restored from localStorage), then pay in the same tap.
+        return self.ensureSession().then(function () {
+          return self._piPay(amount, userMemo, paymentMemo, kind, metadata);
+        });
       });
     },
 
@@ -599,6 +664,8 @@
     reset: function () {
       this.user = null;
       this.authError = null;
+      this.sessionAuthenticated = false;
+      this._sessionPromise = null;
     }
   };
 

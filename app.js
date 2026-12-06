@@ -2932,8 +2932,10 @@
         return;
       }
       var serverDown = code.indexOf("backend_unavailable") === 0 || code.indexOf("backend_missing") === 0;
-      toast(code.indexOf("cancelled") === 0 ? t("challenge.joinCancelled")
-        : (serverDown ? t("pi.backendMissing") : t("challenge.joinFailed")));
+      var cancelled = code.indexOf("cancelled") === 0 || code.indexOf("auth_cancelled") === 0;
+      toast(cancelled ? t("challenge.joinCancelled")
+        : code.indexOf("auth_") === 0 ? t("pi.authFailed")
+          : (serverDown ? t("pi.backendMissing") : t("challenge.joinFailed")));
     });
   }
 
@@ -3233,10 +3235,13 @@
         return;
       }
       var cancelled = code.indexOf("cancelled") === 0;
+      var authCancelled = code.indexOf("auth_cancelled") === 0;
+      var authFailed = code.indexOf("auth_") === 0;
       var serverDown = code.indexOf("backend_unavailable") === 0 || code.indexOf("backend_missing") === 0;
       el.piStatus.className = "pi-status is-error";
-      el.piStatus.textContent = cancelled ? t("pi.cancelled")
-        : (serverDown ? t("pi.backendMissing") : t("pi.failed"));
+      el.piStatus.textContent = (cancelled || authCancelled) ? t("pi.cancelled")
+        : authFailed ? t("pi.authFailed")
+          : (serverDown ? t("pi.backendMissing") : t("pi.failed"));
       renderPi();
     });
   }
@@ -3931,6 +3936,18 @@
       state.pi.username = null;
       save();
     }
+    // A sign-in can also happen because a payment asked for one (a returning
+    // pioneer whose @username was restored, but whose wallet session was not).
+    // The header pill and the card must then wear the handle the wallet actually
+    // answered with, not the one left over from an earlier visit.
+    window.SS_PI.onUser = function (user) {
+      if (!user || !user.username) return;
+      if (state.pi.connected && state.pi.username === user.username) return;
+      state.pi.connected = true;
+      state.pi.username = user.username;
+      save();
+      renderPi();
+    };
     window.SS_PI.init(function () {
       // The SDK can arrive a moment after start-up inside Pi Browser.
       dropImpossibleWallet();
