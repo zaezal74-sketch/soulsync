@@ -411,25 +411,29 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset;
 }
 
-/* The app's background music, in the header: a small note that lights violet
-   while the felt piano plays and drops to a grey outline, struck through, when
-   it is off. It is the fifth thing in the row (안내 · ♪ · KR · Pi 로그인), so it
-   stays a 26px square with no label: the three named pills keep their width and
-   nothing in the header wraps. */
+/* The app's background music lives on the home plate now: a small frosted
+   glass note in the top-right corner of the photograph. It left the header
+   after a signed-in phone showed the row of pills (안내 · ♪ · KR · @handle)
+   squeezing the brand name into "SoulS…"; the note is still one tap away at the
+   top of Home, and every other screen it matters on — the rosary, the 1-minute
+   prayer, a meditation — is a room the piano steps out of anyway. */
 .bgm-toggle {
   flex: 0 0 auto;
-  width: 26px; height: 26px;
+  width: 34px; height: 34px;
   display: inline-flex; align-items: center; justify-content: center;
   padding: 0;
   border-radius: 999px;
-  color: var(--violet);
-  background: var(--violet-soft);
-  border: 1px solid color-mix(in srgb, var(--violet) 22%, transparent);
+  color: var(--hero-ink, var(--violet));
+  background: rgba(255, 255, 255, .42);
+  border: 1px solid rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 6px 16px -10px rgba(46, 30, 76, .6);
   transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;
 }
 .bgm-toggle:active { transform: scale(.92); }
 .bgm-toggle svg {
-  width: 14px; height: 14px;
+  width: 15px; height: 15px;
   fill: none; stroke: currentColor; stroke-width: 1.9;
   stroke-linecap: round; stroke-linejoin: round;
 }
@@ -437,9 +441,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
    glance and not only in colour. */
 .bgm-toggle .bgm-slash { opacity: 0; transition: opacity .18s ease; }
 .bgm-toggle[aria-pressed="false"] {
-  color: color-mix(in srgb, var(--muted) 78%, transparent);
-  background: transparent;
-  border-color: color-mix(in srgb, var(--muted) 34%, transparent);
+  color: color-mix(in srgb, var(--hero-ink, var(--muted)) 52%, transparent);
+  background: rgba(255, 255, 255, .2);
+  border-color: rgba(255, 255, 255, .42);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset;
 }
 .bgm-toggle[aria-pressed="false"] .bgm-slash { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
@@ -577,6 +582,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 body[data-hero="day"] { --hero-photo: url("assets/hero-day.webp"); }
 body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
 #view-home .hero > * { position: relative; z-index: 1; }
+/* The note keeps the photograph's own 12px breathing room and the same right
+   edge the greeting text has, pinned over the picture instead of pushed into
+   the greeting's column. */
+#view-home .hero .bgm-toggle {
+  position: absolute;
+  top: 12px;
+  right: calc(var(--main-pad) + 2px);
+  z-index: 2;
+}
 #view-home .hero .date-line {
   color: var(--hero-gold);
   letter-spacing: .12em;
@@ -2392,6 +2406,14 @@ body.login-open { overflow: hidden; }
   margin-top: 11px;
   padding-top: 9px;
   border-top: 1px solid var(--line-soft);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+/* Where the note went, said once to a first-time reader: the home banner's ♫. */
+.welcome-hint {
+  margin-top: 5px;
   font-size: 10.5px;
   line-height: 1.5;
   color: var(--muted);

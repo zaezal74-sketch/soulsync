@@ -208,7 +208,7 @@
       "bgmBtn", "bgmState", "resetBtn", "focusBtn", "rosaryDone",
       "doneAgainBtn", "doneRoutineBtn", "coachThread", "coachChips", "coachInput",
       "coachSend", "streakValue", "streakUnit", "bestValue", "bestUnit", "weekGrid", "routineTodayList",
-      "challengeSummary", "challengeList", "routineFeedback", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn",
+      "challengeSummary", "challengeList", "routineFeedback", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn", "piHint",
       "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel",
       "piLoginOverlay", "piLoginCard", "piLoginClose", "piLoginBtn", "piLoginDemoNote",
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentList",
@@ -1780,10 +1780,13 @@
   }
 
   // A sitting of its own, even in silence: the reader is praying or resting,
-  // and the piano has no business under it.
+  // and the piano has no business under it. The rosary screen and the 1-minute
+  // sheet count from the moment they open — before the first bead or the first
+  // word — because the reading itself is the prayer, not the tap on start.
   function bgmSittingLive() {
-    if (minute.open && minute.running && !minute.finished) return true;
+    if (minute.open) return true;
     if (med && med.running && !med.finished) return true;
+    if (activeTab === "rosary") return true;
     return !!rosaryLive || !!auto.on;
   }
 
@@ -3016,6 +3019,15 @@
     // connectPi leaves "연결 중…" on the button; put the label back whenever the
     // layer is not connected (failed sign-in, or after disconnecting).
     if (!state.pi.connected) el.piConnectBtn.textContent = t("pi.connect");
+    if (el.piHint) {
+      // A real wallet says so; a plain browser keeps the demo note. "Live" is a
+      // Pi Browser with a payment backend; a signed-in Pi account counts too,
+      // since the pioneer can offer as soon as the sheet opens.
+      var ready = live || (state.pi.connected && window.SS_PI && window.SS_PI.mode === "pi");
+      var hintKey = ready ? "pi.walletReady" : "pi.demoHint";
+      el.piHint.setAttribute("data-i18n", hintKey);
+      el.piHint.textContent = t(hintKey);
+    }
     syncPiChrome();
 
     // amounts

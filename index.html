@@ -47,20 +47,6 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       <!-- The guide is a named pill now, not a lone ?: the welcome dialog, on
            demand, for anyone who skipped it the first time. -->
       <button class="help-btn" id="guideBtn" type="button" data-i18n="guide.label" data-i18n-aria="guide.open" aria-label="사용 안내">안내</button>
-      <!-- The app's background music: the felt piano 은아 님 gave SoulSync.
-           One small note, lit while the piano plays and struck through when it
-           is off; the label says what the next tap does. renderBgm() paints
-           aria-pressed from state.bgmEnabled, so a reader who turned it off
-           once is never surprised by it again. -->
-      <button class="bgm-toggle" id="bgmToggle" type="button" aria-pressed="true"
-              data-i18n-aria="bgm.turnOff" aria-label="배경음악 끄기" title="배경음악 끄기">
-        <svg class="bgm-note" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9.4 16.8V6.2l8.2-1.7v10.4" />
-          <ellipse cx="7.4" cy="17.2" rx="2.5" ry="2.1" transform="rotate(-18 7.4 17.2)" />
-          <ellipse cx="15.6" cy="15.4" rx="2.5" ry="2.1" transform="rotate(-18 15.6 15.4)" />
-          <line class="bgm-slash" x1="4.6" y1="19.6" x2="19.4" y2="4.4" />
-        </svg>
-      </button>
       <!-- Five ways to read the app: the button wears the current language's
            own tag, and one tap opens a white menu of native names under it.
            aria-expanded is kept in step by app.js so a screen reader hears
@@ -123,6 +109,23 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     <!-- ============================================================ HOME -->
     <section class="view is-active" id="view-home" data-view="home" aria-label="Home">
       <div class="hero">
+        <!-- The app's background music: the felt piano 은아 님 gave SoulSync.
+             It sits in the photograph's top-right corner as a small frosted
+             glass note — out of the header, where the row of pills was pushing
+             the brand name into an ellipsis on a signed-in phone. Lit while the
+             piano plays and struck through when it is off; the label says what
+             the next tap does, and renderBgm() paints aria-pressed from
+             state.bgmEnabled so a reader who turned it off once is never
+             surprised by it again. -->
+        <button class="bgm-toggle" id="bgmToggle" type="button" aria-pressed="true"
+                data-i18n-aria="bgm.turnOff" aria-label="배경음악 끄기" title="배경음악 끄기">
+          <svg class="bgm-note" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9.4 16.8V6.2l8.2-1.7v10.4" />
+            <ellipse cx="7.4" cy="17.2" rx="2.5" ry="2.1" transform="rotate(-18 7.4 17.2)" />
+            <ellipse cx="15.6" cy="15.4" rx="2.5" ry="2.1" transform="rotate(-18 15.6 15.4)" />
+            <line class="bgm-slash" x1="4.6" y1="19.6" x2="19.4" y2="4.4" />
+          </svg>
+        </button>
         <p class="date-line" id="todayLabel"></p>
         <h2 id="greeting">좋은 아침이에요</h2>
         <p class="hero-sub" data-i18n="home.question">지금 마음은 어떤가요?</p>
@@ -487,19 +490,10 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <p id="routineFeedback"></p>
       </article>
 
-      <article class="card pi-card">
-        <div class="pi-head">
-          <h3 data-i18n="pi.title">Pi와 연결</h3>
-          <span class="badge" id="piModeBadge">데모 모드</span>
-        </div>
-        <p class="pi-user" id="piUserLine" hidden></p>
-        <div class="pi-connect-row">
-          <button class="btn btn-primary btn-sm" id="piConnectBtn" type="button" data-i18n="pi.connect">Pi로 로그인</button>
-          <button class="text-link subtle" id="piLogoutBtn" type="button" data-i18n="pi.logout" hidden>연결 해제</button>
-        </div>
-        <p class="card-note" data-i18n="pi.demoHint">일반 브라우저에서는 안전한 데모 시뮬레이션으로 동작해요.</p>
-      </article>
-
+      <!-- The reader's own offering comes before the account card: what they
+           can do today first (응원), then how the wallet behind it is wired.
+           The same block was under Pi와 연결 until 2026-12-07, which read as
+           paperwork before the act. -->
       <article class="card offer-card">
         <div class="card-eyebrow" data-i18n="pi.offerTitle" data-i18n-mind="pi.offerTitleMind">감사 봉헌</div>
         <p class="offer-desc" data-i18n="pi.offerDesc" data-i18n-mind="pi.offerDescMind">마음에 남은 감사만큼 작은 Pi를 봉헌해 보세요.</p>
@@ -512,6 +506,21 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <p class="pi-status" id="piStatus" role="status"></p>
         <div class="recent-head"><span data-i18n="pi.recent" data-i18n-mind="pi.recentMind">최근 봉헌</span></div>
         <ul class="recent-list" id="piRecentList"></ul>
+      </article>
+
+      <article class="card pi-card">
+        <div class="pi-head">
+          <h3 data-i18n="pi.title">Pi와 연결</h3>
+          <span class="badge" id="piModeBadge">데모 모드</span>
+        </div>
+        <p class="pi-user" id="piUserLine" hidden></p>
+        <div class="pi-connect-row">
+          <button class="btn btn-primary btn-sm" id="piConnectBtn" type="button" data-i18n="pi.connect">Pi로 로그인</button>
+          <button class="text-link subtle" id="piLogoutBtn" type="button" data-i18n="pi.logout" hidden>연결 해제</button>
+        </div>
+        <!-- One line, two truths: a real wallet earns the ready note; a plain
+             browser keeps the demo note. renderPi() swaps the key. -->
+        <p class="card-note" id="piHint" data-i18n="pi.demoHint">일반 브라우저에서는 안전한 데모 시뮬레이션으로 동작해요.</p>
       </article>
 
       <article class="card solidarity-card">
@@ -625,6 +634,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       </ol>
     </div>
     <p class="welcome-foot" data-i18n="welcome.switchHint">고른 모드는 홈 위쪽 바에서 언제든 바꿀 수 있어요.</p>
+    <p class="welcome-hint" data-i18n="welcome.bgmHint">홈 배너 위 ♫ 버튼으로 배경음악을 켜고 끌 수 있어요.</p>
   </div>
 </div>
 

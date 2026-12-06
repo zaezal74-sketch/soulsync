@@ -50,6 +50,11 @@
       en: "Leave a short note and keep the streak going.", zh: "留下一句短话，延续连续记录。", vi: "Lưu lại một lời ngắn và giữ chuỗi ngày liên tục.", ja: "短い一言を残して、連続記録をつなげます。" },
     "welcome.switchHint": { ko: "고른 모드는 홈 위쪽 바에서 언제든 바꿀 수 있어요.",
       en: "You can change modes any time from the bar at the top of Home.", zh: "所选模式可以随时在首页上方的栏里更换。", vi: "Bạn có thể đổi chế độ bất cứ lúc nào ở thanh phía trên Trang chủ.", ja: "選んだモードはホーム上部のバーからいつでも変えられます。" },
+    /* Where the app-wide note lives now: on the home plate's photograph, not in
+       the header, so the welcome sheet tells a first-time reader where to look
+       for the music. */
+    "welcome.bgmHint": { ko: "홈 배너 위 ♫ 버튼으로 배경음악을 켜고 끌 수 있어요.",
+      en: "Use the ♫ button on the home banner to turn the background music on or off.", zh: "用首页横幅上的 ♫ 按钮可以开关背景音乐。", vi: "Dùng nút ♫ trên banner Trang chủ để bật hoặc tắt nhạc nền.", ja: "ホームバナーの ♫ ボタンでBGMをオン・オフできます。" },
     "welcome.close": { ko: "안내 닫기", en: "Close the guide", zh: "关闭说明", vi: "Đóng hướng dẫn", ja: "ガイドを閉じる" },
     /* The header's guide pill is a word now: the label and the longer name a
        screen reader hears. Both carry the visible word, so "안내" / "Guide"
@@ -364,6 +369,9 @@
     "pi.resetConfirmMind": { ko: "저장된 마음 기록과 Pi 기록을 모두 지울까요? 되돌릴 수 없어요.", en: "Delete all saved mind and Pi records? This cannot be undone.", zh: "要删除已保存的心情记录和 Pi 记录吗？无法恢复。", vi: "Xóa toàn bộ ghi chép cảm xúc và dữ liệu Pi đã lưu? Không thể hoàn tác.", ja: "保存された心の記録とPiの記録をすべて消しますか？元に戻せません。" },
     "pi.note": { ko: "이 프로토타입은 브라우저 로컬 저장소에만 기록해요. 실제 Pi 결제는 Pi Browser와 서버 승인 API가 있어야 해요.", en: "This prototype stores data only in your browser. Real Pi payments need Pi Browser and server approval endpoints.", zh: "这个原型只记录在浏览器本地存储里。实际 Pi 支付需要 Pi Browser 和服务器确认 API。", vi: "Nguyên mẫu này chỉ lưu trong bộ nhớ trình duyệt. Thanh toán Pi thật cần Pi Browser và API phê duyệt trên máy chủ.", ja: "このプロトタイプはブラウザのローカル保存にだけ記録します。実際のPi決済にはPi Browserとサーバー承認APIが必要です。" },
     "pi.demoHint": { ko: "일반 브라우저에서는 안전한 데모 시뮬레이션으로 동작해요.", en: "In a normal browser this runs as a safe demo simulation.", zh: "在普通浏览器里会以安全的演示模拟运行。", vi: "Trong trình duyệt thường, ứng dụng chạy như một mô phỏng demo an toàn.", ja: "通常のブラウザでは安全なデモとして動作します。" },
+    // The same line when the wallet is real: a signed-in Pi account (or live
+    // payments) can offer at once, so the demo sentence would be wrong there.
+    "pi.walletReady": { ko: "Pi 지갑이 연결돼 있어 바로 응원할 수 있어요.", en: "Your Pi wallet is connected, so you can offer right away.", zh: "Pi 钱包已连接，可以直接支持。", vi: "Ví Pi đã kết nối, bạn có thể ủng hộ ngay.", ja: "Piウォレットが接続されているので、すぐに応援できます。" },
     "pi.modeLive": { ko: "Pi Browser · 실결제", en: "Pi Browser · live", zh: "Pi Browser · 实际支付", vi: "Pi Browser · thanh toán thật", ja: "Pi Browser・実際の決済" },
     "pi.modeDemoPay": { ko: "Pi Browser · 데모", en: "Pi Browser · demo", zh: "Pi Browser · 演示", vi: "Pi Browser · demo", ja: "Pi Browser・デモ" },
     "pi.subMind": { ko: "마음의 기록은 내 계정에, 작은 응원은 투명하게.", en: "Your mind record stays with your account; small support is given openly.", zh: "心的记录留在我的账户，小小的应援透明地留下。", vi: "Ghi chép tâm trí ở lại trong tài khoản của bạn; sự ủng hộ nhỏ được ghi lại minh bạch.", ja: "心の記録は自分のアカウントに、小さな応援は透明に。" },
