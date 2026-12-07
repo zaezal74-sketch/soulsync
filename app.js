@@ -1675,11 +1675,23 @@
       } else {
         window.SS_ORGAN.stop();
         padWarmAt = 0;
+        bgmAfterFade(2100); // the pipes still let go for 1.8s: the piano waits
       }
     }
     // The piano makes way for the organ, or takes the room back once it has
     // let go — after the stop above, never before it.
     syncBgm();
+  }
+
+  /* A pad that has been told to stop keeps sounding for a moment while it lets
+     go, and the piano must not arrive on top of that tail. Nothing else asks
+     the room again once the fade is over, so the return is booked here. */
+  function bgmAfterFade(ms) {
+    if (bgmReturnTimer) clearTimeout(bgmReturnTimer);
+    bgmReturnTimer = setTimeout(function () {
+      bgmReturnTimer = null;
+      syncBgm();
+    }, ms);
   }
 
   // How long the words should wait for the pad. Only the organ's own opening:
@@ -1712,6 +1724,7 @@
         if (ctx) window.SS_PAD.play(ctx);
       } else {
         window.SS_PAD.stop();
+        bgmAfterFade(2700); // the pad's own 2.4s tail comes before the piano
       }
     }
     // The meditation pad owns the mind mode's sound; the piano waits.
@@ -1763,6 +1776,7 @@
   var BGM_FADE_OUT = 240;
   var BGM_FADE_IN = 200;
   var bgmFade = null;     // { timer, target } while a fade is running
+  var bgmReturnTimer = null; // the piano's return once a pad's tail is over
 
   function bgmOn() { return state.bgmEnabled !== false; }
 
