@@ -583,61 +583,67 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
   </nav>
 </div>
 
-<!-- First visit: the two ways in, as cards over the softly dimmed home, with
-     the ten-second guide under them. app.js opens this once, remembers the
-     answer in localStorage, and opens it again from the header's ? button. -->
+<!-- First visit: what the app does, in three illustrated steps, and then the
+     two ways in, as small square cards side by side. The guide comes first so
+     that a first-time reader meets "이렇게 써요" before the words 천주교 신자 —
+     a guide under the cards went unread because the mode choice read as "this
+     app is only for Catholics". app.js opens this once, remembers the answer
+     in localStorage, and opens it again from the header's ⓘ button. -->
 <div class="welcome-overlay" id="welcomeOverlay" hidden>
   <div class="welcome-panel" id="welcomePanel" role="dialog" aria-modal="true" tabindex="-1"
        aria-labelledby="welcomeTitle" aria-describedby="welcomeSub">
     <button class="welcome-close" id="welcomeClose" type="button"
             data-i18n-aria="welcome.close" aria-label="안내 닫기"><span aria-hidden="true">✕</span></button>
 
-    <p class="welcome-eyebrow" data-i18n="welcome.eyebrow">SOULSYNC 시작하기</p>
-    <h2 class="welcome-title" id="welcomeTitle" data-i18n="welcome.title">어떤 마음으로 시작할까요?</h2>
-    <p class="welcome-sub" id="welcomeSub" data-i18n="welcome.sub">편한 쪽을 고르면 그 마음에 맞춰 열어 드려요. 언제든 바꿀 수 있어요.</p>
-
-    <div class="mode-cards" id="welcomeCards" role="group" data-i18n-aria="mode.label" aria-label="모드 선택">
-      <button class="mode-card" type="button" data-welcome-mode="mind">
-        <span class="mode-card-ico" aria-hidden="true">🌿</span>
-        <span class="mode-card-text">
-          <span class="mode-card-title" data-i18n="welcome.mindTitle">모두를 위한 마음 돌봄</span>
-          <span class="mode-card-desc" data-i18n="welcome.mindDesc">감정 체크 · 1분 호흡 명상 · 마음챙김</span>
-        </span>
-        <span class="mode-card-go" aria-hidden="true">→</span>
-      </button>
-      <button class="mode-card" type="button" data-welcome-mode="catholic">
-        <span class="mode-card-ico" aria-hidden="true">✝</span>
-        <span class="mode-card-text">
-          <span class="mode-card-title" data-i18n="welcome.catholicTitle">천주교 신자 · 묵상·묵주기도</span>
-          <span class="mode-card-desc" data-i18n="welcome.catholicDesc">오늘의 말씀 · 성당 묵상 · 묵주기도 음성 안내</span>
-        </span>
-        <span class="mode-card-go" aria-hidden="true">→</span>
-      </button>
+    <!-- The sheet's own row: its title on the left, and a small language pill
+         between it and the × so a first-time reader can have the whole dialog
+         in their own language before answering it. The pill is a native select
+         wearing the current language's native name (한국어 · English · 中文 ·
+         Tiếng Việt · 日本語); app.js hands each pick to setLanguage(), so the
+         dialog and the app behind it turn together. -->
+    <div class="welcome-top">
+      <p class="welcome-eyebrow" data-i18n="welcome.eyebrow">SOULSYNC 시작하기</p>
+      <span class="welcome-lang">
+        <span class="welcome-lang-globe" aria-hidden="true">🌐</span>
+        <select class="welcome-lang-select" id="welcomeLang"
+                data-i18n-aria="common.langSwitch" aria-label="언어 선택">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="ja">日本語</option>
+        </select>
+        <span class="welcome-lang-caret" aria-hidden="true">▾</span>
+      </span>
     </div>
-    <p class="welcome-tap" data-i18n="welcome.tap">카드를 누르면 바로 시작해요</p>
 
     <div class="welcome-guide">
       <div class="guide-head">
-        <h3 data-i18n="welcome.guideTitle">이렇게 써요</h3>
-        <span class="guide-tag" data-i18n="welcome.guideTag">10초 안내</span>
+        <h2 class="guide-title" data-i18n="welcome.guideTitle">이렇게 써요</h2>
       </div>
       <ol class="guide-steps">
         <li class="guide-step">
-          <span class="guide-num" aria-hidden="true">1</span>
+          <span class="guide-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 20.1c-.42 0-.82-.15-1.13-.43C7.3 16.5 3.5 13.1 3.5 9.4 3.5 6.6 5.7 4.5 8.4 4.5c1.5 0 2.9.72 3.6 1.84.7-1.12 2.1-1.84 3.6-1.84 2.7 0 4.9 2.1 4.9 4.9 0 3.7-3.8 7.1-7.37 10.27-.31.28-.71.43-1.13.43Z"/></svg>
+          </span>
           <div class="guide-body">
             <b data-i18n="welcome.step1Title">지금 내 마음 고르기</b>
             <p data-i18n="welcome.step1Body">감정 칩을 누르면 맞춤 한마디와 추천 루틴이 와요.</p>
           </div>
         </li>
         <li class="guide-step">
-          <span class="guide-num" aria-hidden="true">2</span>
+          <span class="guide-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 10.2v3.6M8 6.8v10.4M12 4.2v15.6M16 7.8v8.4M20 10.4v3.2"/></svg>
+          </span>
           <div class="guide-body">
             <b data-i18n="welcome.step2Title">1분 호흡 · 명상 / 묵주기도 듣기</b>
             <p data-i18n="welcome.step2Body">소리와 함께 천천히 마음을 가다듬어요.</p>
           </div>
         </li>
         <li class="guide-step">
-          <span class="guide-num" aria-hidden="true">3</span>
+          <span class="guide-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="11.4" rx="3.3"/><path d="M8.7 16.4 8.1 20.6l4.5-4.2"/><path d="m9.2 10.8 1.95 1.95 3.9-4.2"/></svg>
+          </span>
           <div class="guide-body">
             <b data-i18n="welcome.step3Title">AI 코치 &amp; 하루 루틴·Pi</b>
             <p data-i18n="welcome.step3Body">짧은 대화를 남기고 스트릭을 이어가요.</p>
@@ -645,6 +651,30 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         </li>
       </ol>
     </div>
+
+    <div class="welcome-choose">
+      <h2 class="welcome-title" id="welcomeTitle" data-i18n="welcome.title">어떤 마음으로 시작할까요?</h2>
+      <p class="welcome-sub" id="welcomeSub" data-i18n="welcome.sub">편한 쪽을 고르면 그 마음에 맞춰 열어 드려요. 언제든 바꿀 수 있어요.</p>
+
+      <div class="mode-cards" id="welcomeCards" role="group" data-i18n-aria="mode.label" aria-label="모드 선택">
+        <button class="mode-card" type="button" data-welcome-mode="mind">
+          <span class="mode-card-ico" aria-hidden="true">🌿</span>
+          <span class="mode-card-text">
+            <span class="mode-card-title" data-i18n="welcome.mindTitle">모두를 위한 마음 돌봄</span>
+            <span class="mode-card-desc" data-i18n="welcome.mindDesc">감정 체크 · 1분 호흡 명상</span>
+          </span>
+        </button>
+        <button class="mode-card" type="button" data-welcome-mode="catholic">
+          <span class="mode-card-ico" aria-hidden="true">✝</span>
+          <span class="mode-card-text">
+            <span class="mode-card-title" data-i18n="welcome.catholicTitle">천주교 신자 · 묵상·묵주기도</span>
+            <span class="mode-card-desc" data-i18n="welcome.catholicDesc">오늘의 말씀 · 묵주기도</span>
+          </span>
+        </button>
+      </div>
+      <p class="welcome-tap" data-i18n="welcome.tap">카드를 누르면 바로 시작해요</p>
+    </div>
+
     <p class="welcome-foot" data-i18n="welcome.switchHint">고른 모드는 홈 위쪽 바에서 언제든 바꿀 수 있어요.</p>
     <p class="welcome-hint" id="welcomeBgmHint" data-i18n="welcome.bgmHint">홈 배너 위 ♫ 버튼으로 배경음악을 켜고 끌 수 있어요.</p>
   </div>

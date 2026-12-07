@@ -60,6 +60,31 @@
     return codes[lang] || "en-US";
   }
 
+  // Set when loadState() opened the app in the device's language because no
+  // language had been stored yet; init() writes that first answer to the save.
+  var langFromDevice = false;
+
+  /* The phone's own language, for someone who has not chosen one yet. The app
+     speaks five languages, so a first launch opens in the one the device is set
+     to — matched on the language subtag alone, so ko-KR, en-GB and zh-Hant-TW
+     all land — and anything outside those five falls back to English. A
+     language already stored with the reader's data always wins over this. */
+  function deviceLang() {
+    var asked = [];
+    try {
+      var list = window.navigator && window.navigator.languages;
+      if (list) for (var i = 0; i < list.length; i++) asked.push(list[i]);
+    } catch (err) { /* no languages list on this browser */ }
+    try {
+      if (window.navigator && window.navigator.language) asked.push(window.navigator.language);
+    } catch (err) { /* no language on this browser */ }
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j] || "").toLowerCase().split("-")[0];
+      if (D.langs.indexOf(tag) !== -1) return tag;
+    }
+    return "en";
+  }
+
   /* ------------------------------------------------------------------ state */
   function defaultState() {
     return {
@@ -94,11 +119,27 @@
     var base = defaultState();
     try {
       var raw = window.localStorage.getItem(STORE_KEY);
-      if (!raw) return base;
+      if (!raw) {
+        // The very first launch: no record at all, so the device names the
+        // language and init() writes the answer down.
+        base.lang = deviceLang();
+        langFromDevice = true;
+        return base;
+      }
       var saved = JSON.parse(raw);
-      if (!saved || typeof saved !== "object") return base;
+      if (!saved || typeof saved !== "object") {
+        base.lang = deviceLang();
+        langFromDevice = true;
+        return base;
+      }
       // shallow merge with defaults so old saves keep working
       var merged = Object.assign({}, base, saved);
+      // No language in the save (a first launch, or a record from before the
+      // language menu): the device chooses it, and it is written back at init.
+      if (D.langs.indexOf(saved.lang) === -1) {
+        merged.lang = deviceLang();
+        langFromDevice = true;
+      }
       merged.pi = Object.assign({}, base.pi, saved.pi || {});
       merged.settings = Object.assign({}, base.settings, saved.settings || {});
       merged.rosary = Object.assign({}, base.rosary, saved.rosary || {});
@@ -198,7 +239,7 @@
     [
       "phoneFrame", "langToggle", "langMenu", "langDropdown", "langToggleTag", "streakPill", "appMain", "todayLabel", "greeting",
       "bgmToggle",
-      "guideBtn", "welcomeOverlay", "welcomePanel", "welcomeClose", "welcomeCards",
+      "guideBtn", "welcomeOverlay", "welcomePanel", "welcomeClose", "welcomeLang", "welcomeCards",
       "modeBar", "modeMindBtn", "modeCatholicBtn",
       "moodChips", "moodMessage", "homeMinuteLink", "homeVerseText", "homeVerseRef",
       "homeMindLineText", "verseCheckBtn", "mindLineCheckBtn",
@@ -747,6 +788,12 @@
       for (var n = 0; n < items.length; n++) {
         items[n].setAttribute("aria-checked", items[n].getAttribute("data-lang") === lang ? "true" : "false");
       }
+    }
+    // The welcome sheet's language pill wears the same language as the header's
+    // (its options are the native names, so only the selection has to move).
+    if (el.welcomeLang) {
+      el.welcomeLang.value = lang;
+      el.welcomeLang.setAttribute("aria-label", t("common.langSwitch"));
     }
     // The account pill and the routine tab name carry state, not just copy, so
     // they are painted again after every label has been reset.
@@ -3631,6 +3678,15 @@
       });
     }
     if (el.welcomeClose) el.welcomeClose.addEventListener("click", function () { buzz(6); closeWelcome(); });
+    // The sheet's own language pill, between its title and its ×: the first
+    // screen can be read in the visitor's language before a mode is chosen, and
+    // one pick repaints the dialog and the app behind it together.
+    if (el.welcomeLang) {
+      el.welcomeLang.addEventListener("change", function () {
+        buzz(8);
+        setLanguage(el.welcomeLang.value);
+      });
+    }
     if (el.welcomeOverlay) {
       el.welcomeOverlay.addEventListener("click", function (e) {
         if (e.target === el.welcomeOverlay) closeWelcome();
@@ -4002,6 +4058,9 @@
   function init() {
     cacheEls();
     lang = state.lang;
+    // A language the device picked on this first launch becomes the reader's
+    // own answer, so a later visit opens the same way without asking again.
+    if (langFromDevice) save();
     // The old demo pioneer was never a wallet, so it never survives a load.
     if (state.pi.username === "demo_pioneer") {
       state.pi.connected = false;

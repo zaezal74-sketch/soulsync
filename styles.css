@@ -2249,7 +2249,7 @@ body.login-open { overflow: hidden; }
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 22px 19px 16px;
+  padding: 20px 18px 14px;
   border-radius: 26px;
   color: var(--ink);
   background:
@@ -2268,68 +2268,217 @@ body.login-open { overflow: hidden; }
 .welcome-panel:focus, .welcome-panel:focus-visible { outline: none; }
 @keyframes welcomeIn { from { transform: translateY(16px) scale(.985); opacity: .4; } to { transform: none; opacity: 1; } }
 
+/* The × sits on a white sheet, so its ring and its ink were the faintest marks
+   on the dialog: a 1px --line-soft hairline and a --muted glyph at 13.5px thin
+   out to a grey smudge on a phone. The ring is half a pixel heavier (1.5px) and
+   a step deeper violet, and the ✕ carries one weight up and near-ink colour, so
+   the corner reads as a button to press without becoming the loudest thing on
+   the sheet. position: absolute and the .ripple-host guard below stay as they
+   are — the corner is what keeps the tap under the finger. */
 .welcome-close {
   position: absolute; top: 10px; right: 10px;
   width: 32px; height: 32px;
   display: grid; place-items: center;
   padding: 0;
   font-size: 13.5px; line-height: 1;
-  color: var(--muted);
+  font-weight: 700;
+  color: color-mix(in srgb, var(--ink) 70%, var(--muted));
   background: rgba(255, 255, 255, .74);
-  border: 1px solid var(--line-soft);
+  border: 1.5px solid color-mix(in srgb, var(--violet) 36%, #ffffff);
   border-radius: 999px;
   transition: transform .15s ease, color .2s ease;
 }
 .welcome-close:active { transform: scale(.94); }
 
+/* The sheet's own title, above the guide: it is the largest line the dialog
+   opens with, so it takes the size and the solid ink of a heading rather than
+   the small tracked label it was. The tracking stays a little open, but less
+   than a label's, because 17px already gives the letters room. */
+/* The sheet's top row: the title it opens with on the left, the language pill
+   in the middle, and room at the right for the absolutely placed ×. The row's
+   padding keeps the title from running under the ×, and the pill stays its own
+   width so the title is the part that wraps on a longer language. */
+.welcome-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 40px;
+}
 .welcome-eyebrow {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .16em;
-  color: var(--violet-strong);
-  padding-right: 34px;
-}
-.welcome-title {
-  margin-top: 5px;
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -.02em;
-  padding-right: 30px;
-}
-.welcome-sub {
-  margin-top: 6px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--muted);
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: .06em;
+  color: #2c1f54;
 }
 
-/* Two cards, stacked on a phone; the wide-window rule further down puts them
-   side by side, where there is room for both. */
+/* The language pill: the header's violet tag as a native select, so a phone
+   opens its own language wheel and the dialog needs no menu of its own. The
+   globe and the caret are decoration over the select, which keeps the native
+   behaviour (keyboard, screen reader, one tap) intact. */
+.welcome-lang {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
+.welcome-lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1.1;
+  color: var(--violet);
+  background: var(--violet-soft);
+  border: 1px solid color-mix(in srgb, var(--violet) 22%, transparent);
+  border-radius: 999px;
+  padding: 6px 19px 6px 23px;
+  max-width: 116px;
+  cursor: pointer;
+}
+.welcome-lang-select:active { transform: scale(.97); }
+.welcome-lang-globe {
+  position: absolute; left: 7px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 10.5px; line-height: 1;
+  pointer-events: none;
+}
+.welcome-lang-caret {
+  position: absolute; right: 7px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 8px; line-height: 1;
+  color: color-mix(in srgb, var(--violet) 72%, transparent);
+  pointer-events: none;
+}
+/* ---- the ten-second guide, now the first thing the sheet says ---- */
+/* A white card of its own, so the three steps read as the point of the sheet
+   rather than as small print under the mode choice. Its type is a step larger
+   and its ink a step darker than the rest of the dialog. */
+.welcome-guide {
+  margin-top: 9px;
+  padding: 11px 12px 12px;
+  border-radius: 17px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .7));
+  border: 1px solid color-mix(in srgb, var(--violet) 15%, transparent);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .9) inset,
+    0 12px 24px -22px rgba(76, 58, 133, .8);
+}
+.guide-head {
+  display: flex; align-items: center; gap: 7px;
+  margin-bottom: 9px;
+}
+/* The guide's heading and the mode question below are the sheet's two section
+   titles, so they share one size, weight, leading and ink: 16.5px / 900 / ink.
+   A change to either one has to be made to both, or the pair stops reading as
+   a pair. */
+.guide-title { font-size: 16.5px; font-weight: 900; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
+.guide-steps { display: grid; gap: 9px; }
+.guide-step {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 9px;
+  align-items: start;
+}
+/* The step's badge: a small pastel-lavender tile with a line drawing in it,
+   one glyph per step (a heart, a breath/sound wave, a coach bubble with a
+   check), so the three steps are told apart before the words are read. */
+.guide-ico {
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  color: var(--violet-strong);
+  background: linear-gradient(180deg, #f7f1ff 0%, #e9dcfb 100%);
+  border: 1px solid color-mix(in srgb, var(--violet) 20%, transparent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .85) inset;
+}
+.guide-ico svg {
+  width: 16px; height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guide-body { min-width: 0; }
+.guide-body b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.guide-body p {
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #3b3357;
+  /* Japanese and Chinese set a closing 。 at the end of a phrase; without
+     this the guide's first line ended in a space and the 。 fell alone onto
+     the next line. */
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+/* ---- and then the question the cards answer ---- */
+.welcome-choose {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+/* Same type as .guide-title, on purpose — see the note there. */
+.welcome-title {
+  font-size: 16.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -.015em;
+  color: var(--ink);
+  padding-right: 24px;
+}
+.welcome-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+/* Two small square cards side by side, in every window: an icon above the
+   name, the name and one short line centred under it. Two columns keep the
+   choice from pushing the sheet past one phone screen. */
 .mode-cards {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  margin-top: 13px;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 6px;
 }
+/* No square any more: the pair only needs the room its icon, its name and two
+   lines of description take, so a phone shows them as two low, wide-ish cards
+   and the sheet keeps the guide readable above them. */
 .mode-card {
-  display: grid;
-  grid-template-columns: 42px 1fr 12px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  min-height: 72px;
-  padding: 11px 12px;
-  text-align: left;
+  justify-content: center;
+  min-width: 0;
+  min-height: 102px;
+  padding: 6px 7px;
+  text-align: center;
   color: var(--ink);
   background: var(--card-face);
   border: 1px solid var(--line-soft);
-  border-radius: 17px;
+  border-radius: 16px;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, .9) inset,
     0 12px 24px -22px rgba(76, 58, 133, .75);
   transition: transform .16s ease, border-color .2s ease, box-shadow .2s ease;
 }
-.mode-card:active { transform: scale(.99); }
+.mode-card:active { transform: scale(.985); }
 /* Only when the panel was opened from ? does the card that is already in use
    take a ring: a first visit has no preference to show. */
 .mode-card.is-current {
@@ -2340,10 +2489,10 @@ body.login-open { overflow: hidden; }
     0 12px 24px -22px rgba(76, 58, 133, .75);
 }
 .mode-card-ico {
-  width: 42px; height: 42px;
+  width: 26px; height: 26px;
   display: grid; place-items: center;
-  font-size: 20px; line-height: 1;
-  border-radius: 14px;
+  font-size: 14px; line-height: 1;
+  border-radius: 9px;
   background: var(--chip-on-face);
   border: 1px solid color-mix(in srgb, var(--violet) 16%, transparent);
 }
@@ -2351,108 +2500,81 @@ body.login-open { overflow: hidden; }
   background: var(--gold-tint-face);
   border-color: rgba(150, 112, 42, .22);
 }
-.mode-card-text { min-width: 0; }
+.mode-card-text { display: block; margin-top: 4px; min-width: 0; }
 .mode-card-title {
   display: block;
-  font-size: 14.5px;
+  /* Two lines of room for every card, so a one-line name still puts its
+     description on the same line as a two-line name's. */
+  min-height: 2.5em;
+  font-size: 13px;
   font-weight: 800;
-  line-height: 1.3;
+  line-height: 1.25;
   letter-spacing: -.01em;
+  /* Korean has to keep its words whole (the sheet's keep-all, inherited), so
+     a two-line name breaks only at its spaces. Japanese and Chinese have no
+     spaces at all and must break between their characters, or the words run
+     past the edge of the square — the :lang rules below give them that. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
+  text-wrap: balance;
 }
 .mode-card-desc {
   display: block;
-  margin-top: 3px;
-  font-size: 11.5px;
-  line-height: 1.45;
+  margin-top: 1px;
+  /* Two lines of room again, so the two cards' descriptions sit level. */
+  min-height: 2.6em;
+  font-size: 10.5px;
+  line-height: 1.3;
   color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
+  text-wrap: balance;
 }
-.mode-card-go {
-  font-size: 14px;
-  color: var(--violet);
-  text-align: right;
+:lang(ja) .mode-card-title, :lang(ja) .mode-card-desc,
+:lang(zh) .mode-card-title, :lang(zh) .mode-card-desc {
+  word-break: normal;
+}
+/* The same holds for the rest of the sheet: Japanese and Chinese have no
+   spaces, so the Korean keep-all leaves a whole sentence as one unbreakable
+   token and pushes its closing 。 onto a line by itself. */
+:lang(ja) .welcome-panel,
+:lang(zh) .welcome-panel {
+  word-break: normal;
+  line-break: strict;
 }
 .welcome-tap {
-  margin-top: 7px;
-  font-size: 10.5px;
+  margin-top: 5px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: .01em;
   color: var(--violet);
   text-align: center;
 }
-
-.welcome-guide {
-  margin-top: 13px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line);
-}
-.guide-head {
-  display: flex; align-items: center; gap: 7px;
-  margin-bottom: 8px;
-}
-.guide-head h3 { font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; }
-.guide-tag {
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: .02em;
-  color: var(--violet-strong);
-  background: var(--violet-soft);
-  border: 1px solid color-mix(in srgb, var(--violet) 20%, transparent);
-}
-.guide-steps { display: grid; gap: 8px; }
-.guide-step {
-  display: grid;
-  grid-template-columns: 20px 1fr;
-  gap: 9px;
-  align-items: start;
-}
-.guide-num {
-  width: 20px; height: 20px;
-  margin-top: 1px;
-  display: grid; place-items: center;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #fdfbff;
-  background: var(--satin-violet);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset;
-}
-.guide-body { min-width: 0; }
-.guide-body b {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 800;
-  line-height: 1.4;
-  letter-spacing: -.01em;
-}
-.guide-body p {
-  margin-top: 2px;
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
 .welcome-foot {
-  margin-top: 11px;
-  padding-top: 9px;
+  margin-top: 9px;
+  padding-top: 8px;
   /* The hairline above the pointers closes 12px short of the block's borrowed
      right margin, so it ends level with the dashed rule above the guide. */
   background: linear-gradient(var(--line-soft), var(--line-soft)) no-repeat 0 0 / calc(100% - 12px) 1px;
-  font-size: 11px;
-  font-weight: 500;
+  /* Both closing pointers moved up a step with the sheet's headings: 14px and
+     a heavier weight, so they are read rather than skimmed past. */
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.5;
-  color: #4b4464;
+  color: #2f274a;
   text-align: left;
 }
 /* Where the note went, said once to a first-time reader: the home banner's ♫.
    Both closing lines wear the same fuller ink, and the mark itself is set in
    violet so the eye finds it without reading the sentence twice. */
 .welcome-hint {
-  margin-top: 5px;
-  font-size: 11px;
-  font-weight: 500;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.5;
-  color: #4b4464;
+  color: #2f274a;
   text-align: left;
 }
 /* The two closing lines are a pair of pointers, so each one opens with a dot
@@ -2478,25 +2600,29 @@ body.login-open { overflow: hidden; }
 }
 .welcome-foot .hint-mark, .welcome-hint .hint-mark {
   font-weight: 800;
-  font-size: 12px;
+  /* Half a step above its line, so the ♫ does not sit small in 14px text. */
+  font-size: 14.5px;
   color: var(--violet);
 }
 
-/* A wider window gets the two cards side by side, the way a tablet or a
-   desktop dialog reads best; a phone keeps them stacked. */
+/* A wider window keeps the same two square cards, only a little larger: the
+   pair stays 420px wide and centred, so a desktop dialog shows two cards the
+   way a phone does rather than two wide panels. */
 @media (min-width: 700px) {
   .welcome-panel { max-width: 560px; padding: 24px 24px 18px; }
-  .mode-cards { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .welcome-title { font-size: 22px; }
-  .welcome-sub { font-size: 12.5px; }
-  .guide-steps { gap: 9px; }
+  .mode-cards { gap: 10px; max-width: 420px; margin: 10px auto 0; }
+  .mode-card { padding: 12px; }
+  .mode-card-ico { width: 36px; height: 36px; font-size: 19px; }
+  .mode-card-title { font-size: 14px; }
+  .mode-card-desc { font-size: 11px; }
+  .guide-steps { gap: 10px; }
 }
 
 /* A short window (a phone lying on its side) scrolls the panel rather than
    clipping the second card or the guide. */
 @media (max-height: 620px) {
   .welcome-panel { max-height: calc(100dvh - 16px); padding-top: 16px; }
-  .welcome-title { font-size: 18px; }
+  .mode-card { aspect-ratio: auto; min-height: 64px; }
 }
 
 /* “오늘의 한 줄” — the mind mode's verse card, tagged as a mindful line rather
