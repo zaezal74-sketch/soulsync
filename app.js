@@ -1761,7 +1761,7 @@
   // ends. So the piano is never cut or dropped in: it is turned down and up
   // over a moment of its own.
   var BGM_FADE_OUT = 240;
-  var BGM_FADE_IN = 520;
+  var BGM_FADE_IN = 200;
   var bgmFade = null;     // { timer, target } while a fade is running
 
   function bgmOn() { return state.bgmEnabled !== false; }
