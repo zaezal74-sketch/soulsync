@@ -2435,12 +2435,14 @@ body.login-open { overflow: hidden; }
 .welcome-foot {
   margin-top: 11px;
   padding-top: 9px;
-  border-top: 1px solid var(--line-soft);
+  /* The hairline above the pointers closes 12px short of the block's borrowed
+     right margin, so it ends level with the dashed rule above the guide. */
+  background: linear-gradient(var(--line-soft), var(--line-soft)) no-repeat 0 0 / calc(100% - 12px) 1px;
   font-size: 11px;
   font-weight: 500;
   line-height: 1.5;
   color: #4b4464;
-  text-align: center;
+  text-align: left;
 }
 /* Where the note went, said once to a first-time reader: the home banner's ♫.
    Both closing lines wear the same fuller ink, and the mark itself is set in
@@ -2451,7 +2453,28 @@ body.login-open { overflow: hidden; }
   font-weight: 500;
   line-height: 1.5;
   color: #4b4464;
-  text-align: center;
+  text-align: left;
+}
+/* The two closing lines are a pair of pointers, so each one opens with a dot
+   of its own and both begin on the same vertical line. The dot takes a 12px
+   column of its own, and the block borrows those 12px back from the panel's
+   right padding: the words keep the width they had when the lines were centred
+   and the dot sits on the sheet's left edge, level with the guide's numbers. A
+   line that wraps in any of the five languages — English, Chinese, Vietnamese
+   and Japanese are longer than the Korean — comes back under the first word,
+   never under the dot. */
+.welcome-foot, .welcome-hint {
+  margin-right: -12px;
+  padding-left: 12px;
+  text-indent: -12px;
+}
+.welcome-foot::before, .welcome-hint::before {
+  content: "•";
+  display: inline-block;
+  width: 12px;
+  text-indent: 0;
+  font-weight: 800;
+  color: var(--violet);
 }
 .welcome-foot .hint-mark, .welcome-hint .hint-mark {
   font-weight: 800;
