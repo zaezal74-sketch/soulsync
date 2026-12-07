@@ -16,6 +16,7 @@
      SS_PAD.play(ctx)          start (or keep) the pad on a running context
      SS_PAD.stop()             fade out and release the notes
      SS_PAD.isPlaying()        true while the pad is running
+     SS_PAD.isFading()         true while a fade-out is still letting go
      SS_PAD.status()           { playing, state, gain, chords } for tests
      SS_PAD.nodes()            the master GainNode, to meter the real output
      SS_PAD.renderTest(sec)    render the same graph offline (a silent check)
@@ -57,9 +58,12 @@
   var DRY = 0.58;          // some of the pad itself
   var WET = 0.5;           // and a soft room around it
 
+  var LEAD = 2;            // the next chord is laid in two seconds before its time
+
   var ctxRef = null;
   var nodes = null;
   var playing = false;
+  var fadingOut = false;   // a fade-out is under way (the notes are still sounding)
   var chordIndex = 0;
   var chordTimer = null;
   var stopTimer = null;
@@ -205,15 +209,41 @@
     });
   }
 
+  /* The next chord is laid in two seconds before it is due, not one: a phone
+     that stalls (a long frame, a timer the tab slowed down) then still has
+     room to place it on time instead of dropping it in late and leaving a
+     hole where the pad was. */
   function armNext(at, index) {
-    var delay = Math.max(40, (at - ctxRef.currentTime - 1) * 1000);
+    var delay = Math.max(40, (at - ctxRef.currentTime - LEAD) * 1000);
     chordTimer = setTimeout(function () {
       if (!playing || !nodes) return;
       prune(nodes);
-      var when = Math.max(at, ctxRef.currentTime + 0.05);
+      var now = ctxRef.currentTime;
+      var when = at;
+      if (when < now + 0.08) {
+        // More than the lead late: step onto the next slot of the same grid
+        // rather than pouring every missed chord in at once.
+        when = now + 0.08;
+        index += Math.max(0, Math.round((now - at) / STEP));
+      }
       scheduleChord(nodes, CHORDS[index % CHORDS.length], when, ATTACK);
       armNext(when + STEP, index + 1);
     }, delay);
+  }
+
+  /* Freeze a gain where it is and let the next ramp start from there. A bare
+     cancelScheduledValues() can drop the param back to the value of the last
+     event it kept, and a jump in a gain is heard as a tick — which is exactly
+     the noise a listener reports as "지직". cancelAndHoldAtTime() is the API
+     for this; the fallback reads the value it is at and pins it. */
+  function holdAt(param, now) {
+    if (param.cancelAndHoldAtTime) {
+      try { param.cancelAndHoldAtTime(now); return; } catch (e) { /* older engine */ }
+    }
+    var v = param.value;
+    if (!(v > 0)) v = 0.0001;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(v, now);
   }
 
   function play(ctx) {
@@ -228,9 +258,14 @@
 
     if (!nodes || nodes.ctx !== ctx) nodes = build(ctx);
     var now = ctx.currentTime;
+    // A fade-out that a pause began may still be running: take the pad back
+    // over from where its gain stands now, and cancel the release that would
+    // otherwise tear the notes out halfway up.
+    clearTimeout(stopTimer);
+    stopTimer = null;
+    fadingOut = false;
     var master = nodes.master;
-    master.gain.cancelScheduledValues(now);
-    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+    holdAt(master.gain, now);
     master.gain.exponentialRampToValueAtTime(VOLUME, now + FADE_IN);
 
     try {
@@ -259,37 +294,49 @@
     n.chords = [];
   }
 
+  /* Let the notes go. Called only once the master has already faded to its
+     floor: at any audible level, unhooking a sounding note is a step, and the
+     step is the click. */
+  function releaseNotes() {
+    stopTimer = null;
+    if (playing) return; // a play() took the pad back while the fade ran
+    fadingOut = false;
+    var n = nodes;
+    if (!n) return;
+    n.chords.forEach(function (g) {
+      g.oscs.forEach(function (node) {
+        if (node.stop) { try { node.stop(); } catch (e) { /* already stopped */ } }
+      });
+    });
+    silence(n);
+  }
+
   function stop() {
     clearTimeout(chordTimer);
     chordTimer = null;
-    clearTimeout(stopTimer);
-    stopTimer = null;
-    if (!playing || !nodes) {
-      playing = false;
-      silence(nodes);
+    if (!playing) {
+      // Already letting go (a pause, a finish, closing the sheet, the screen
+      // going dark): a second call must not cut that fade short. The app calls
+      // this from several places for one room change, and a cut is a click.
+      if (fadingOut) return;
+      silence(nodes); // genuinely silent already: nothing to hear
       return;
     }
     playing = false;
+    fadingOut = true;
     var ctx = nodes.ctx;
     var now = ctx.currentTime;
     var master = nodes.master;
-    master.gain.cancelScheduledValues(now);
-    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+    holdAt(master.gain, now);
     master.gain.exponentialRampToValueAtTime(0.0001, now + FADE_OUT);
-    stopTimer = setTimeout(function () {
-      if (playing) return;
-      nodes.chords.forEach(function (g) {
-        g.oscs.forEach(function (node) {
-          if (node.stop) { try { node.stop(); } catch (e) { /* already stopped */ } }
-        });
-      });
-      silence(nodes);
-    }, (FADE_OUT + 0.15) * 1000);
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(releaseNotes, (FADE_OUT + 0.15) * 1000);
   }
 
   function status() {
     return {
       playing: playing,
+      fading: fadingOut,
       state: nodes ? nodes.ctx.state : null,
       gain: nodes ? nodes.master.gain.value : 0,
       chords: nodes ? nodes.chords.length : 0
@@ -433,6 +480,7 @@
     play: play,
     stop: stop,
     isPlaying: function () { return playing; },
+    isFading: function () { return fadingOut; },
     status: status,
     nodes: function () { return nodes; },
     renderTest: renderTest

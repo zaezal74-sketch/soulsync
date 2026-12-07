@@ -1756,6 +1756,13 @@
   var BGM_SRC = "audio/bgm-felt-piano.mp3";
   var bgmAudio = null;
   var bgmUnlocked = false; // the page has had its first tap or key
+  // A stopped element stops at whatever sample the waveform is on, and that
+  // step to zero is a click — the "툭" heard right as a meditation begins or
+  // ends. So the piano is never cut or dropped in: it is turned down and up
+  // over a moment of its own.
+  var BGM_FADE_OUT = 240;
+  var BGM_FADE_IN = 520;
+  var bgmFade = null;     // { timer, target } while a fade is running
 
   function bgmOn() { return state.bgmEnabled !== false; }
 
@@ -1787,8 +1794,10 @@
       var synth = window.speechSynthesis;
       if (liveUtterance && synth && (synth.speaking || synth.pending)) return true;
     } catch (e) { /* ignore */ }
-    if (window.SS_ORGAN && window.SS_ORGAN.isPlaying()) return true;
-    if (window.SS_PAD && window.SS_PAD.isPlaying()) return true;
+    if (window.SS_ORGAN && (window.SS_ORGAN.isPlaying() ||
+        (window.SS_ORGAN.isFading && window.SS_ORGAN.isFading()))) return true;
+    if (window.SS_PAD && (window.SS_PAD.isPlaying() ||
+        (window.SS_PAD.isFading && window.SS_PAD.isFading()))) return true;
     return false;
   }
 
@@ -1815,15 +1824,64 @@
   function syncBgm() {
     if (!bgmShouldPlay()) {
       var a = bgmAudio;
-      if (a && !a.paused) { try { a.pause(); } catch (e) { /* ignore */ } }
+      if (!a || a.paused) return;
+      if (bgmFade && bgmFade.target === 0) return; // already on its way down
+      bgmRamp(0, BGM_FADE_OUT, function () {
+        if (bgmShouldPlay()) return; // the room opened again meanwhile
+        var el2 = bgmAudio;
+        if (!el2) return;
+        try { el2.pause(); } catch (e) { /* ignore */ }
+        el2.volume = 1; // ready for the next swell, silent while paused
+      });
       return;
     }
     var on = ensureBgm();
-    if (!on || !on.paused) return;
+    if (!on) return;
+    if (!on.paused) {
+      // Still sounding: a fade that was taking it down has to turn round.
+      if (bgmFade && bgmFade.target < 1) bgmRamp(1, BGM_FADE_IN, null);
+      return;
+    }
+    clearBgmFade();
+    on.volume = 0;
     try {
       var p = on.play();
       if (p && typeof p.catch === "function") p.catch(function () { /* refused */ });
+      bgmRamp(1, BGM_FADE_IN, null);
     } catch (e) { /* ignore */ }
+  }
+
+  function clearBgmFade() {
+    if (bgmFade && bgmFade.timer) clearInterval(bgmFade.timer);
+    bgmFade = null;
+  }
+
+  /* Slide the element's volume in small steps. Each step is a tiny gain move of
+     its own (a setInterval tick is far shorter than a note), so the sound bends
+     instead of breaking. */
+  function bgmRamp(to, ms, done) {
+    var a = bgmAudio;
+    if (!a) { if (done) done(); return; }
+    clearBgmFade();
+    var from = typeof a.volume === "number" ? a.volume : 1;
+    var steps = Math.max(1, Math.round(ms / 20));
+    var i = 0;
+    bgmFade = { target: to, timer: null };
+    if (from === to || ms <= 0) {
+      a.volume = to;
+      clearBgmFade();
+      if (done) done();
+      return;
+    }
+    bgmFade.timer = setInterval(function () {
+      i += 1;
+      var t = Math.min(1, i / steps);
+      try { a.volume = from + (to - from) * t; } catch (e) { /* ignore */ }
+      if (t >= 1) {
+        clearBgmFade();
+        if (done) done();
+      }
+    }, ms / steps);
   }
 
   function renderBgm() {

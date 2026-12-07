@@ -15,6 +15,7 @@
                                first (the organ leads the prayer voice)
      SS_ORGAN.stop()           fade out and release the notes
      SS_ORGAN.isPlaying()      true while the pad is running
+     SS_ORGAN.isFading()       true while a fade-out is still letting go
      SS_ORGAN.status()         { playing, state, gain } for tests / debugging
      SS_ORGAN.nodes()          the master GainNode, to meter the real output
      SS_ORGAN.renderTest(sec)  render the same graph offline (a silent check)
@@ -57,6 +58,7 @@
   var ctxRef = null;
   var nodes = null;
   var playing = false;
+  var fadingOut = false;   // a fade-out is under way (the pipes are still sounding)
   var chordIndex = 0;
   var chordTimer = null;
   var stopTimer = null;
@@ -198,24 +200,47 @@
   }
 
   function armNext(at, index) {
-    var delay = Math.max(40, (at - ctxRef.currentTime - 1) * 1000);
+    // Laid in two seconds before it is due, so a late timer on a busy phone
+    // still places the chord on time instead of leaving a hole in the air.
+    var delay = Math.max(40, (at - ctxRef.currentTime - 2) * 1000);
     chordTimer = setTimeout(function () {
       if (!playing || !nodes) return;
       prune(nodes);
-      var when = Math.max(at, ctxRef.currentTime + 0.05);
+      var now = ctxRef.currentTime;
+      var when = at;
+      if (when < now + 0.08) {
+        when = now + 0.08;
+        index += Math.max(0, Math.round((now - at) / STEP));
+      }
       scheduleChord(nodes, CHORDS[index % CHORDS.length], when, ATTACK);
       armNext(when + STEP, index + 1);
     }, delay);
+  }
+
+  /* Freeze a gain where it is and let the next move start from there: a bare
+     cancelScheduledValues() can drop it back to the last kept event's value,
+     and a jump in a gain is the tick a listener hears. */
+  function holdAt(param, now) {
+    if (param.cancelAndHoldAtTime) {
+      try { param.cancelAndHoldAtTime(now); return; } catch (e) { /* older engine */ }
+    }
+    var v = param.value;
+    if (!(v > 0)) v = 0.0001;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(v, now);
   }
 
   /* The rise into the pad. With a lead time the swell has to be audible by the
      end of it — a linear-in-dB ramp from the silence floor stays inaudible for
      most of the way, so the intro uses a sin^1.6 curve over exactly that long
      (the same shape as the preview files' organ intro). */
-  function swellUp(gain, now, secs) {
-    if (!secs) {
-      gain.cancelScheduledValues(now);
-      gain.setValueAtTime(Math.max(0.0001, gain.value), now);
+  function swellUp(gain, now, secs, resuming) {
+    holdAt(gain, now);
+    // Coming back while the fade-out is still running: the gain is already up
+    // somewhere, so the rising shape is a plain ramp from where it stands. A
+    // curve that begins at the silence floor would step down first — a dip,
+    // and a dip into a ramp is heard as a click.
+    if (!secs || resuming) {
       gain.exponentialRampToValueAtTime(VOLUME, now + FADE_IN);
       return;
     }
@@ -225,11 +250,10 @@
       var x = (i + 1) / n;
       curve[i] = Math.max(0.0001, VOLUME * Math.pow(Math.sin(x * Math.PI / 2), 1.6));
     }
-    gain.cancelScheduledValues(now);
-    gain.setValueAtTime(0.0001, now);
-    if (gain.setValueCurveAtTime) {
+    try {
+      if (!gain.setValueCurveAtTime) throw new Error("no_curve");
       gain.setValueCurveAtTime(curve, now, secs);
-    } else {
+    } catch (e) {
       gain.linearRampToValueAtTime(VOLUME, now + secs);
     }
   }
@@ -247,7 +271,13 @@
     if (!nodes || nodes.ctx !== ctx) nodes = build(ctx);
     var now = ctx.currentTime;
     var lead = intro > 0 ? Math.max(0.2, Math.min(INTRO * 2, intro)) : 0;
-    swellUp(nodes.master.gain, now, lead);
+    // Taking the pad back over while a fade-out still runs: cancel the release
+    // that would cut the pipes off halfway down, and rise from where they are.
+    clearTimeout(stopTimer);
+    stopTimer = null;
+    var resuming = fadingOut;
+    fadingOut = false;
+    swellUp(nodes.master.gain, now, lead, resuming);
 
     try {
       if (!nodes.lfosOn) {
@@ -281,34 +311,43 @@
   function stop() {
     clearTimeout(chordTimer);
     chordTimer = null;
-    clearTimeout(stopTimer);
-    stopTimer = null;
-    if (!playing || !nodes) {
-      playing = false;
+    if (!playing) {
+      // Already letting go: a second call must not cut that fade short (the
+      // app asks for the same room change from more than one place).
+      if (fadingOut) return;
       silence(nodes);
       return;
     }
     playing = false;
+    fadingOut = true;
     var ctx = nodes.ctx;
     var now = ctx.currentTime;
     var master = nodes.master;
-    master.gain.cancelScheduledValues(now);
-    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+    holdAt(master.gain, now);
     master.gain.exponentialRampToValueAtTime(0.0001, now + FADE_OUT);
-    stopTimer = setTimeout(function () {
-      if (playing) return;
-      nodes.chords.forEach(function (g) {
-        g.oscs.forEach(function (node) {
-          if (node.stop) { try { node.stop(); } catch (e) { /* already stopped */ } }
-        });
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(releaseNotes, (FADE_OUT + 0.15) * 1000);
+  }
+
+  /* Only with the master at its floor may the pipes be stopped and unhooked. */
+  function releaseNotes() {
+    stopTimer = null;
+    if (playing) return;
+    fadingOut = false;
+    var n = nodes;
+    if (!n) return;
+    n.chords.forEach(function (g) {
+      g.oscs.forEach(function (node) {
+        if (node.stop) { try { node.stop(); } catch (e) { /* already stopped */ } }
       });
-      silence(nodes);
-    }, (FADE_OUT + 0.15) * 1000);
+    });
+    silence(n);
   }
 
   function status() {
     return {
       playing: playing,
+      fading: fadingOut,
       state: nodes ? nodes.ctx.state : null,
       gain: nodes ? nodes.master.gain.value : 0,
       chords: nodes ? nodes.chords.length : 0
@@ -362,6 +401,7 @@
     play: play,
     stop: stop,
     isPlaying: function () { return playing; },
+    isFading: function () { return fadingOut; },
     status: status,
     nodes: function () { return nodes; },
     renderTest: renderTest
