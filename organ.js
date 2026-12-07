@@ -217,17 +217,22 @@
     }, delay);
   }
 
-  /* Freeze a gain where it is and let the next move start from there: a bare
-     cancelScheduledValues() can drop it back to the last kept event's value,
-     and a jump in a gain is the tick a listener hears. */
-  function holdAt(param, now) {
-    if (param.cancelAndHoldAtTime) {
-      try { param.cancelAndHoldAtTime(now); return; } catch (e) { /* older engine */ }
-    }
-    var v = param.value;
-    if (!(v > 0)) v = 0.0001;
-    param.cancelScheduledValues(now);
-    param.setValueAtTime(v, now);
+  /* Freeze a gain where it is and let the next move start from there. A ramp
+     is drawn from the previous event on the param's own timeline: cancel alone
+     leaves it anchored in the past, and the value drops to what that old
+     anchor gives (measured in Chrome: 0.2 fell to 0.006 in one sample). That
+     step is the tick a listener hears. So the master's schedule is kept here
+     and every rise or fall starts from the level it is actually at. */
+  var gFrom = 0.0001, gTo = 0.0001, gAt = 0, gSpan = 0, gCurve = false;
+
+  function masterNow(now) {
+    if (gSpan <= 0) return gTo;
+    var k = (now - gAt) / gSpan;
+    if (k >= 1) return gTo;
+    if (k <= 0) return gFrom;
+    if (gCurve) return Math.max(0.0001, VOLUME * Math.pow(Math.sin(k * Math.PI / 2), 1.6));
+    if (gFrom > 0 && gTo > 0) return gFrom * Math.pow(gTo / gFrom, k);
+    return gFrom + (gTo - gFrom) * k;
   }
 
   /* The rise into the pad. With a lead time the swell has to be audible by the
@@ -235,13 +240,16 @@
      most of the way, so the intro uses a sin^1.6 curve over exactly that long
      (the same shape as the preview files' organ intro). */
   function swellUp(gain, now, secs, resuming) {
-    holdAt(gain, now);
+    var from = Math.max(0.0001, masterNow(now));
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(from, now);
     // Coming back while the fade-out is still running: the gain is already up
     // somewhere, so the rising shape is a plain ramp from where it stands. A
     // curve that begins at the silence floor would step down first — a dip,
     // and a dip into a ramp is heard as a click.
     if (!secs || resuming) {
       gain.exponentialRampToValueAtTime(VOLUME, now + FADE_IN);
+      gFrom = from; gTo = VOLUME; gAt = now; gSpan = FADE_IN; gCurve = false;
       return;
     }
     var n = 48;
@@ -253,8 +261,10 @@
     try {
       if (!gain.setValueCurveAtTime) throw new Error("no_curve");
       gain.setValueCurveAtTime(curve, now, secs);
+      gFrom = from; gTo = VOLUME; gAt = now; gSpan = secs; gCurve = true;
     } catch (e) {
       gain.linearRampToValueAtTime(VOLUME, now + secs);
+      gFrom = from; gTo = VOLUME; gAt = now; gSpan = secs; gCurve = false;
     }
   }
 
@@ -268,7 +278,10 @@
     }
     if (playing) return true;
 
-    if (!nodes || nodes.ctx !== ctx) nodes = build(ctx);
+    if (!nodes || nodes.ctx !== ctx) {
+      nodes = build(ctx);
+      gFrom = 0.0001; gTo = 0.0001; gAt = 0; gSpan = 0; gCurve = false;
+    }
     var now = ctx.currentTime;
     var lead = intro > 0 ? Math.max(0.2, Math.min(INTRO * 2, intro)) : 0;
     // Taking the pad back over while a fade-out still runs: cancel the release
@@ -322,9 +335,11 @@
     fadingOut = true;
     var ctx = nodes.ctx;
     var now = ctx.currentTime;
-    var master = nodes.master;
-    holdAt(master.gain, now);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + FADE_OUT);
+    var from = Math.max(0.0001, masterNow(now));
+    nodes.master.gain.cancelScheduledValues(now);
+    nodes.master.gain.setValueAtTime(from, now);
+    nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + FADE_OUT);
+    gFrom = from; gTo = 0.0001; gAt = now; gSpan = FADE_OUT; gCurve = false;
     clearTimeout(stopTimer);
     stopTimer = setTimeout(releaseNotes, (FADE_OUT + 0.15) * 1000);
   }

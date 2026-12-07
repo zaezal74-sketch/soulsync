@@ -231,19 +231,31 @@
     }, delay);
   }
 
-  /* Freeze a gain where it is and let the next ramp start from there. A bare
-     cancelScheduledValues() can drop the param back to the value of the last
-     event it kept, and a jump in a gain is heard as a tick — which is exactly
-     the noise a listener reports as "지직". cancelAndHoldAtTime() is the API
-     for this; the fallback reads the value it is at and pins it. */
-  function holdAt(param, now) {
-    if (param.cancelAndHoldAtTime) {
-      try { param.cancelAndHoldAtTime(now); return; } catch (e) { /* older engine */ }
-    }
-    var v = param.value;
-    if (!(v > 0)) v = 0.0001;
+  /* Freeze a gain where it is and let the next ramp start from there.
+     A ramp is drawn from the previous event on the param's own timeline, so a
+     bare cancel leaves the curve anchored in the past and the value drops to
+     whatever that old anchor gives — measured in Chrome, a gain of 0.2 fell to
+     0.006 in one sample. That step is the noise a listener calls "지직". So the
+     master's schedule is kept here, and every fade starts from the exact level
+     it is at right now, pinned with an event of its own. */
+  var gFrom = 0.0001, gTo = 0.0001, gAt = 0, gSpan = 0;
+
+  function masterNow(now) {
+    if (gSpan <= 0) return gTo;
+    var k = (now - gAt) / gSpan;
+    if (k >= 1) return gTo;
+    if (k <= 0) return gFrom;
+    if (gFrom > 0 && gTo > 0) return gFrom * Math.pow(gTo / gFrom, k);
+    return gFrom + (gTo - gFrom) * k;
+  }
+
+  function rampMaster(param, to, now, secs) {
+    var from = Math.max(0.0001, masterNow(now));
     param.cancelScheduledValues(now);
-    param.setValueAtTime(v, now);
+    param.setValueAtTime(from, now);
+    param.exponentialRampToValueAtTime(Math.max(0.0001, to), now + secs);
+    gFrom = from; gTo = Math.max(0.0001, to); gAt = now; gSpan = secs;
+    return from;
   }
 
   function play(ctx) {
@@ -256,7 +268,10 @@
     }
     if (playing) return true;
 
-    if (!nodes || nodes.ctx !== ctx) nodes = build(ctx);
+    if (!nodes || nodes.ctx !== ctx) {
+      nodes = build(ctx);
+      gFrom = 0.0001; gTo = 0.0001; gAt = 0; gSpan = 0; // a fresh master starts silent
+    }
     var now = ctx.currentTime;
     // A fade-out that a pause began may still be running: take the pad back
     // over from where its gain stands now, and cancel the release that would
@@ -264,9 +279,7 @@
     clearTimeout(stopTimer);
     stopTimer = null;
     fadingOut = false;
-    var master = nodes.master;
-    holdAt(master.gain, now);
-    master.gain.exponentialRampToValueAtTime(VOLUME, now + FADE_IN);
+    rampMaster(nodes.master.gain, VOLUME, now, FADE_IN);
 
     try {
       if (!nodes.lfosOn) {
@@ -326,9 +339,7 @@
     fadingOut = true;
     var ctx = nodes.ctx;
     var now = ctx.currentTime;
-    var master = nodes.master;
-    holdAt(master.gain, now);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + FADE_OUT);
+    rampMaster(nodes.master.gain, 0.0001, now, FADE_OUT);
     clearTimeout(stopTimer);
     stopTimer = setTimeout(releaseNotes, (FADE_OUT + 0.15) * 1000);
   }
