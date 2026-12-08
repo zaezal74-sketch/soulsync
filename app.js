@@ -246,7 +246,7 @@
   function cacheEls() {
     [
       "phoneFrame", "langToggle", "langMenu", "langDropdown", "langToggleTag", "streakPill", "appMain", "todayLabel", "greeting",
-      "bgmToggle", "bgmName", "musicStage", "musicPlayBtn", "musicTrack", "musicFill", "musicThumb",
+      "bgmToggle", "bgmName", "bgmMarquee", "bgmTrack", "bgmNameEcho", "musicStage", "musicPlayBtn", "musicTrack", "musicFill", "musicThumb",
       "musicElapsed", "musicTotal", "musicTitle", "musicList",
       "guideBtn", "welcomeOverlay", "welcomePanel", "welcomeClose", "welcomeLang", "welcomeCards",
       "modeBar", "modeMindBtn", "modeCatholicBtn",
@@ -1852,6 +1852,14 @@
 
   function bgmOn() { return state.bgmEnabled !== false; }
 
+  // Is the piano sounding at this moment? Not "the reader left it on": a
+  // prayer, a meditation, the rosary or a dark screen holds it back, and the
+  // credit on the home plate must lie still through all of them. The element
+  // is the truth — it is paused whenever the song is not allowed to play.
+  function bgmSounding() {
+    return bgmOn() && !!bgmAudio && !bgmAudio.paused;
+  }
+
   // The track the reader chose last, kept with the rest of their choices so the
   // app opens on the song they left, not always on the first one.
   function bgmTrackIndex() {
@@ -1889,6 +1897,10 @@
     // its bar and its ▶/❚❚ follow the one source of truth.
     ["timeupdate", "durationchange", "loadedmetadata", "play", "pause", "ended", "seeked"]
       .forEach(function (ev) { try { a.addEventListener(ev, renderMusic); } catch (e) { /* ignore */ } });
+    // The credit flows only while the song really sounds, so the two moments
+    // it starts and stops are the moments the flow is decided.
+    ["play", "pause", "ended"]
+      .forEach(function (ev) { try { a.addEventListener(ev, syncBgmMarquee); } catch (e) { /* ignore */ } });
     ["loadedmetadata", "canplay", "canplaythrough"]
       .forEach(function (ev) { try { a.addEventListener(ev, applyBgmSeek); } catch (e) { /* ignore */ } });
     // The playlist plays on: a track that reaches its end hands the room to the
@@ -2056,6 +2068,32 @@
       el.bgmToggle.setAttribute("title", label);
     }
     renderMusic();
+    syncBgmMarquee();
+  }
+
+  /* The credit on the home plate flows while the song plays — the way a
+     player's title moves sideways on a phone — and rests the moment it stops.
+     Only a line longer than its window moves: in a language whose title fits,
+     a scroll would be motion for its own sake. The measuring is done in the
+     resting shape, where the pill clips the line to its window, so scrollWidth
+     is the whole title and clientWidth is the part of it that shows. */
+  function syncBgmMarquee() {
+    var btn = el.bgmToggle, view = el.bgmMarquee, first = el.bgmName;
+    if (!btn || !view || !first) return;
+    var still = false;
+    try {
+      still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) { still = false; }
+    // The resting shape first: reading scrollWidth lays the pill out again, so
+    // the two numbers below belong to the same state.
+    btn.classList.remove("is-marquee");
+    var whole = first.scrollWidth, shown = first.clientWidth;
+    if (!(bgmSounding() && !still && shown > 0 && whole > shown + 1)) return;
+    // A calm pace: the whole line and its breath go by in about nine seconds,
+    // and the longest title takes no longer than eleven.
+    var period = Math.min(11, Math.max(8, (whole + 22) / 16));
+    btn.style.setProperty("--bgm-flow-dur", period.toFixed(2) + "s");
+    btn.classList.add("is-marquee");
   }
 
   /* ------------------------------------------------------- BGM 듣기 screen */
@@ -2088,7 +2126,15 @@
     var title = t(track.titleKey);
     if (el.musicTitle && el.musicTitle.textContent !== title) el.musicTitle.textContent = title;
     var credit = bgmCredit();
-    if (el.bgmName && el.bgmName.textContent !== credit) el.bgmName.textContent = credit;
+    if (el.bgmName && el.bgmName.textContent !== credit) {
+      // Both copies of the line move together: the one showing, and the one
+      // waiting its turn at the right of the track.
+      el.bgmName.textContent = credit;
+      if (el.bgmNameEcho) el.bgmNameEcho.textContent = credit;
+      // New copy, new length: the window is measured again, and only a line
+      // that still does not fit goes on flowing.
+      syncBgmMarquee();
+    }
     if (el.musicElapsed) el.musicElapsed.textContent = clockText(p.pos);
     if (el.musicTotal) el.musicTotal.textContent = clockText(p.dur);
     var pct = p.dur > 0 ? Math.min(100, (p.pos / p.dur) * 100) : 0;
@@ -3624,6 +3670,9 @@
     // A new screen may be a room the piano may or may not enter: leaving the
     // prayer frees it, entering the rosary gives it back to the prayer.
     syncBgm();
+    // And the home plate's credit was measured while it was off screen: back
+    // home, it is laid out again and flows again if the song is playing.
+    syncBgmMarquee();
   }
 
   /* ------------------------------------------------------------------ mode */
@@ -4052,6 +4101,9 @@
     el.voiceBtn.addEventListener("click", toggleVoice);
     el.bgmBtn.addEventListener("click", toggleAmbient);
     if (el.bgmToggle) el.bgmToggle.addEventListener("click", toggleBgm);
+    // A phone turned or a window resized gives the credit a new window to fit
+    // into: measured again, it flows or rests by what now fits.
+    window.addEventListener("resize", syncBgmMarquee);
     // The BGM 듣기 screen speaks through the same switch and the same element:
     // ▶ starts (or resumes) the song at once, ❚❚ pauses it and keeps the place,
     // and a touch on the bar moves through the track.

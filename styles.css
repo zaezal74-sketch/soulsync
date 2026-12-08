@@ -439,8 +439,50 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;
 }
 .bgm-toggle:active { transform: scale(.96); }
+/* The credit's window: one small, fixed width in every language, so the tag
+   never grows into the photograph's middle and never changes size as the
+   playlist moves. Resting, the line is clipped there with an ellipsis. */
+.bgm-toggle .bgm-marquee {
+  display: block;
+  min-width: 0;
+  max-width: 104px;
+  overflow: hidden;
+}
+.bgm-toggle .bgm-track { display: block; max-width: 100%; }
 .bgm-toggle .bgm-name {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.bgm-toggle .bgm-name-echo { display: none; }
+/* Playing, and the line longer than its window: the two copies of the credit
+   flow leftwards as one track, at the calm pace app.js sets from the line's
+   own length. The right edge is softened, so the copy coming in arrives like a
+   breath rather than a cut. This is the only state that moves; paused, off, or
+   with motion turned down, the credit rests where it can be read. */
+.bgm-toggle.is-marquee .bgm-marquee {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 12px), transparent 100%);
+}
+.bgm-toggle.is-marquee .bgm-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.2em;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  will-change: transform;
+  animation: bgm-flow var(--bgm-flow-dur, 9s) linear infinite;
+}
+.bgm-toggle.is-marquee .bgm-name { overflow: visible; text-overflow: clip; }
+.bgm-toggle.is-marquee .bgm-name-echo { display: block; }
+/* Half the track is one copy, so -50% lands the second copy exactly where the
+   first stood; the extra 1.1em is half of the 2.2em gap it crossed. The line
+   holds its first moment — the title's beginning is worth a breath — then goes. */
+@keyframes bgm-flow {
+  0%, 14% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(calc(-50% - 1.1em), 0, 0); }
 }
 .bgm-toggle svg {
   flex: 0 0 auto;
@@ -464,6 +506,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .bgm-toggle[aria-pressed="false"] .bgm-slash { opacity: 1; stroke: #f6cf8a; }
 @media (prefers-reduced-motion: reduce) {
   .bgm-toggle, .bgm-toggle .bgm-slash { transition: none; }
+  .bgm-toggle .bgm-track { animation: none !important; }
 }
 
 /* ------------------------------------------------------------------- views */

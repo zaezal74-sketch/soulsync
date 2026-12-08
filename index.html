@@ -135,7 +135,18 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
             <ellipse cx="15.6" cy="15.4" rx="2.5" ry="2.1" transform="rotate(-18 15.6 15.4)" />
             <line class="bgm-slash" x1="4.6" y1="19.6" x2="19.4" y2="4.4" />
           </svg>
-          <span class="bgm-name" id="bgmName">새로운 곳으로의 탈출 by 므나</span>
+          <!-- The credit lives in a little window of its own: the same line
+               twice, a breath apart, so the copy sliding out on the left is
+               followed by the one coming in on the right. The window is
+               narrower than the longest title, so the tag keeps one small size
+               in all five languages; the flow itself belongs to app.js and runs
+               only while the piano is really sounding. -->
+          <span class="bgm-marquee" id="bgmMarquee">
+            <span class="bgm-track" id="bgmTrack">
+              <span class="bgm-name" id="bgmName">새로운 곳으로의 탈출 by 므나</span>
+              <span class="bgm-name bgm-name-echo" id="bgmNameEcho" aria-hidden="true">새로운 곳으로의 탈출 by 므나</span>
+            </span>
+          </span>
         </button>
         <p class="date-line" id="todayLabel"></p>
         <h2 id="greeting">좋은 아침이에요</h2>
