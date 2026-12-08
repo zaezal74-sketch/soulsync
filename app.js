@@ -2882,6 +2882,10 @@
   /* ----------------------------------------------------------------- COACH */
   function renderCoach() {
     el.coachThread.innerHTML = "";
+    // Nothing said yet: the invitation centres in the room (styles.css
+    // .coach-thread.is-empty); once words arrive the thread packs them from the
+    // top and the input row follows the last card.
+    el.coachThread.classList.toggle("is-empty", !state.coach.length);
     if (!state.coach.length) {
       var empty = document.createElement("p");
       empty.className = "thread-empty";
@@ -2950,6 +2954,7 @@
       c.setAttribute("data-chip", label);
       el.coachChips.appendChild(c);
     });
+    resizeCoachInput();
     scrollThread();
   }
 
@@ -2972,11 +2977,63 @@
     });
   }
 
+  /* --------------------------------------------- coach · the soft keyboard */
+  /* A phone keyboard is painted over the page, not squeezed into it: the coach
+     keeps its column at the full screen height, so the input box sat under the
+     keys exactly when a heart was writing. The visual viewport is the window
+     the keys leave behind — how much shorter it is than the layout viewport is
+     the keyboard, and while the coach is on screen that much height comes off
+     the column (styles.css .is-keyboard). The thread, not the input row, gives
+     up the room. Under ~120px it is the browser's own toolbar moving, not a
+     keyboard, and nothing is taken away. */
+  function keyboardInset() {
+    var vv = window.visualViewport;
+    if (!vv) return 0;
+    var gap = Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0));
+    return gap > 120 ? gap : 0;
+  }
+
+  function syncKeyboardInset() {
+    if (!el.appMain) return;
+    var inset = activeTab === "coach" ? keyboardInset() : 0;
+    el.appMain.style.setProperty("--kb-h", inset + "px");
+    var was = el.appMain.classList.contains("is-keyboard");
+    if ((inset > 0) !== was) el.appMain.classList.toggle("is-keyboard", inset > 0);
+    // The newest reply is what a heart wants in sight while it types.
+    if (inset > 0) scrollThread();
+  }
+
+  // The visual viewport fires on every scroll as the page settles under the
+  // keys; one pass per frame is plenty for a padding it is the only writer of.
+  var keyboardFrame = 0;
+  function scheduleKeyboardInset() {
+    if (keyboardFrame) return;
+    keyboardFrame = requestAnimationFrame(function () {
+      keyboardFrame = 0;
+      syncKeyboardInset();
+    });
+  }
+
+  /* The box starts three lines tall (styles.css .composer textarea); as the
+     sentence grows it follows the words a line at a time, and once it reaches
+     the CSS ceiling it keeps the rest inside its own scroll so the input row
+     never eats the thread. */
+  function resizeCoachInput() {
+    var input = el.coachInput;
+    if (!input) return;
+    input.style.height = "auto";
+    var ceiling = parseFloat(window.getComputedStyle(input).maxHeight);
+    var next = input.scrollHeight;
+    if (!isNaN(ceiling) && ceiling > 0 && next > ceiling) next = ceiling;
+    input.style.height = next + "px";
+  }
+
   function sendCoach(text) {
     var msg = String(text || "").trim();
     if (!msg) return;
     state.coach.push({ role: "user", text: msg });
     el.coachInput.value = "";
+    resizeCoachInput();
     save();
     // A message to the coach is today's 감사·감정 기록: the mind-care routine's
     // third tick fills itself in, silently, while a manual tick still works.
@@ -3657,6 +3714,8 @@
       if (on) flash(tabs[j], "is-just-set", 420);
     }
     el.appMain.classList.toggle("is-coach", name === "coach");
+    // A keyboard still up from another screen's box has nothing to do here.
+    syncKeyboardInset();
     el.appMain.scrollTop = 0;
     el.coachThread.scrollTop = 0;
     if (name === "routine") {
@@ -4185,10 +4244,19 @@
         sendCoach(el.coachInput.value);
       }
     });
+    // The keyboard opens a frame or two after the caret lands, and closes the
+    // same way; the visual viewport says when, on both counts.
+    el.coachInput.addEventListener("focus", syncKeyboardInset);
+    el.coachInput.addEventListener("blur", syncKeyboardInset);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", scheduleKeyboardInset);
+      window.visualViewport.addEventListener("scroll", scheduleKeyboardInset);
+    }
     el.coachChips.addEventListener("click", function (e) {
       var chip = e.target.closest("[data-chip]");
       if (chip) sendCoach(chip.getAttribute("data-chip"));
     });
+    el.coachInput.addEventListener("input", resizeCoachInput);
     el.coachThread.addEventListener("click", function (e) {
       var medBtn = e.target.closest("[data-medit]");
       if (medBtn) {

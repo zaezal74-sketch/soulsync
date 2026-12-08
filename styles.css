@@ -1344,28 +1344,55 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .done-actions { display: grid; gap: 8px; margin-top: 15px; }
 
 /* ------------------------------------------------------------------- coach */
+/* The coach is the one screen a heart types on, so its column is tuned to leave
+   the thread as much room as the replies allow: the guidance line, the seven
+   chips and the reply card all sit a step tighter than the rest of the app, so a
+   reply fits whole above the input box on a 390×844 phone. */
+#view-coach .view-head { margin: 0 0 9px; }
+#view-coach .view-head h2 { font-size: 21px; }
+#view-coach .view-sub { margin-top: 3px; font-size: 12px; }
 .coach-thread { display: grid; gap: 10px; margin-bottom: 14px; min-height: 120px; }
+/* The coach column reads top-down and nothing floats: the thread takes only the
+   height its own words need (flex-basis auto, shrinkable), so it starts right
+   under the chips, the reply card ends it, and the input row sits one small gap
+   below — the open air of a short conversation stays at the foot of the screen
+   instead of being opened up in the middle. Only when the words grow taller
+   than the room left does the thread take the rest and scroll; the input row
+   still keeps its seat under it. */
 #view-coach .coach-thread {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 0 1 auto;
+  gap: 8px;
+  align-content: start;
+  min-height: 0;   /* it may give up all its height before the input row does */
+  /* No bottom margin: the 4px here plus the input row's own 6px is the one
+     small breath between the last card and the box, about 10px. */
+  margin-bottom: 0;
+  padding-bottom: 4px;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding-bottom: 4px;
 }
 #view-coach .coach-thread::-webkit-scrollbar { display: none; }
+/* On a screen with nothing said yet there is no conversation to pack from the
+   top: the invitation takes the room it is given and sits in the middle of it,
+   with the input row keeping its place at the foot of the screen — a first
+   visit balanced, not a card hanging under the chips over empty air. */
+#view-coach .coach-thread.is-empty {
+  flex: 1 1 auto;
+  align-content: center;
+}
 .thread-empty {
   align-self: center;
   margin: 0 2px;
-  padding: 26px 22px 24px;
+  padding: 18px 18px 16px;
   border-radius: 20px;
   background: var(--card-face);
   border: 1px solid var(--card-edge);
   box-shadow: var(--card-shadow);
   font-family: var(--font-serif);
-  font-size: 14.5px; line-height: 1.95; letter-spacing: -.005em;
+  font-size: 13.5px; line-height: 1.8; letter-spacing: -.005em;
   color: var(--ink-2);
   text-align: center;
   word-break: keep-all; overflow-wrap: break-word;
@@ -1379,7 +1406,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   display: block;
   width: 16px;
   height: 16px;
-  margin: 0 auto 10px;
+  margin: 0 auto 7px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M9 1h2v7h6v2h-6v9H9v-9H3V8h6z' fill='%23875c1d'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
   opacity: .85;
 }
@@ -1402,38 +1429,38 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .coach-reply {
   justify-self: start;
   width: 100%;
-  padding: 16px;
+  padding: 12px 13px 11px;
   border-radius: 20px 20px 20px 6px;
   background: var(--card-face);
   border: 1px solid var(--card-edge);
   box-shadow: var(--card-shadow);
   animation: rise .3s ease both;
 }
-.coach-reply .empathy { font-size: 14.5px; line-height: 1.75; color: var(--ink-2); word-break: keep-all; overflow-wrap: break-word; }
+.coach-reply .empathy { font-size: 13.5px; line-height: 1.62; color: var(--ink-2); word-break: keep-all; overflow-wrap: break-word; }
 .coach-reply .section-label {
-  font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--gold); margin: 14px 0 6px;
+  font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--gold); margin: 10px 0 5px;
 }
 .action-box {
-  padding: 11px 13px;
+  padding: 9px 11px;
   border-radius: 13px;
   background: var(--violet-soft);
-  font-size: 13px; line-height: 1.65; color: var(--violet-strong);
+  font-size: 12.5px; line-height: 1.55; color: var(--violet-strong);
   word-break: keep-all; overflow-wrap: break-word;
 }
 .verse-box {
-  padding: 12px 13px;
+  padding: 10px 11px;
   border-radius: 13px;
   background: var(--surface-2);
   border-left: 3px solid var(--gold);
 }
-.verse-box .v-text { font-family: var(--font-serif); font-size: 13.5px; line-height: 1.75; font-weight: 600; color: var(--scripture-ink); word-break: keep-all; overflow-wrap: break-word; }
-.verse-box .v-ref { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 6px; }
-.reply-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; flex-wrap: wrap; }
-.reply-actions .btn { min-height: 42px; font-size: 13px; border-radius: 12px; padding: 0 14px; }
+.verse-box .v-text { font-family: var(--font-serif); font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--scripture-ink); word-break: keep-all; overflow-wrap: break-word; }
+.verse-box .v-ref { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+.reply-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.reply-actions .btn { min-height: 38px; font-size: 12.5px; border-radius: 12px; padding: 0 12px; }
 .reply-mystery { font-size: 11px; color: var(--muted); line-height: 1.5; }
 
-.typing { display: inline-flex; gap: 4px; align-items: center; padding: 14px 16px; }
+.typing { display: inline-flex; gap: 4px; align-items: center; padding: 10px 14px; }
 .typing span {
   width: 6px; height: 6px; border-radius: 50%; background: var(--muted);
   animation: blink 1.2s infinite ease-in-out;
@@ -1450,8 +1477,8 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
-  padding: 0 0 12px;
+  gap: 5px;
+  padding: 0 0 9px;
 }
 #view-coach .coach-chips {
   flex: 0 0 auto;
@@ -1460,7 +1487,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .quick-chip {
   flex: 0 0 auto;
   max-width: 100%;
-  padding: 7px 10px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: var(--card-face);
   border: 1px solid var(--card-edge);
@@ -1470,7 +1497,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
     0 6px 12px -11px rgba(60, 44, 96, .7);
   font-size: 11.5px; font-weight: 600; color: var(--ink-2);
   white-space: nowrap;
-  line-height: 1.35;
+  line-height: 1.3;
   transition: all .16s ease;
 }
 .quick-chip:active { transform: scale(.96); background: var(--violet-soft); }
@@ -1487,16 +1514,20 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 #view-coach .composer {
   position: static;
   flex: 0 0 auto;
-  padding: 8px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 0 calc(8px + env(safe-area-inset-bottom, 0px));
   background: none;
 }
 .composer textarea {
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  min-height: 46px; max-height: 120px;
+  /* Three lines are in sight before anything is written, so a heart can see the
+     sentence it is about to write instead of typing through a letterbox. Past
+     that it grows with the words a line at a time, up to five, and then keeps
+     the rest inside its own scroll. */
+  min-height: 84px; max-height: 128px;
   resize: none;
-  padding: 12px 14px;
+  padding: 11px 13px;
   border-radius: 15px;
   border: 1px solid var(--card-edge);
   background: var(--card-face);
@@ -3175,7 +3206,7 @@ body.login-open { overflow: hidden; }
   .voice-label { min-width: 30px; font-size: 11px; }
   .app-header { padding: 12px 14px 10px; }
   .sheet { padding-left: 16px; padding-right: 16px; }
-  .composer textarea { padding: 11px 12px; }
+  .composer textarea { padding: 10px 12px; }
   .send-btn { width: 44px; height: 44px; }
 }
 
@@ -3743,6 +3774,17 @@ body.attend-open { overflow: hidden; }
   transition: transform .15s ease, background .2s ease;
 }
 .attend-ok:active { transform: scale(.985); }
+
+/* ------------------------------------------- coach, with the keyboard raised */
+/* An Android soft keyboard is painted over the page instead of shrinking it, so
+   the composer kept its seat at the bottom of a 100dvh column and the keys came
+   down over the box mid-sentence. app.js measures the gap between the layout
+   viewport and the visual viewport whenever the coach is the screen, and hands
+   it over as --kb-h; the column then ends above the keys and it is the thread,
+   not the input row, that gives up the room. */
+.app-main.is-coach.is-keyboard {
+  padding-bottom: var(--kb-h, 0px);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
