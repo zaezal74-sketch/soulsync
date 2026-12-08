@@ -422,11 +422,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
    shadow, and the off state is a dimmed dark glass with the strike drawn. */
 .bgm-toggle {
   flex: 0 0 auto;
-  width: 34px; height: 34px;
+  max-width: 100%;
+  height: 24px;
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 0;
+  gap: 5px;
+  padding: 0 10px 0 6px;
   border-radius: 999px;
   color: #4c2d8f;
+  font-size: 10px; font-weight: 700; letter-spacing: -.005em; line-height: 1.3;
+  white-space: nowrap;
   background: rgba(255, 253, 248, .94);
   border: 1px solid rgba(255, 255, 255, .95);
   -webkit-backdrop-filter: blur(10px) saturate(150%);
@@ -434,9 +438,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 5px 14px -6px rgba(38, 24, 62, .55);
   transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;
 }
-.bgm-toggle:active { transform: scale(.92); }
+.bgm-toggle:active { transform: scale(.96); }
+.bgm-toggle .bgm-name {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
 .bgm-toggle svg {
-  width: 16px; height: 16px;
+  flex: 0 0 auto;
+  width: 15px; height: 15px;
   fill: none; stroke: currentColor; stroke-width: 2.1;
   stroke-linecap: round; stroke-linejoin: round;
 }
@@ -444,8 +452,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
    glance and not only in colour. */
 .bgm-toggle .bgm-slash { opacity: 0; stroke-width: 2.6; transition: opacity .18s ease; }
 /* Off: the pearl turns to dark glass and the note is struck through in gold.
-   The two states must be readable at 34px on a photograph, so the mark that
-   says "off" is a colour the white note cannot hide behind. */
+   The two states must be readable on a photograph, so the mark that says
+   "off" is a colour the white note cannot hide behind. */
 .bgm-toggle[aria-pressed="false"] {
   color: #ffffff;
   background: rgba(28, 20, 48, .6);
@@ -545,8 +553,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   flex-direction: column;
   justify-content: flex-end;
   /* 2026-12-07: the plate steps back a little more — two lines of greeting plus
-     the question, the chips and today's card in the first screen. */
-  min-height: 122px;
+     the question, the chips and today's card in the first screen. 2026-12-08:
+     +10px of photograph at the top gives the song's credit tag a band of its
+     own above the date, so the tag can be as wide as the language needs and
+     never sits on the date. */
+  min-height: 132px;
   margin: calc(-1 * var(--main-pad)) calc(-1 * var(--main-pad)) 0;
   padding: 8px calc(var(--main-pad) + 2px) 13px;
   color: var(--hero-ink);
@@ -607,7 +618,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
    the greeting's column. */
 #view-home .hero .bgm-toggle {
   position: absolute;
-  top: 12px;
+  top: 8px;
   right: calc(var(--main-pad) + 2px);
   z-index: 2;
 }
@@ -1740,7 +1751,10 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .tabbar {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Five ways in since 2026-12-08: 홈 · 묵주/명상 · AI 코치 · 루틴·Pi · BGM 듣기.
+     Equal columns, so the bar reads as one rhythm rather than four plus a
+     guest — at 360px each tab still keeps ~69px for its 10px label. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: stretch;
   gap: 0;
   padding: 6px 8px var(--tabbar-pad-b);
@@ -1778,6 +1792,158 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .tab.is-active, .tab[aria-current="page"] { color: var(--tab-ink-active); font-weight: 800; }
 .tab.is-active svg, .tab[aria-current="page"] svg { stroke-width: 2.05; }
 .tab:active { transform: scale(.97); }
+
+/* ------------------------------------------------------------- BGM 듣기 */
+/* The one screen where the song is the subject: a pearl card under a soft
+   violet light, the cover drawn in CSS (a breathing halo behind one note),
+   은아 님's title and credit, the clock, and one round button. Nothing here
+   competes with a prayer: the same element silences itself the moment a rosary,
+   a 1-minute prayer or a meditation opens. The card sits in the middle of the
+   screen it was given, so a single card does not hang from the top edge. */
+#view-music.is-active {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+}
+.music-stage {
+  position: relative;
+  margin: 2px 0 10px;
+  padding: 22px 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--card-face);
+  border: 1px solid var(--card-edge);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+  overflow: hidden;
+}
+.music-stage::before {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(78% 44% at 50% -10%, rgba(178, 146, 232, .24), rgba(178, 146, 232, 0) 72%),
+    radial-gradient(52% 36% at 92% 104%, rgba(224, 198, 160, .20), rgba(224, 198, 160, 0) 70%);
+}
+.music-stage > * { position: relative; z-index: 1; }
+
+.music-art {
+  position: relative;
+  width: 168px; height: 168px;
+  margin: 0 auto 16px;
+  display: grid; place-items: center;
+  border-radius: 30px;
+  background:
+    radial-gradient(122% 122% at 26% 12%, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(154deg, #eee4ff 0%, #f7effb 46%, #fdf3e5 100%);
+  box-shadow: 0 20px 32px -24px rgba(76, 58, 133, .62), inset 0 1px 0 rgba(255, 255, 255, .94), inset 0 0 0 1px rgba(255, 255, 255, .55);
+  overflow: hidden;
+}
+.music-art-ring {
+  position: absolute; inset: 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 92, 190, .16);
+  box-shadow: inset 0 0 0 10px rgba(255, 255, 255, .14);
+}
+.music-art-halo {
+  position: absolute;
+  width: 96px; height: 96px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, .92), rgba(255, 255, 255, 0) 70%);
+}
+.music-stage.is-playing .music-art-halo { animation: musicBreath 7s ease-in-out infinite; }
+@keyframes musicBreath {
+  0%, 100% { transform: scale(1); opacity: .82; }
+  50% { transform: scale(1.16); opacity: 1; }
+}
+.music-art-note {
+  position: relative;
+  width: 46px; height: 46px;
+  fill: none; stroke: #6b4cae; stroke-width: 1.55;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.music-eyebrow {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+.music-title {
+  margin: 7px auto 0;
+  max-width: 300px;
+  font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.34;
+  color: var(--ink);
+}
+.music-by {
+  margin-top: 6px;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .04em;
+  color: #7a5cc0;
+}
+
+/* The bar is 18px tall to touch and 4px tall to see: a thin violet thread over
+   a quieter groove, with a pearl thumb at the place reached. */
+.music-bar {
+  position: relative;
+  height: 18px;
+  margin: 18px 6px 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.music-bar::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 50%; height: 4px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgba(122, 96, 190, .16);
+}
+.music-bar-fill {
+  position: absolute; left: 0; top: 50%; height: 4px; width: 0;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b6fd0, #b78fe8);
+}
+.music-bar-thumb {
+  position: absolute; left: 0; top: 50%;
+  width: 11px; height: 11px;
+  margin-left: -5.5px; margin-top: -5.5px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #7d5fc4;
+  box-shadow: 0 2px 6px rgba(60, 40, 100, .32);
+}
+.music-clock {
+  display: flex; justify-content: space-between;
+  margin: 4px 6px 0;
+  font-size: 11px; font-weight: 600; letter-spacing: .02em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.music-play {
+  width: 62px; height: 62px;
+  margin: 16px auto 0;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  color: #fff;
+  background: linear-gradient(180deg, #7d5fc4 0%, #5b3e9e 100%);
+  box-shadow: 0 16px 26px -16px rgba(64, 40, 120, .85), 0 1px 0 rgba(255, 255, 255, .45) inset;
+  transition: transform .12s ease, box-shadow .2s ease;
+}
+.music-play:active { transform: scale(.95); }
+.music-ico { width: 26px; height: 26px; fill: #fff; stroke: none; }
+.music-ico-pause { display: none; }
+.music-play[aria-pressed="true"] .music-ico-play { display: none; }
+.music-play[aria-pressed="true"] .music-ico-pause { display: block; }
+
+.music-hint {
+  margin: 13px auto 0;
+  max-width: 268px;
+  font-size: 11.5px; font-weight: 600; line-height: 1.55;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-stage.is-playing .music-art-halo { animation: none; }
+}
 
 /* ------------------------------------------------------------- focus mode */
 .phone-frame.focus-mode {
@@ -2842,7 +3008,7 @@ body.login-open { overflow: hidden; }
   .app-main.is-coach { padding-bottom: 0; }
   .hero h2 { font-size: 19.5px; }
   #view-home .hero h2 { font-size: 18px; }
-  #view-home .hero { min-height: 114px; padding-bottom: 12px; }
+  #view-home .hero { min-height: 130px; padding-bottom: 12px; }
   /* The longer half of the switch ("천주교 신자 · 묵상·묵주기도") needs a little
      less type to stay on one line at this width; the bar keeps its height. */
   .mode-opt { font-size: 11px; padding-left: 4px; padding-right: 4px; }

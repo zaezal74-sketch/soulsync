@@ -66,6 +66,9 @@
     "nav.meditation": { ko: "마음 명상", en: "Meditation", zh: "心灵冥想", vi: "Thiền tâm trí", ja: "心の瞑想" },
     "nav.coach": { ko: "AI 코치", en: "AI Coach", zh: "AI 教练", vi: "AI Coach", ja: "AIコーチ" },
     "nav.routine": { ko: "루틴·Pi", en: "Routine & Pi", zh: "习惯·Pi", vi: "Thói quen·Pi", ja: "習慣・Pi" },
+    // The fifth tab, next to 루틴·Pi: the one song 은아 님 let SoulSync play in
+    // full. Short enough to sit on one line in a five-column bar.
+    "nav.music": { ko: "BGM 듣기", en: "Music", zh: "音乐", vi: "Nhạc", ja: "音楽" },
     "nav.label": { ko: "주요 화면", en: "Main screens", zh: "主要画面", vi: "Màn hình chính", ja: "主な画面" },
 
     /* --- mind mode: home ------------------------------------------------- */
@@ -200,6 +203,17 @@
     "bgm.turnOn": { ko: "배경음악 켜기", en: "Turn background music on", zh: "开启背景音乐", vi: "Bật nhạc nền", ja: "BGMをオンにする" },
     "bgm.toastOn": { ko: "배경음악 켜짐", en: "Background music on", zh: "背景音乐已开启", vi: "Đã bật nhạc nền", ja: "BGMをオンにしました" },
     "bgm.toastOff": { ko: "배경음악 꺼짐", en: "Background music off", zh: "背景音乐已关闭", vi: "Đã tắt nhạc nền", ja: "BGMをオフにしました" },
+    // The home plate's note names the song it is playing — 은아 님's credit, in
+    // the same one line as the ♫ so the photograph stays uncluttered.
+    "hero.bgmCredit": { ko: "새로운 곳으로의 탈출 by 은아", en: "Escape to Somewhere New by Euna", zh: "逃往新的地方 by 恩雅", vi: "Trốn đến nơi mới by Euna", ja: "新しい場所への脱出 by ウンア" },
+    // The BGM 듣기 screen: one song, whole, with its singer credited.
+    "music.eyebrow": { ko: "배경음악 · 한 곡", en: "Background music · one song", zh: "背景音乐 · 一首", vi: "Nhạc nền · một bài", ja: "BGM・1曲" },
+    "music.title": { ko: "새로운 곳으로의 탈출", en: "Escape to Somewhere New", zh: "逃往新的地方", vi: "Trốn đến nơi mới", ja: "新しい場所への脱出" },
+    "music.by": { ko: "by 은아", en: "by Euna", zh: "by 恩雅", vi: "by Euna", ja: "by ウンア" },
+    "music.play": { ko: "BGM 재생", en: "Play the music", zh: "播放音乐", vi: "Phát nhạc", ja: "音楽を再生" },
+    "music.pause": { ko: "BGM 일시정지", en: "Pause the music", zh: "暂停音乐", vi: "Tạm dừng nhạc", ja: "音楽を一時停止" },
+    "music.seek": { ko: "곡 진행 위치", en: "Song position", zh: "歌曲进度位置", vi: "Vị trí bài hát", ja: "曲の再生位置" },
+    "music.hint": { ko: "한 곡을 통째로 들어요. 기도하거나 명상할 때는 잠시 멈춰요.", en: "The whole song, on repeat. It pauses while you pray or meditate.", zh: "整首歌循环播放，祈祷或冥想时会暂停。", vi: "Nghe trọn bài, lặp lại. Nhạc sẽ tạm dừng khi bạn cầu nguyện hoặc thiền.", ja: "1曲をまるごと繰り返します。祈りや瞑想のあいだは止まります。" },
     "rosary.prevStep": { ko: "이전 기도", en: "Previous prayer", zh: "上一段祈祷", vi: "Lời nguyện trước", ja: "前の祈り" },
     "rosary.nextStep": { ko: "다음 기도", en: "Next prayer", zh: "下一段祈祷", vi: "Lời nguyện tiếp", ja: "次の祈り" },
     "rosary.seek": { ko: "기도 진행 위치", en: "Prayer position", zh: "祈祷进度位置", vi: "Vị trí trong lời nguyện", ja: "祈りの進行位置" },

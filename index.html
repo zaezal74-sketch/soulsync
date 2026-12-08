@@ -119,14 +119,14 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     <!-- ============================================================ HOME -->
     <section class="view is-active" id="view-home" data-view="home" aria-label="Home">
       <div class="hero">
-        <!-- The app's background music: the felt piano 은아 님 gave SoulSync.
-             It sits in the photograph's top-right corner as a small frosted
-             glass note — out of the header, where the row of pills was pushing
-             the brand name into an ellipsis on a signed-in phone. Lit while the
-             piano plays and struck through when it is off; the label says what
-             the next tap does, and renderBgm() paints aria-pressed from
-             state.bgmEnabled so a reader who turned it off once is never
-             surprised by it again. -->
+        <!-- The app's background music: 은아 님's song, playing in full. It moved
+             from a bare 34px note into a small frosted tag in the photograph's
+             top-right corner, so the home plate itself carries the credit —
+             ♫ 새로운 곳으로의 탈출 by 은아 — without a new bar or a new row
+             under the greeting. Lit while the music plays and struck through
+             when it is off; the label says what the next tap does, and
+             renderBgm() paints aria-pressed from state.bgmEnabled so a reader
+             who turned it off once is never surprised by it again. -->
         <button class="bgm-toggle" id="bgmToggle" type="button" aria-pressed="true"
                 data-i18n-aria="bgm.turnOff" aria-label="배경음악 끄기" title="배경음악 끄기">
           <svg class="bgm-note" viewBox="0 0 24 24" aria-hidden="true">
@@ -135,6 +135,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
             <ellipse cx="15.6" cy="15.4" rx="2.5" ry="2.1" transform="rotate(-18 15.6 15.4)" />
             <line class="bgm-slash" x1="4.6" y1="19.6" x2="19.4" y2="4.4" />
           </svg>
+          <span class="bgm-name" data-i18n="hero.bgmCredit">새로운 곳으로의 탈출 by 은아</span>
         </button>
         <p class="date-line" id="todayLabel"></p>
         <h2 id="greeting">좋은 아침이에요</h2>
@@ -562,6 +563,51 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <a class="foot-link" href="terms.html" data-i18n="common.terms">이용약관</a>
       </p>
     </section>
+
+    <!-- ======================================================== BGM 듣기 -->
+    <!-- The fifth tab, beside 루틴·Pi: 은아 님이 SoulSync에 써도 된다고 허락해
+         주신 곡을 한 곡 통째로 듣는 방. The note, the title and its singer sit
+         on one pearl card; the bar under them is the same background music the
+         home plate's ♫ starts, so both speak of one element and one state. -->
+    <section class="view" id="view-music" data-view="music" aria-label="BGM">
+      <div class="music-stage" id="musicStage">
+        <div class="music-art" aria-hidden="true">
+          <span class="music-art-ring"></span>
+          <span class="music-art-halo"></span>
+          <svg class="music-art-note" viewBox="0 0 24 24">
+            <path d="M9.4 16.8V6.2l8.2-1.7v10.4" />
+            <ellipse cx="7.4" cy="17.2" rx="2.5" ry="2.1" transform="rotate(-18 7.4 17.2)" />
+            <ellipse cx="15.6" cy="15.4" rx="2.5" ry="2.1" transform="rotate(-18 15.6 15.4)" />
+          </svg>
+        </div>
+
+        <p class="music-eyebrow" data-i18n="music.eyebrow">배경음악 · 한 곡</p>
+        <h2 class="music-title" data-i18n="music.title">새로운 곳으로의 탈출</h2>
+        <p class="music-by" data-i18n="music.by">by 은아</p>
+
+        <div class="music-bar" id="musicTrack" aria-hidden="true">
+          <span class="music-bar-fill" id="musicFill"></span>
+          <span class="music-bar-thumb" id="musicThumb"></span>
+        </div>
+        <div class="music-clock">
+          <span id="musicElapsed">0:00</span>
+          <span id="musicTotal">3:06</span>
+        </div>
+
+        <button class="music-play" id="musicPlayBtn" type="button" aria-pressed="true"
+                data-i18n-aria="music.pause" aria-label="BGM 일시정지" title="BGM 일시정지">
+          <svg class="music-ico music-ico-play" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9.2 6.4v11.2L18.6 12z" />
+          </svg>
+          <svg class="music-ico music-ico-pause" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="7.8" y="6.2" width="2.9" height="11.6" rx="1.4" />
+            <rect x="13.3" y="6.2" width="2.9" height="11.6" rx="1.4" />
+          </svg>
+        </button>
+
+        <p class="music-hint" data-i18n="music.hint">한 곡을 통째로 들어요. 기도하거나 명상할 때는 잠시 멈춰요.</p>
+      </div>
+    </section>
   </main>
 
   <nav class="tabbar" id="tabbar" aria-label="Main">
@@ -585,6 +631,13 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     <button class="tab" data-tab="routine" id="tabRoutine" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
       <span id="tabRoutineLabel" data-i18n="nav.routine">루틴·Pi</span>
+    </button>
+    <!-- The song 은아 님 gave SoulSync: one note, then the whole of it on its
+         own screen. A tab rather than a bar over the page — no extra row sits
+         between the reader and the content they opened the app for. -->
+    <button class="tab" data-tab="music" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 16.8V6.2l8.2-1.7v10.4"/><ellipse cx="7.4" cy="17.2" rx="2.2" ry="1.9" transform="rotate(-18 7.4 17.2)"/><ellipse cx="15.6" cy="15.4" rx="2.2" ry="1.9" transform="rotate(-18 15.6 15.4)"/></svg>
+      <span data-i18n="nav.music">BGM 듣기</span>
     </button>
   </nav>
 </div>

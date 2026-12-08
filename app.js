@@ -238,7 +238,8 @@
   function cacheEls() {
     [
       "phoneFrame", "langToggle", "langMenu", "langDropdown", "langToggleTag", "streakPill", "appMain", "todayLabel", "greeting",
-      "bgmToggle",
+      "bgmToggle", "musicStage", "musicPlayBtn", "musicTrack", "musicFill", "musicThumb",
+      "musicElapsed", "musicTotal",
       "guideBtn", "welcomeOverlay", "welcomePanel", "welcomeClose", "welcomeLang", "welcomeCards",
       "modeBar", "modeMindBtn", "modeCatholicBtn",
       "moodChips", "moodMessage", "homeMinuteLink", "homeVerseText", "homeVerseRef",
@@ -1806,26 +1807,40 @@
   }
 
   /* ------------------------------------------------- app background music */
-  // 은아 님이 SoulSync에 선물한 피아노 (Felt Piano at 50 BPM), softened to
-  // -12 dB with a 1.5s rise and a 2s fall so it can run under the whole app.
-  // It plays under the screens a reader browses and never under a prayer: the
-  // moment a recording, the device voice, the cathedral organ or the meditation
-  // pad sounds — or a rosary, 1-minute prayer or 마음 명상 is under way even
-  // with its own sound switched off — the piano steps aside, and it comes back
-  // only where it left off, and only while the reader still has it on.
-  var BGM_SRC = "audio/bgm-felt-piano.mp3";
+  // 은아 님이 SoulSync에 써도 된다고 허락해 주신 곡, '새로운 곳으로의 탈출'
+  // (Without Lead Vocal). It starts at 2.0s of the recording — the soft pedal
+  // swell before the first note is trimmed away — so the file is 3:06 long and
+  // begins on the music. It plays under every screen a reader browses and never
+  // under a prayer: the moment a recording, the device voice, the cathedral
+  // organ or the meditation pad sounds — or a rosary, 1-minute prayer or 마음
+  // 명상 is under way even with its own sound switched off — the song steps
+  // aside, and it comes back only where it left off, and only while the reader
+  // still has it on.
+  var BGM_SRC = "audio/bgm-escape-by-euna.mp3";
+  var BGM_DURATION = 186; // 3:06, known before any metadata arrives
+  // Two levels, one element. Under the app it is a quiet bed (0.45 of a file
+  // mastered at -17.2 LUFS, about -24 LUFS on the phone) — audible but never
+  // over the words; on the BGM 듣기 screen, where the reader came to listen, the
+  // same element opens up to 0.85 (about -18.6 LUFS), still 5 dB under clipping.
+  var BGM_BED = 0.45;
+  var BGM_LISTEN = 0.85;
   var bgmAudio = null;
   var bgmUnlocked = false; // the page has had its first tap or key
   // A stopped element stops at whatever sample the waveform is on, and that
   // step to zero is a click — the "툭" heard right as a meditation begins or
-  // ends. So the piano is never cut or dropped in: it is turned down and up
+  // ends. So the song is never cut or dropped in: it is turned down and up
   // over a moment of its own.
   var BGM_FADE_OUT = 240;
   var BGM_FADE_IN = 200;
   var bgmFade = null;     // { timer, target } while a fade is running
-  var bgmReturnTimer = null; // the piano's return once a pad's tail is over
+  var bgmReturnTimer = null; // the song's return once a pad's tail is over
 
   function bgmOn() { return state.bgmEnabled !== false; }
+
+  // The room sets the level: the BGM 듣기 screen is the one place the reader
+  // asked to hear the song, so there it is turned up; everywhere else it is a
+  // bed under the page.
+  function bgmLevel() { return activeTab === "music" ? BGM_LISTEN : BGM_BED; }
 
   // Made on the first tap, not at load: a page that is only glanced at grabs
   // no 4MB, and the element is born inside the gesture a phone needs before it
@@ -1837,10 +1852,15 @@
     if (!a || typeof a.play !== "function") return null;
     a.loop = true;
     a.preload = "auto";
-    // The file is already mastered at the level 혀니 님이 chose by ear
-    // (-12 dB, about -29.5 LUFS), so the element adds nothing: raise the volume
-    // here and that choice is undone.
-    a.volume = 1;
+    // The file is mastered once, at -17.2 LUFS; the level the reader hears is
+    // bgmLevel()'s, ramped rather than set, so a change of screen never pops.
+    a.volume = bgmLevel();
+    // The BGM 듣기 card reads the same element the home note does: its clock,
+    // its bar and its ▶/❚❚ follow the one source of truth.
+    ["timeupdate", "durationchange", "loadedmetadata", "play", "pause", "ended", "seeked"]
+      .forEach(function (ev) { try { a.addEventListener(ev, renderMusic); } catch (e) { /* ignore */ } });
+    ["loadedmetadata", "canplay", "canplaythrough"]
+      .forEach(function (ev) { try { a.addEventListener(ev, applyBgmSeek); } catch (e) { /* ignore */ } });
     bgmAudio = a;
     return a;
   }
@@ -1892,15 +1912,19 @@
         var el2 = bgmAudio;
         if (!el2) return;
         try { el2.pause(); } catch (e) { /* ignore */ }
-        el2.volume = 1; // ready for the next swell, silent while paused
+        el2.volume = bgmLevel(); // ready for the next swell, silent while paused
+        renderMusic();
       });
       return;
     }
     var on = ensureBgm();
     if (!on) return;
+    var level = bgmLevel();
     if (!on.paused) {
-      // Still sounding: a fade that was taking it down has to turn round.
-      if (bgmFade && bgmFade.target < 1) bgmRamp(1, BGM_FADE_IN, null);
+      // Still sounding: a fade that was taking it down has to turn round, and a
+      // room whose level differs (the BGM 듣기 screen) is opened or closed.
+      if (bgmFade && bgmFade.target !== level) bgmRamp(level, BGM_FADE_IN, null);
+      else if (!bgmFade && Math.abs((on.volume || 0) - level) > 0.01) bgmRamp(level, BGM_FADE_IN, null);
       return;
     }
     clearBgmFade();
@@ -1908,7 +1932,7 @@
     try {
       var p = on.play();
       if (p && typeof p.catch === "function") p.catch(function () { /* refused */ });
-      bgmRamp(1, BGM_FADE_IN, null);
+      bgmRamp(level, BGM_FADE_IN, null);
     } catch (e) { /* ignore */ }
   }
 
@@ -1946,12 +1970,77 @@
   }
 
   function renderBgm() {
-    if (!el.bgmToggle) return;
     var on = bgmOn();
-    el.bgmToggle.setAttribute("aria-pressed", on ? "true" : "false");
-    var label = t(on ? "bgm.turnOff" : "bgm.turnOn");
-    el.bgmToggle.setAttribute("aria-label", label);
-    el.bgmToggle.setAttribute("title", label);
+    // The label names the next tap; the credit names what the tap starts, so a
+    // screen reader hears both. renderMusic() paints the BGM 듣기 screen from
+    // the same state, in every language and on every change.
+    var label = t(on ? "bgm.turnOff" : "bgm.turnOn") + " · " + t("hero.bgmCredit");
+    if (el.bgmToggle) {
+      el.bgmToggle.setAttribute("aria-pressed", on ? "true" : "false");
+      el.bgmToggle.setAttribute("aria-label", label);
+      el.bgmToggle.setAttribute("title", label);
+    }
+    renderMusic();
+  }
+
+  /* ------------------------------------------------------- BGM 듣기 screen */
+  // The fifth tab is the one room where the song is the subject, so it shows
+  // the whole of it: 은아 님의 제목, the clock, a bar that can be touched to move
+  // through the song, and the ▶/❚❚ that is the home note's own switch.
+  function clockText(seconds) {
+    var s = Math.floor(Math.max(0, seconds || 0));
+    var m = Math.floor(s / 60);
+    s = s % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function bgmPosition() {
+    var a = bgmAudio;
+    var dur = a && isFinite(a.duration) && a.duration > 0 ? a.duration : BGM_DURATION;
+    var pos = a && isFinite(a.currentTime) ? a.currentTime : 0;
+    if (pos > dur) pos = dur;
+    return { pos: pos, dur: dur };
+  }
+
+  function renderMusic() {
+    var p = bgmPosition();
+    if (el.musicElapsed) el.musicElapsed.textContent = clockText(p.pos);
+    if (el.musicTotal) el.musicTotal.textContent = clockText(p.dur);
+    var pct = p.dur > 0 ? Math.min(100, (p.pos / p.dur) * 100) : 0;
+    if (el.musicFill) el.musicFill.style.width = pct.toFixed(2) + "%";
+    if (el.musicThumb) el.musicThumb.style.left = pct.toFixed(2) + "%";
+    var on = bgmOn();
+    if (el.musicStage) el.musicStage.classList.toggle("is-playing", on && !!bgmAudio && !bgmAudio.paused);
+    if (!el.musicPlayBtn) return;
+    el.musicPlayBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    var label = t(on ? "music.pause" : "music.play");
+    el.musicPlayBtn.setAttribute("aria-label", label);
+    el.musicPlayBtn.setAttribute("title", label);
+  }
+
+  // A touch on the bar moves through the song the way a hand on a page would:
+  // the ratio of the touch becomes the ratio of the track. A seek asked for
+  // before the file can be seeked (a phone still fetching its first seconds) is
+  // kept and applied the moment the browser says the track is ready, so the
+  // thumb never jumps back under the finger.
+  var bgmSeekTo = null;
+
+  function applyBgmSeek() {
+    var a = bgmAudio;
+    if (!a || bgmSeekTo === null) return;
+    try { a.currentTime = bgmSeekTo; } catch (e) { /* ignore */ }
+    if (a.readyState >= 2) bgmSeekTo = null;
+    renderMusic();
+  }
+
+  function seekMusic(ratio) {
+    var a = ensureBgm();
+    if (!a) return;
+    var dur = isFinite(a.duration) && a.duration > 0 ? a.duration : BGM_DURATION;
+    var r = Math.max(0, Math.min(1, ratio));
+    bgmSeekTo = Math.max(0, Math.min(dur - 0.15, dur * r));
+    bgmUnlocked = true;
+    applyBgmSeek();
   }
 
   // The reader's switch, and the only place the choice is written down: off
@@ -3433,6 +3522,7 @@
     if (name === "rosary") renderRosary();
     if (name === "meditation") renderMeditation();
     if (name === "coach") scrollThread();
+    if (name === "music") renderMusic();
     // A new screen may be a room the piano may or may not enter: leaving the
     // prayer frees it, entering the rosary gives it back to the prayer.
     syncBgm();
@@ -3864,6 +3954,17 @@
     el.voiceBtn.addEventListener("click", toggleVoice);
     el.bgmBtn.addEventListener("click", toggleAmbient);
     if (el.bgmToggle) el.bgmToggle.addEventListener("click", toggleBgm);
+    // The BGM 듣기 screen speaks through the same switch and the same element:
+    // ▶ starts (or resumes) the song at once, ❚❚ pauses it and keeps the place,
+    // and a touch on the bar moves through the track.
+    if (el.musicPlayBtn) el.musicPlayBtn.addEventListener("click", toggleBgm);
+    if (el.musicTrack) {
+      el.musicTrack.addEventListener("pointerdown", function (e) {
+        var r = el.musicTrack.getBoundingClientRect();
+        if (!r || !r.width || typeof e.clientX !== "number") return;
+        seekMusic((e.clientX - r.left) / r.width);
+      });
+    }
     // The first touch anywhere — the welcome card, a bead, a language pill, a
     // plain tap — lets the piano in, the one gesture a phone requires before
     // any sound may start. Every later touch also gives it a way back if the
@@ -4226,9 +4327,9 @@
     },
     // The live audio objects, so a browser check can read the voice's real
     // playhead and the organ's context state.
-    debugAudio: function () { return { ctx: audioCtx, voicing: prayerAudio }; },
-    // The felt piano: the choice, whether a gesture has let it in, why it is
-    // silent right now, and what the element itself is doing.
+    debugAudio: function () { return { ctx: audioCtx, voicing: prayerAudio, bgm: bgmAudio }; },
+    // The song: the choice, whether a gesture has let it in, why it is silent
+    // right now, and what the element itself is doing.
     bgm: function () {
       return {
         enabled: bgmOn(),
@@ -4242,11 +4343,15 @@
         readyState: bgmAudio ? bgmAudio.readyState : null,
         src: bgmAudio ? bgmAudio.src : null,
         loop: bgmAudio ? bgmAudio.loop : null,
-        volume: bgmAudio ? bgmAudio.volume : null
+        volume: bgmAudio ? bgmAudio.volume : null,
+        level: bgmLevel(),
+        bed: BGM_BED,
+        listen: BGM_LISTEN
       };
     },
     toggleBgm: toggleBgm,
     syncBgm: syncBgm,
+    seekBgm: seekMusic,
     rosary: function () { return rosary; }
   };
 })();
