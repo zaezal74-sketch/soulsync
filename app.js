@@ -1815,7 +1815,7 @@
   }
 
   /* ------------------------------------------------- app background music */
-  // Four songs 은아 님 allowed SoulSync to use, on one playlist. '새로운 곳으로의
+  // Four songs 므나 님 allowed SoulSync to use, on one playlist. '새로운 곳으로의
   // 탈출'(Without Lead Vocal) starts at 2.0s of the recording — the soft pedal
   // swell before the first note is trimmed away — so its file is 3:06 long and
   // begins on the music. The other three arrived whole and untouched from their
@@ -1860,7 +1860,7 @@
   }
   function bgmTrack() { return BGM_TRACKS[bgmTrackIndex()]; }
   // The one line the home plate's ♫ tag and every label speak: this track's
-  // title, then 은아 님's credit, in the language now chosen.
+  // title, then 므나 님's credit, in the language now chosen.
   function bgmCredit() {
     return t("hero.bgmCredit", { title: t(bgmTrack().titleKey) });
   }
@@ -2060,7 +2060,7 @@
 
   /* ------------------------------------------------------- BGM 듣기 screen */
   // The fifth tab is the one room where the song is the subject, so it shows
-  // the whole of it: 은아 님의 제목, the clock, a bar that can be touched to move
+  // the whole of it: 므나 님의 제목, the clock, a bar that can be touched to move
   // through the song, and the ▶/❚❚ that is the home note's own switch.
   function clockText(seconds) {
     var s = Math.floor(Math.max(0, seconds || 0));

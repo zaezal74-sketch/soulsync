@@ -66,7 +66,7 @@
     "nav.meditation": { ko: "마음 명상", en: "Meditation", zh: "心灵冥想", vi: "Thiền tâm trí", ja: "心の瞑想" },
     "nav.coach": { ko: "AI 코치", en: "AI Coach", zh: "AI 教练", vi: "AI Coach", ja: "AIコーチ" },
     "nav.routine": { ko: "루틴·Pi", en: "Routine & Pi", zh: "习惯·Pi", vi: "Thói quen·Pi", ja: "習慣・Pi" },
-    // The fifth tab, next to 루틴·Pi: the one song 은아 님 let SoulSync play in
+    // The fifth tab, next to 루틴·Pi: the one song 므나 님 let SoulSync play in
     // full. Short enough to sit on one line in a five-column bar.
     "nav.music": { ko: "BGM 듣기", en: "Music", zh: "音乐", vi: "Nhạc", ja: "音楽" },
     "nav.label": { ko: "주요 화면", en: "Main screens", zh: "主要画面", vi: "Màn hình chính", ja: "主な画面" },
@@ -203,20 +203,21 @@
     "bgm.turnOn": { ko: "배경음악 켜기", en: "Turn background music on", zh: "开启背景音乐", vi: "Bật nhạc nền", ja: "BGMをオンにする" },
     "bgm.toastOn": { ko: "배경음악 켜짐", en: "Background music on", zh: "背景音乐已开启", vi: "Đã bật nhạc nền", ja: "BGMをオンにしました" },
     "bgm.toastOff": { ko: "배경음악 꺼짐", en: "Background music off", zh: "背景音乐已关闭", vi: "Đã tắt nhạc nền", ja: "BGMをオフにしました" },
-    // The home plate's note names the song it is playing — 은아 님's credit, in
-    // the same one line as the ♫ so the photograph stays uncluttered.
-    "hero.bgmCredit": { ko: "{title} by 은아", en: "{title} by Euna", zh: "{title} by 恩雅", vi: "{title} by Euna", ja: "{title} by ウンア" },
-    // The BGM 듣기 screen: four songs 은아 님 allowed the app, one playlist. The
+    // The home plate's note names the song it is playing — 므나 님's credit, in
+    // the same one line as the ♫ so the photograph stays uncluttered. Her name
+    // stays in Latin letters outside Korean, as on her channel 'Muna's Music'.
+    "hero.bgmCredit": { ko: "{title} by 므나", en: "{title} by Muna", zh: "{title} by Muna", vi: "{title} by Muna", ja: "{title} by Muna" },
+    // The BGM 듣기 screen: four songs 므나 님 allowed the app, one playlist. The
     // card names the track now playing; the list holds all four, numbered.
     "music.eyebrow": { ko: "배경음악 · 네 곡", en: "Background music · four songs", zh: "背景音乐 · 四首", vi: "Nhạc nền · bốn bài", ja: "BGM・4曲" },
     "music.listLabel": { ko: "BGM 목록", en: "Playlist", zh: "播放列表", vi: "Danh sách nhạc", ja: "プレイリスト" },
     "music.title": { ko: "새로운 곳으로의 탈출", en: "Escape to Somewhere New", zh: "逃往新的地方", vi: "Trốn đến nơi mới", ja: "新しい場所への脱出" },
     "music.title2": { ko: "호숫가의 물결 처럼", en: "Like Ripples on the Lake", zh: "如湖面的涟漪", vi: "Như gợn sóng hồ", ja: "湖のさざなみのように" },
     "music.title3": { ko: "고요한 물", en: "Quiet Water", zh: "静谧的水", vi: "Nước lặng yên", ja: "静かな水" },
-    // 은아 님이 붙인 영어 제목 그대로. 한국어 독자에게도 작품의 제목은 그대로
+    // 므나 님이 붙인 영어 제목 그대로. 한국어 독자에게도 작품의 제목은 그대로
     // 두고, 다른 언어에서는 뜻을 옮겼습니다.
     "music.title4": { ko: "Dawn in the clearing", en: "Dawn in the clearing", zh: "林间空地的黎明", vi: "Bình minh nơi quảng trống", ja: "森の空き地の夜明け" },
-    "music.by": { ko: "by 은아", en: "by Euna", zh: "by 恩雅", vi: "by Euna", ja: "by ウンア" },
+    "music.by": { ko: "by 므나", en: "by Muna", zh: "by Muna", vi: "by Muna", ja: "by Muna" },
     "music.play": { ko: "BGM 재생", en: "Play the music", zh: "播放音乐", vi: "Phát nhạc", ja: "音楽を再生" },
     "music.pause": { ko: "BGM 일시정지", en: "Pause the music", zh: "暂停音乐", vi: "Tạm dừng nhạc", ja: "音楽を一時停止" },
     "music.seek": { ko: "곡 진행 위치", en: "Song position", zh: "歌曲进度位置", vi: "Vị trí bài hát", ja: "曲の再生位置" },

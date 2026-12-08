@@ -1796,7 +1796,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 /* ------------------------------------------------------------- BGM 듣기 */
 /* The one screen where the song is the subject: a pearl card under a soft
    violet light, the cover drawn in CSS (a breathing halo behind one note),
-   은아 님's title and credit, the clock, and one round button. Nothing here
+   므나 님's title and credit, the clock, and one round button. Nothing here
    competes with a prayer: the same element silences itself the moment a rosary,
    a 1-minute prayer or a meditation opens. The card sits in the middle of the
    screen it was given, so a single card does not hang from the top edge. */
@@ -1945,7 +1945,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   color: var(--muted);
 }
 
-/* The playlist under the card: both of 은아 님's songs as two quiet rows on
+/* The playlist under the card: both of 므나 님's songs as two quiet rows on
    one pearl sheet. A row is the whole tap target (56px), its number names the
    order, its clock says how long, and the three bars beside the title breathe
    only on the row that is really sounding. Nothing here is wider than the
