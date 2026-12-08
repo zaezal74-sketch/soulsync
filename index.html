@@ -135,7 +135,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
             <ellipse cx="15.6" cy="15.4" rx="2.5" ry="2.1" transform="rotate(-18 15.6 15.4)" />
             <line class="bgm-slash" x1="4.6" y1="19.6" x2="19.4" y2="4.4" />
           </svg>
-          <span class="bgm-name" data-i18n="hero.bgmCredit">새로운 곳으로의 탈출 by 은아</span>
+          <span class="bgm-name" id="bgmName">새로운 곳으로의 탈출 by 은아</span>
         </button>
         <p class="date-line" id="todayLabel"></p>
         <h2 id="greeting">좋은 아침이에요</h2>
@@ -566,9 +566,12 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
 
     <!-- ======================================================== BGM 듣기 -->
     <!-- The fifth tab, beside 루틴·Pi: 은아 님이 SoulSync에 써도 된다고 허락해
-         주신 곡을 한 곡 통째로 듣는 방. The note, the title and its singer sit
-         on one pearl card; the bar under them is the same background music the
-         home plate's ♫ starts, so both speak of one element and one state. -->
+         주신 네 곡을 한 플레이리스트로 듣는 방. The note, the title of the track
+         now playing and its singer sit on one pearl card; under it the list
+         holds all four songs, so any of them is a tap away and the one playing
+         keeps its place. The bar and the ▶ on the card are the same background
+         music the home plate's ♫ starts, so every place speaks of one element,
+         one playlist and one state. -->
     <section class="view" id="view-music" data-view="music" aria-label="BGM">
       <div class="music-stage" id="musicStage">
         <div class="music-art" aria-hidden="true">
@@ -581,8 +584,11 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           </svg>
         </div>
 
-        <p class="music-eyebrow" data-i18n="music.eyebrow">배경음악 · 한 곡</p>
-        <h2 class="music-title" data-i18n="music.title">새로운 곳으로의 탈출</h2>
+        <p class="music-eyebrow" data-i18n="music.eyebrow">배경음악 · 네 곡</p>
+        <!-- The card's title is the track the playlist has selected; app.js
+             paints it (with the home plate's credit) on every track and every
+             language change rather than freezing one song's name here. -->
+        <h2 class="music-title" id="musicTitle">새로운 곳으로의 탈출</h2>
         <p class="music-by" data-i18n="music.by">by 은아</p>
 
         <div class="music-bar" id="musicTrack" aria-hidden="true">
@@ -605,7 +611,53 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           </svg>
         </button>
 
-        <p class="music-hint" data-i18n="music.hint">한 곡을 통째로 들어요. 기도하거나 명상할 때는 잠시 멈춰요.</p>
+        <p class="music-hint" data-i18n="music.hint">네 곡을 차례로 들어요. 한 곡이 끝나면 다음 곡이 이어지고, 기도하거나 명상할 때는 잠시 멈춰요.</p>
+      </div>
+
+      <!-- The playlist itself: numbered rows, the singer's name under each
+           title, a clean clock on the right and three small bars that breathe
+           only on the row now sounding. A track that ends cues the next row;
+           after the last, the first comes round. aria-current marks the row
+           playing for a screen reader; a tap anywhere on a row makes it the
+           song. -->
+      <div class="music-list" id="musicList" role="group" data-i18n-aria="music.listLabel"
+           aria-label="BGM 목록">
+        <button class="music-item is-active" type="button" data-track="0" aria-current="true">
+          <span class="music-item-num" aria-hidden="true">1</span>
+          <span class="music-item-text">
+            <span class="music-item-title" data-i18n="music.title">새로운 곳으로의 탈출</span>
+            <span class="music-item-by" data-i18n="music.by">by 은아</span>
+          </span>
+          <span class="music-item-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="music-item-dur">3:06</span>
+        </button>
+        <button class="music-item" type="button" data-track="1">
+          <span class="music-item-num" aria-hidden="true">2</span>
+          <span class="music-item-text">
+            <span class="music-item-title" data-i18n="music.title2">호숫가의 물결 처럼</span>
+            <span class="music-item-by" data-i18n="music.by">by 은아</span>
+          </span>
+          <span class="music-item-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="music-item-dur">2:59</span>
+        </button>
+        <button class="music-item" type="button" data-track="2">
+          <span class="music-item-num" aria-hidden="true">3</span>
+          <span class="music-item-text">
+            <span class="music-item-title" data-i18n="music.title3">고요한 물</span>
+            <span class="music-item-by" data-i18n="music.by">by 은아</span>
+          </span>
+          <span class="music-item-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="music-item-dur">2:59</span>
+        </button>
+        <button class="music-item" type="button" data-track="3">
+          <span class="music-item-num" aria-hidden="true">4</span>
+          <span class="music-item-text">
+            <span class="music-item-title" data-i18n="music.title4">Dawn in the clearing</span>
+            <span class="music-item-by" data-i18n="music.by">by 은아</span>
+          </span>
+          <span class="music-item-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="music-item-dur">2:59</span>
+        </button>
       </div>
     </section>
   </main>

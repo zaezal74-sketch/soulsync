@@ -103,6 +103,10 @@
       // with the header's note; the choice outlives the visit, so someone who
       // silenced it is never met by music again.
       bgmEnabled: true,
+      // Which song of the playlist was last chosen: 0 '새로운 곳으로의 탈출',
+      // 1 '호숫가의 물결 처럼', 2 '고요한 물', 3 'Dawn in the clearing'.
+      // Its own choice, saved like the switch.
+      bgmTrack: 0,
       // The rosary opens on the mystery the Church gives this weekday, until
       // today's heart (or a tap on a tab) chooses another.
       rosary: { mystery: D.mysteryForDay(new Date()) },
@@ -201,6 +205,10 @@
       }
       // Only a saved "off" is a choice; no record at all means the music plays.
       merged.bgmEnabled = saved.bgmEnabled !== false;
+      // A saved track number that the playlist no longer has (an older save,
+      // a broken value) opens on the first song; bgmTrackIndex() guards too.
+      var trackNo = Math.floor(Number(saved.bgmTrack));
+      merged.bgmTrack = trackNo >= 0 && trackNo <= 3 ? trackNo : 0;
       return merged;
     } catch (err) {
       return base;
@@ -238,8 +246,8 @@
   function cacheEls() {
     [
       "phoneFrame", "langToggle", "langMenu", "langDropdown", "langToggleTag", "streakPill", "appMain", "todayLabel", "greeting",
-      "bgmToggle", "musicStage", "musicPlayBtn", "musicTrack", "musicFill", "musicThumb",
-      "musicElapsed", "musicTotal",
+      "bgmToggle", "bgmName", "musicStage", "musicPlayBtn", "musicTrack", "musicFill", "musicThumb",
+      "musicElapsed", "musicTotal", "musicTitle", "musicList",
       "guideBtn", "welcomeOverlay", "welcomePanel", "welcomeClose", "welcomeLang", "welcomeCards",
       "modeBar", "modeMindBtn", "modeCatholicBtn",
       "moodChips", "moodMessage", "homeMinuteLink", "homeVerseText", "homeVerseRef",
@@ -1807,17 +1815,24 @@
   }
 
   /* ------------------------------------------------- app background music */
-  // 은아 님이 SoulSync에 써도 된다고 허락해 주신 곡, '새로운 곳으로의 탈출'
-  // (Without Lead Vocal). It starts at 2.0s of the recording — the soft pedal
-  // swell before the first note is trimmed away — so the file is 3:06 long and
-  // begins on the music. It plays under every screen a reader browses and never
-  // under a prayer: the moment a recording, the device voice, the cathedral
-  // organ or the meditation pad sounds — or a rosary, 1-minute prayer or 마음
-  // 명상 is under way even with its own sound switched off — the song steps
-  // aside, and it comes back only where it left off, and only while the reader
-  // still has it on.
-  var BGM_SRC = "audio/bgm-escape-by-euna.mp3";
-  var BGM_DURATION = 186; // 3:06, known before any metadata arrives
+  // Four songs 은아 님 allowed SoulSync to use, on one playlist. '새로운 곳으로의
+  // 탈출'(Without Lead Vocal) starts at 2.0s of the recording — the soft pedal
+  // swell before the first note is trimmed away — so its file is 3:06 long and
+  // begins on the music. The other three arrived whole and untouched from their
+  // first note to their last: '호숫가의 물결 처럼' (2:59), '고요한 물' (2:59) and
+  // 'Dawn in the clearing' (just under 3:00). One runs into the next — 1 → 2 →
+  // 3 → 4 — and after the last the first comes round again. They play under every screen a
+  // reader browses and never under a prayer: the moment a recording, the device
+  // voice, the cathedral organ or the meditation pad sounds — or a rosary,
+  // 1-minute prayer or 마음 명상 is under way even with its own sound switched
+  // off — the song steps aside, and it comes back only where it left off, and
+  // only while the reader still has it on.
+  var BGM_TRACKS = [
+    { id: "escape", src: "audio/bgm-escape-by-euna.mp3", dur: 186, titleKey: "music.title" },
+    { id: "lake-ripples", src: "audio/bgm-lake-ripples-by-euna.mp3", dur: 179.6, titleKey: "music.title2" },
+    { id: "quiet-water", src: "audio/bgm-quiet-water-by-euna.mp3", dur: 179.76, titleKey: "music.title3" },
+    { id: "dawn-clearing", src: "audio/bgm-dawn-clearing-by-euna.mp3", dur: 179.96, titleKey: "music.title4" }
+  ];
   // Two levels, one element. Under the app it is a quiet bed (0.45 of a file
   // mastered at -17.2 LUFS, about -24 LUFS on the phone) — audible but never
   // over the words; on the BGM 듣기 screen, where the reader came to listen, the
@@ -1837,6 +1852,19 @@
 
   function bgmOn() { return state.bgmEnabled !== false; }
 
+  // The track the reader chose last, kept with the rest of their choices so the
+  // app opens on the song they left, not always on the first one.
+  function bgmTrackIndex() {
+    var i = Number(state.bgmTrack);
+    return BGM_TRACKS[i] ? i : 0;
+  }
+  function bgmTrack() { return BGM_TRACKS[bgmTrackIndex()]; }
+  // The one line the home plate's ♫ tag and every label speak: this track's
+  // title, then 은아 님's credit, in the language now chosen.
+  function bgmCredit() {
+    return t("hero.bgmCredit", { title: t(bgmTrack().titleKey) });
+  }
+
   // The room sets the level: the BGM 듣기 screen is the one place the reader
   // asked to hear the song, so there it is turned up; everywhere else it is a
   // bed under the page.
@@ -1848,9 +1876,11 @@
   function ensureBgm() {
     if (bgmAudio) return bgmAudio;
     var a;
-    try { a = new Audio(BGM_SRC); } catch (e) { return null; }
+    try { a = new Audio(bgmTrack().src); } catch (e) { return null; }
     if (!a || typeof a.play !== "function") return null;
-    a.loop = true;
+    // Not looped on the element: the end of a track is the cue for the next,
+    // and only after the last does the first come round again (advanceBgm).
+    a.loop = false;
     a.preload = "auto";
     // The file is mastered once, at -17.2 LUFS; the level the reader hears is
     // bgmLevel()'s, ramped rather than set, so a change of screen never pops.
@@ -1861,8 +1891,53 @@
       .forEach(function (ev) { try { a.addEventListener(ev, renderMusic); } catch (e) { /* ignore */ } });
     ["loadedmetadata", "canplay", "canplaythrough"]
       .forEach(function (ev) { try { a.addEventListener(ev, applyBgmSeek); } catch (e) { /* ignore */ } });
+    // The playlist plays on: a track that reaches its end hands the room to the
+    // next one, exactly as a hand on the list would.
+    try { a.addEventListener("ended", advanceBgm); } catch (e) { /* ignore */ }
     bgmAudio = a;
     return a;
+  }
+
+  // The end of a track. Silence is respected: if the reader turned the music
+  // off, or a prayer has taken the room in the meantime, the list stays where
+  // it is rather than moving the selection under a silent screen.
+  function advanceBgm() {
+    if (!BGM_TRACKS.length) return;
+    if (!bgmShouldPlay()) { renderMusic(); return; }
+    var next = (bgmTrackIndex() + 1) % BGM_TRACKS.length;
+    selectBgmTrack(next, true);
+  }
+
+  // A hand on the playlist: the chosen track becomes the song, from its first
+  // note. Tapping a track is also the gesture a phone needs, and tapping one
+  // while the music is off is a reader asking to hear it — so it turns on.
+  function selectBgmTrack(index, autoplay) {
+    if (!BGM_TRACKS[index]) return;
+    var track = BGM_TRACKS[index];
+    var same = bgmAudio && String(bgmAudio.src || "").indexOf(track.src) !== -1;
+    state.bgmTrack = index;
+    save();
+    var a = ensureBgm();
+    if (!a) return;
+    clearBgmFade();
+    bgmSeekTo = null;
+    if (!same) {
+      // A new source resets the element; the clock below falls back to the
+      // track's own length until the file reports its metadata.
+      try {
+        a.src = track.src;
+        if (typeof a.load === "function") a.load();
+      } catch (e) { /* ignore */ }
+    } else if (a.currentTime) {
+      try { a.currentTime = 0; } catch (e) { /* ignore */ }
+    }
+    if (!autoplay) { renderBgm(); return; }
+    if (!bgmOn()) { state.bgmEnabled = true; save(); }
+    bgmUnlocked = true;
+    renderBgm();
+    // syncBgm opens the element at the room's level with the usual swell, and
+    // holds it back if a prayer owns the room right now.
+    syncBgm();
   }
 
   // Sounds that own the room already. A paused prayer keeps its place and is
@@ -1974,7 +2049,7 @@
     // The label names the next tap; the credit names what the tap starts, so a
     // screen reader hears both. renderMusic() paints the BGM 듣기 screen from
     // the same state, in every language and on every change.
-    var label = t(on ? "bgm.turnOff" : "bgm.turnOn") + " · " + t("hero.bgmCredit");
+    var label = t(on ? "bgm.turnOff" : "bgm.turnOn") + " · " + bgmCredit();
     if (el.bgmToggle) {
       el.bgmToggle.setAttribute("aria-pressed", on ? "true" : "false");
       el.bgmToggle.setAttribute("aria-label", label);
@@ -1996,21 +2071,44 @@
 
   function bgmPosition() {
     var a = bgmAudio;
-    var dur = a && isFinite(a.duration) && a.duration > 0 ? a.duration : BGM_DURATION;
+    // Before a file reports its length (a phone still fetching the first
+    // seconds), the playlist already knows it: the clock never starts at 0:00
+    // with an empty bar.
+    var dur = a && isFinite(a.duration) && a.duration > 0 ? a.duration : bgmTrack().dur;
     var pos = a && isFinite(a.currentTime) ? a.currentTime : 0;
     if (pos > dur) pos = dur;
     return { pos: pos, dur: dur };
   }
 
   function renderMusic() {
+    var track = bgmTrack();
     var p = bgmPosition();
+    // The card names the track the playlist has selected, in the reader's
+    // language, and the home plate's ♫ tag says the same thing in one line.
+    var title = t(track.titleKey);
+    if (el.musicTitle && el.musicTitle.textContent !== title) el.musicTitle.textContent = title;
+    var credit = bgmCredit();
+    if (el.bgmName && el.bgmName.textContent !== credit) el.bgmName.textContent = credit;
     if (el.musicElapsed) el.musicElapsed.textContent = clockText(p.pos);
     if (el.musicTotal) el.musicTotal.textContent = clockText(p.dur);
     var pct = p.dur > 0 ? Math.min(100, (p.pos / p.dur) * 100) : 0;
     if (el.musicFill) el.musicFill.style.width = pct.toFixed(2) + "%";
     if (el.musicThumb) el.musicThumb.style.left = pct.toFixed(2) + "%";
     var on = bgmOn();
-    if (el.musicStage) el.musicStage.classList.toggle("is-playing", on && !!bgmAudio && !bgmAudio.paused);
+    var playing = on && !!bgmAudio && !bgmAudio.paused;
+    if (el.musicStage) el.musicStage.classList.toggle("is-playing", playing);
+    // The list marks the track the player is on, and breathes its bars only
+    // while that track is really sounding.
+    if (el.musicList) {
+      var items = el.musicList.querySelectorAll("[data-track]");
+      for (var i = 0; i < items.length; i++) {
+        var current = i === bgmTrackIndex();
+        items[i].classList.toggle("is-active", current);
+        if (current) items[i].setAttribute("aria-current", "true");
+        else items[i].removeAttribute("aria-current");
+      }
+      el.musicList.classList.toggle("is-playing", playing);
+    }
     if (!el.musicPlayBtn) return;
     el.musicPlayBtn.setAttribute("aria-pressed", on ? "true" : "false");
     var label = t(on ? "music.pause" : "music.play");
@@ -2036,7 +2134,7 @@
   function seekMusic(ratio) {
     var a = ensureBgm();
     if (!a) return;
-    var dur = isFinite(a.duration) && a.duration > 0 ? a.duration : BGM_DURATION;
+    var dur = isFinite(a.duration) && a.duration > 0 ? a.duration : bgmTrack().dur;
     var r = Math.max(0, Math.min(1, ratio));
     bgmSeekTo = Math.max(0, Math.min(dur - 0.15, dur * r));
     bgmUnlocked = true;
@@ -3958,6 +4056,16 @@
     // ▶ starts (or resumes) the song at once, ❚❚ pauses it and keeps the place,
     // and a touch on the bar moves through the track.
     if (el.musicPlayBtn) el.musicPlayBtn.addEventListener("click", toggleBgm);
+    // The playlist: a tap on a row makes that row the song and starts it at
+    // once, the way a hand on a record player would.
+    if (el.musicList) {
+      el.musicList.addEventListener("click", function (e) {
+        var row = e.target.closest("[data-track]");
+        if (!row) return;
+        buzz(6);
+        selectBgmTrack(Number(row.getAttribute("data-track")), true);
+      });
+    }
     if (el.musicTrack) {
       el.musicTrack.addEventListener("pointerdown", function (e) {
         var r = el.musicTrack.getBoundingClientRect();
@@ -4346,12 +4454,18 @@
         volume: bgmAudio ? bgmAudio.volume : null,
         level: bgmLevel(),
         bed: BGM_BED,
-        listen: BGM_LISTEN
+        listen: BGM_LISTEN,
+        // The playlist: which of the tracks is the song right now.
+        track: bgmTrackIndex(),
+        trackId: bgmTrack().id,
+        title: t(bgmTrack().titleKey),
+        tracks: BGM_TRACKS.length
       };
     },
     toggleBgm: toggleBgm,
     syncBgm: syncBgm,
     seekBgm: seekMusic,
+    playTrack: selectBgmTrack,
     rosary: function () { return rosary; }
   };
 })();

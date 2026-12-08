@@ -205,15 +205,22 @@
     "bgm.toastOff": { ko: "배경음악 꺼짐", en: "Background music off", zh: "背景音乐已关闭", vi: "Đã tắt nhạc nền", ja: "BGMをオフにしました" },
     // The home plate's note names the song it is playing — 은아 님's credit, in
     // the same one line as the ♫ so the photograph stays uncluttered.
-    "hero.bgmCredit": { ko: "새로운 곳으로의 탈출 by 은아", en: "Escape to Somewhere New by Euna", zh: "逃往新的地方 by 恩雅", vi: "Trốn đến nơi mới by Euna", ja: "新しい場所への脱出 by ウンア" },
-    // The BGM 듣기 screen: one song, whole, with its singer credited.
-    "music.eyebrow": { ko: "배경음악 · 한 곡", en: "Background music · one song", zh: "背景音乐 · 一首", vi: "Nhạc nền · một bài", ja: "BGM・1曲" },
+    "hero.bgmCredit": { ko: "{title} by 은아", en: "{title} by Euna", zh: "{title} by 恩雅", vi: "{title} by Euna", ja: "{title} by ウンア" },
+    // The BGM 듣기 screen: four songs 은아 님 allowed the app, one playlist. The
+    // card names the track now playing; the list holds all four, numbered.
+    "music.eyebrow": { ko: "배경음악 · 네 곡", en: "Background music · four songs", zh: "背景音乐 · 四首", vi: "Nhạc nền · bốn bài", ja: "BGM・4曲" },
+    "music.listLabel": { ko: "BGM 목록", en: "Playlist", zh: "播放列表", vi: "Danh sách nhạc", ja: "プレイリスト" },
     "music.title": { ko: "새로운 곳으로의 탈출", en: "Escape to Somewhere New", zh: "逃往新的地方", vi: "Trốn đến nơi mới", ja: "新しい場所への脱出" },
+    "music.title2": { ko: "호숫가의 물결 처럼", en: "Like Ripples on the Lake", zh: "如湖面的涟漪", vi: "Như gợn sóng hồ", ja: "湖のさざなみのように" },
+    "music.title3": { ko: "고요한 물", en: "Quiet Water", zh: "静谧的水", vi: "Nước lặng yên", ja: "静かな水" },
+    // 은아 님이 붙인 영어 제목 그대로. 한국어 독자에게도 작품의 제목은 그대로
+    // 두고, 다른 언어에서는 뜻을 옮겼습니다.
+    "music.title4": { ko: "Dawn in the clearing", en: "Dawn in the clearing", zh: "林间空地的黎明", vi: "Bình minh nơi quảng trống", ja: "森の空き地の夜明け" },
     "music.by": { ko: "by 은아", en: "by Euna", zh: "by 恩雅", vi: "by Euna", ja: "by ウンア" },
     "music.play": { ko: "BGM 재생", en: "Play the music", zh: "播放音乐", vi: "Phát nhạc", ja: "音楽を再生" },
     "music.pause": { ko: "BGM 일시정지", en: "Pause the music", zh: "暂停音乐", vi: "Tạm dừng nhạc", ja: "音楽を一時停止" },
     "music.seek": { ko: "곡 진행 위치", en: "Song position", zh: "歌曲进度位置", vi: "Vị trí bài hát", ja: "曲の再生位置" },
-    "music.hint": { ko: "한 곡을 통째로 들어요. 기도하거나 명상할 때는 잠시 멈춰요.", en: "The whole song, on repeat. It pauses while you pray or meditate.", zh: "整首歌循环播放，祈祷或冥想时会暂停。", vi: "Nghe trọn bài, lặp lại. Nhạc sẽ tạm dừng khi bạn cầu nguyện hoặc thiền.", ja: "1曲をまるごと繰り返します。祈りや瞑想のあいだは止まります。" },
+    "music.hint": { ko: "네 곡을 차례로 들어요. 한 곡이 끝나면 다음 곡이 이어지고, 기도하거나 명상할 때는 잠시 멈춰요.", en: "Four songs, one after the other — the next follows on its own. It pauses while you pray or meditate.", zh: "四首歌，依次播放——一首结束就接下一首。祈祷或冥想时会暂停。", vi: "Bốn bài nối tiếp nhau — hết bài này sẽ sang bài kia. Nhạc tạm dừng khi bạn cầu nguyện hoặc thiền.", ja: "4曲を続けて。1曲が終わると次の曲へ。祈りや瞑想のあいだは止まります。" },
     "rosary.prevStep": { ko: "이전 기도", en: "Previous prayer", zh: "上一段祈祷", vi: "Lời nguyện trước", ja: "前の祈り" },
     "rosary.nextStep": { ko: "다음 기도", en: "Next prayer", zh: "下一段祈祷", vi: "Lời nguyện tiếp", ja: "次の祈り" },
     "rosary.seek": { ko: "기도 진행 위치", en: "Prayer position", zh: "祈祷进度位置", vi: "Vị trí trong lời nguyện", ja: "祈りの進行位置" },

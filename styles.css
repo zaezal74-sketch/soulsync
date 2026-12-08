@@ -1803,13 +1803,17 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 #view-music.is-active {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  /* Four rows of playlist fill the screen, so the column starts at the top and
+     scrolls if a small phone needs it: a centred column that overflows would
+     have its crown clipped, which is worse than a card that begins a little
+     high. */
+  justify-content: flex-start;
   min-height: 100%;
 }
 .music-stage {
   position: relative;
   margin: 2px 0 10px;
-  padding: 22px 18px 20px;
+  padding: 18px 18px 18px;
   border-radius: var(--radius-lg);
   background: var(--card-face);
   border: 1px solid var(--card-edge);
@@ -1828,8 +1832,8 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 
 .music-art {
   position: relative;
-  width: 168px; height: 168px;
-  margin: 0 auto 16px;
+  width: 140px; height: 140px;
+  margin: 0 auto 14px;
   display: grid; place-items: center;
   border-radius: 30px;
   background:
@@ -1839,7 +1843,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   overflow: hidden;
 }
 .music-art-ring {
-  position: absolute; inset: 13px;
+  position: absolute; inset: 11px;
   border-radius: 999px;
   border: 1px solid rgba(120, 92, 190, .16);
   box-shadow: inset 0 0 0 10px rgba(255, 255, 255, .14);
@@ -1857,7 +1861,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 }
 .music-art-note {
   position: relative;
-  width: 46px; height: 46px;
+  width: 40px; height: 40px;
   fill: none; stroke: #6b4cae; stroke-width: 1.55;
   stroke-linecap: round; stroke-linejoin: round;
 }
@@ -1883,7 +1887,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .music-bar {
   position: relative;
   height: 18px;
-  margin: 18px 6px 0;
+  margin: 14px 6px 0;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -1918,8 +1922,8 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 }
 
 .music-play {
-  width: 62px; height: 62px;
-  margin: 16px auto 0;
+  width: 56px; height: 56px;
+  margin: 12px auto 0;
   display: grid; place-items: center;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .55);
@@ -1935,14 +1939,124 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .music-play[aria-pressed="true"] .music-ico-pause { display: block; }
 
 .music-hint {
-  margin: 13px auto 0;
+  margin: 11px auto 0;
   max-width: 268px;
   font-size: 11.5px; font-weight: 600; line-height: 1.55;
   color: var(--muted);
 }
 
+/* The playlist under the card: both of 은아 님's songs as two quiet rows on
+   one pearl sheet. A row is the whole tap target (56px), its number names the
+   order, its clock says how long, and the three bars beside the title breathe
+   only on the row that is really sounding. Nothing here is wider than the
+   screen: a title that runs long ellipsizes instead of pushing the row out. */
+.music-list {
+  margin: 0 0 10px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  background: var(--card-face);
+  border: 1px solid var(--card-edge);
+  box-shadow: var(--card-shadow);
+}
+.music-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  text-align: left;
+  transition: background .18s ease;
+}
+.music-item + .music-item {
+  position: relative;
+}
+.music-item + .music-item::before {
+  content: "";
+  position: absolute; left: 44px; right: 12px; top: 0;
+  height: 1px;
+  background: rgba(112, 80, 170, .12);
+}
+.music-item:active { background: rgba(139, 111, 208, .10); }
+.music-item.is-active { background: rgba(139, 111, 208, .09); }
+.music-item-num {
+  flex: 0 0 auto;
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .01em;
+  color: #7a5cc0;
+  background: rgba(139, 111, 208, .12);
+  font-variant-numeric: tabular-nums;
+}
+.music-item.is-active .music-item-num {
+  color: #fff;
+  background: linear-gradient(180deg, #8b6fd0 0%, #6f51b4 100%);
+  box-shadow: 0 4px 10px -6px rgba(64, 40, 120, .9);
+}
+.music-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.music-item-title,
+.music-item-by {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-item-title {
+  font-size: 13.5px; font-weight: 750; letter-spacing: -.01em;
+  color: var(--ink);
+}
+.music-item.is-active .music-item-title { color: #4c2d8f; }
+.music-item-by {
+  font-size: 10.5px; font-weight: 650; letter-spacing: .03em;
+  color: var(--muted);
+}
+.music-item-bars {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 14px; height: 13px;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.music-list.is-playing .music-item.is-active .music-item-bars { opacity: 1; }
+.music-item-bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #a98ae2, #7d5fc4);
+  transform-origin: 50% 100%;
+  transform: scaleY(.32);
+}
+.music-list.is-playing .music-item.is-active .music-item-bars i {
+  animation: musicBar 1.15s ease-in-out infinite;
+}
+.music-list.is-playing .music-item.is-active .music-item-bars i:nth-child(1) { animation-delay: -.5s; }
+.music-list.is-playing .music-item.is-active .music-item-bars i:nth-child(2) { animation-delay: -.9s; }
+.music-list.is-playing .music-item.is-active .music-item-bars i:nth-child(3) { animation-delay: -.2s; }
+@keyframes musicBar {
+  0%, 100% { transform: scaleY(.3); }
+  50% { transform: scaleY(1); }
+}
+.music-item-dur {
+  flex: 0 0 auto;
+  font-size: 11px; font-weight: 650; letter-spacing: .02em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .music-stage.is-playing .music-art-halo { animation: none; }
+  .music-list.is-playing .music-item.is-active .music-item-bars i { animation: none; transform: scaleY(.7); }
 }
 
 /* ------------------------------------------------------------- focus mode */
