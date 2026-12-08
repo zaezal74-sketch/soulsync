@@ -199,8 +199,14 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           <span class="btn-icon" aria-hidden="true">▶</span>
           <span data-i18n="home.prayerCta" data-i18n-mind="home.prayerCtaMind">기도 시작하기</span>
         </button>
-        <button class="btn btn-ghost" id="startRosaryBtn" type="button" data-mode-only="catholic" data-i18n="home.rosaryCta">묵주기도로 이어가기</button>
-        <button class="btn btn-ghost" id="startMeditationBtn" type="button" data-mode-only="mind" data-i18n="home.rosaryCtaMind">마음 명상으로 이어가기</button>
+        <button class="btn btn-ghost" id="startRosaryBtn" type="button" data-mode-only="catholic">
+          <span class="btn-icon" aria-hidden="true">▶</span>
+          <span data-i18n="home.rosaryCta">묵주기도로 이어가기</span>
+        </button>
+        <button class="btn btn-ghost" id="startMeditationBtn" type="button" data-mode-only="mind">
+          <span class="btn-icon" aria-hidden="true">▶</span>
+          <span data-i18n="home.rosaryCtaMind">마음 명상으로 이어가기</span>
+        </button>
       </div>
       <!-- The foot of the home screen: one taut line — the name, then the two
            documents a store listing and a prayer app both need. Plain links, no
