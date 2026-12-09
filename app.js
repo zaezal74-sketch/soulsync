@@ -809,6 +809,24 @@
     syncPiChrome();
     // The header's note names the next tap in the language now chosen.
     renderBgm();
+    // The deck under the wordmark is a long line in a narrow column beside
+    // three pills: when it cannot sit whole it takes a second line instead of
+    // ending in an ellipsis. Re-measured after every language change.
+    fitBrandTagline();
+  }
+
+  /* The masthead's deck. On a 390px phone the brand column is about 143px wide
+     beside three header pills, and "Mind, breath, and the rhythm of the day"
+     needs about 194px: the line used to end in a mid-sentence ellipsis
+     ("…the rhythm of…"), which reads as a mistake. When the phrase cannot sit on
+     the one line the header was tuned to, the deck is given a second line and
+     keeps every word; in Korean, which fits, nothing changes at all. */
+  function fitBrandTagline() {
+    var tag = document.querySelector(".brand-text p");
+    if (!tag) return;
+    tag.classList.remove("is-deck");
+    tag.style.fontSize = "";
+    if (tag.scrollWidth > tag.clientWidth + 0.5) tag.classList.add("is-deck");
   }
 
   /* ------------------------------------------------------------------ HOME */
@@ -4163,6 +4181,16 @@
     // A phone turned or a window resized gives the credit a new window to fit
     // into: measured again, it flows or rests by what now fits.
     window.addEventListener("resize", syncBgmMarquee);
+    // The same holds for the masthead's deck: a rotated phone hands the brand
+    // column more room, and the type it gave up comes back.
+    var taglineFitRaf = 0;
+    window.addEventListener("resize", function () {
+      if (taglineFitRaf) return;
+      taglineFitRaf = window.requestAnimationFrame(function () {
+        taglineFitRaf = 0;
+        fitBrandTagline();
+      });
+    });
     // The BGM 듣기 screen speaks through the same switch and the same element:
     // ▶ starts (or resumes) the song at once, ❚❚ pauses it and keeps the place,
     // and a touch on the bar moves through the track.

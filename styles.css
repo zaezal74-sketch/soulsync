@@ -2,23 +2,32 @@
    SoulSync — styles.css
    A calm, bright palette: deep lavender-violet daylight, liturgical violet, muted gold.
    Mobile-first at 430px, presented inside a phone frame on desktop.
+
+   2026-12-09 — the print room. The screen used to read as soft paper; it now
+   reads as a photograph: deeper ink, a warm ivory print face with a real tonal
+   gradient, one specular 1px along each lit edge, champagne-gold hairlines and
+   deep multi-layer shadows that set each card on the page.
    ========================================================================= */
 
 /* ------------------------------------------------------------------ tokens */
 :root {
   --bg: #ece3fb;
-  --bg-soft: #e5d9f8;
-  --bg-grad: linear-gradient(180deg, #efe8fc 0%, #e5dbf8 42%, #dacdf3 100%);
+  --bg-soft: #d8cbee;
+  /* The page is the gallery's mat: it keeps the app's lavender identity at the
+     top and deepens toward the foot, so a white print laid on it has something
+     to sit on. --bg itself is the identity colour the privacy and terms pages
+     share, so it stays exactly as tuned. */
+  --bg-grad: linear-gradient(178deg, #f5effd 0%, #ece3fb 26%, #dccbec 62%, #c7b0e0 100%);
   --surface: #ffffff;
-  --surface-2: #f6f1fe;
+  --surface-2: #f4eefc;
   --ink: #241c3a;
   --ink-2: #4a4066;
-  --muted: #665879;
+  --muted: #5f5377;
   /* Scripture and prayer bodies read one step deeper than --ink, so a serif
      line lands crisp on a phone instead of thinning out. */
   --scripture-ink: #1c1430;
-  --line: #d8caf2;
-  --line-soft: #e6dbf9;
+  --line: #d2c3ef;
+  --line-soft: #e4d8f7;`, 
 
   /* The hero's question line sits directly under the greeting, so it needs
      enough ink to read as a real sentence on a phone at arm's length. --muted
@@ -28,76 +37,109 @@
 
   --violet: #64449f;
   --violet-strong: #46317f;
-  --violet-soft: #ece2fb;
-  --gold: #875c1d;
-  --gold-soft: #f9f0dc;
-  --sage: #4d7a61;
-  --sage-soft: #e8f2ec;
-  --danger: #b4564f;
+  --violet-soft: #ece1fb;
+  --gold: #7a5714;
+  --gold-soft: #f7efdb;
+  /* The two accents the print look needs: a champagne hairline that only ever
+     appears as a line or a rim (never as a fill), and the near-black plum the
+     primary satin runs down to. */
+  --champagne: #b9924f;
+  --champagne-line: rgba(176, 136, 68, .34);
+  --plum: #291642;
+  --sage: #42694f;
+  --sage-soft: #e7f0ea;
+  --danger: #a8483f;
 
   --radius-lg: 24px;
   --radius-md: 18px;
   --radius-sm: 12px;
-  --shadow-card: 0 1px 2px rgba(60, 44, 96, .05), 0 10px 24px -18px rgba(76, 58, 133, .38);
-  --shadow-float: 0 18px 44px -18px rgba(76, 58, 133, .38);
+  --shadow-card: 0 1px 2px rgba(30, 18, 52, .10), 0 10px 24px -18px rgba(56, 36, 96, .48);
+  --shadow-float: 0 22px 48px -20px rgba(56, 36, 96, .48);
 
   /* --- materials -------------------------------------------------------
-     Flat #fff on the lavender page read as paper, so every card now wears a
-     pearl-ivory face: a silk sheen that shifts from warm white to a faint
-     violet at the bottom corner, a hairline of light along the edge, and a
-     violet-toned ring just inside it. The three shadows are layered on
-     purpose — a 1px contact shadow, a soft mid shadow, and a long ambient
-     one — so a card sits on the page with weight instead of floating flat. */
-  --card-face: linear-gradient(166deg, #fffdfa 0%, #fdfaff 46%, #f7f0fd 100%);
-  --card-face-soft: linear-gradient(166deg, #fdf8ff 0%, #faf4fe 55%, #f4ecfd 100%);
-  --card-edge: rgba(255, 255, 255, .92);
-  --card-ring: rgba(112, 80, 170, .14);
+     The print face: a warm ivory sheet that runs from lit white at the top
+     left to a faint violet in the lower right, so the card carries a real
+     tonal gradient instead of a flat fill. It wears a 1px specular along its
+     top edge, a hair of shade along its foot, and three shadows layered on
+     purpose — a 1px contact, a tight mid shadow, and a long ambient one — so
+     the sheet sits on the page with weight instead of floating flat. */
+  --card-face: linear-gradient(157deg, #ffffff 0%, #fefdff 36%, #f7f1fc 72%, #ebe0f4 100%);
+  --card-face-soft: linear-gradient(157deg, #fdfbff 0%, #faf6fd 46%, #f2e9f9 100%);
+  --card-edge: rgba(255, 255, 255, .99);
+  --card-ring: rgba(72, 46, 116, .18);
   --card-shadow:
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 1px 2px rgba(60, 44, 96, .06),
-    0 2px 6px -3px rgba(70, 50, 120, .16),
-    0 22px 36px -26px rgba(70, 50, 120, .55);
-  --card-sheen: repeating-linear-gradient(116deg,
-    rgba(255, 255, 255, .34) 0 1px,
-    rgba(255, 255, 255, 0) 1px 6px);
+    0 0 0 1px rgba(72, 46, 116, .07),
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 -1px 0 rgba(72, 46, 112, .10) inset,
+    0 1px 1px rgba(24, 12, 40, .20),
+    0 3px 6px -2px rgba(40, 24, 66, .16),
+    0 6px 14px -6px rgba(42, 26, 70, .24),
+    0 30px 44px -26px rgba(28, 14, 48, .80);
+  /* One broad specular sweep instead of the old paper fibre: a glint off the
+     upper left corner and a fainter one along the lower right, the way a
+     glossy print catches a window. */
+  --card-sheen: linear-gradient(118deg,
+    rgba(255, 255, 255, .95) 0%,
+    rgba(255, 255, 255, .30) 15%,
+    rgba(255, 255, 255, 0) 34%,
+    rgba(255, 255, 255, 0) 76%,
+    rgba(255, 255, 255, .42) 100%);
 
   /* The few cards that carry their own tint do it through these, so the night
      face can swap every surface in one place instead of chasing selectors. */
-  --message-face: radial-gradient(120% 90% at 100% 0%, rgba(122, 88, 190, .16), transparent 62%),
-    linear-gradient(166deg, #fffdfb 0%, #fbf5ff 52%, #f2eaff 100%);
-  --verse-face: linear-gradient(180deg, #fffdfa 0%, #fbf6ff 62%, #f5edfe 100%);
-  --feedback-face: linear-gradient(166deg, #fffdfa 0%, #fbf7ff 56%, #f3ebfd 100%);
-  --solidarity-face: radial-gradient(120% 70% at 50% 0%, rgba(150, 112, 214, .14), transparent 62%),
-    linear-gradient(180deg, #fffdfa 0%, #fbf5ff 56%, #f4ecfd 100%);
-  --done-face: radial-gradient(120% 80% at 50% -10%, rgba(224, 184, 114, .22), transparent 62%),
-    linear-gradient(180deg, #fffdf7 0%, #fdf6ea 55%, #f8efdf 100%);
-  --badge-face: linear-gradient(172deg, #fdf2d9, #f6e6c3 60%, #eed9a9);
-  --chip-on-face: linear-gradient(170deg, #f4ecff, #e9dcfb);
-  --gold-tint-face: linear-gradient(172deg, #fdf3dd, #f8e8c8 60%, #f1dcae);
-  --message-ring: rgba(122, 88, 190, .16);
-  --verse-ring: rgba(150, 112, 42, .14);
-  --done-ring: rgba(184, 138, 54, .22);
-  --sheet-face: radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, .75), transparent 62%),
-    linear-gradient(180deg, #fdfaff 0%, #f8f1fe 58%, #f1e7fc 100%);
-  --sheet-edge: rgba(255, 255, 255, .9);
+  --message-face: radial-gradient(120% 90% at 100% 0%, rgba(108, 70, 176, .16), transparent 62%),
+    linear-gradient(157deg, #ffffff 0%, #fbf5fd 52%, #efe4f7 100%);
+  --verse-face: linear-gradient(180deg, #fffefe 0%, #fbf5fa 58%, #f3e9f4 100%);
+  --feedback-face: linear-gradient(157deg, #fffdfd 0%, #fbf6fb 56%, #f2e9f5 100%);
+  --solidarity-face: radial-gradient(120% 70% at 50% 0%, rgba(136, 94, 204, .15), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #fbf5fe 56%, #f2e8f8 100%);
+  --done-face: radial-gradient(120% 80% at 50% -10%, rgba(206, 164, 96, .26), transparent 62%),
+    linear-gradient(180deg, #fffdf6 0%, #fdf6e8 55%, #f8eeda 100%);
+  --badge-face: linear-gradient(172deg, #fbeed1, #f3e1ba 58%, #ecd6a4);
+  --chip-on-face: linear-gradient(170deg, #f5edff, #ebdffb);
+  --gold-tint-face: linear-gradient(172deg, #fcf1d9, #f7e6c2 58%, #f0d9a8);
+  --message-ring: rgba(108, 70, 176, .17);
+  --verse-ring: rgba(150, 112, 42, .16);
+  --done-ring: rgba(176, 132, 56, .24);
+  --sheet-face: radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, .92), transparent 62%),
+    linear-gradient(180deg, #fefbff 0%, #f9f2fc 56%, #f1e6f6 100%);
+  --sheet-edge: rgba(255, 255, 255, .95);
 
   /* Satin for the primary and gold actions: the top edge catches light, the
      body runs two stops darker, and the bottom carries a hair of shade, which
-     is what makes a flat fill read as a button you can press. */
-  --satin-violet: linear-gradient(172deg, #7d5dba 0%, #5c4193 44%, #4a3479 72%, #3d2a66 100%);
-  --satin-violet-line: rgba(255, 255, 255, .34);
-  --satin-gold: linear-gradient(172deg, #f7e2b6 0%, #e6c483 38%, #d3a85f 68%, #b98c3c 100%);
-  --satin-gold-line: rgba(255, 255, 255, .6);
+     is what makes a flat fill read as a button you can press. The violet now
+     runs all the way down to a near-black plum, so the button has the depth
+     range of the print around it; the gold opens on a champagne highlight. */
+  --satin-violet: linear-gradient(172deg, #6f4dae 0%, #513689 40%, #3a2263 74%, #291642 100%);
+  --satin-violet-line: rgba(255, 255, 255, .46);
+  --satin-gold: linear-gradient(172deg, #fdf3d8 0%, #efd7a3 34%, #dcb377 64%, #bd8c44 100%);
+  --satin-gold-line: rgba(255, 255, 255, .74);
+
+  /* Glass: a frosted pane that only ever sits over a photograph, a glow or an
+     overlay, so the material under it still shows through — the home plate's
+     music tag, a mood tile, the mode switch, a dialog's ×. Tokens, not literal
+     whites, because the night face turns every one of them to dark glass. */
+  --glass-face: linear-gradient(158deg,
+    rgba(255, 255, 255, .94) 0%,
+    rgba(254, 251, 250, .76) 46%,
+    rgba(246, 238, 250, .66) 100%);
+  --glass-border: rgba(255, 255, 255, .90);
+  --glass-shadow:
+    0 1px 0 rgba(255, 255, 255, .98) inset,
+    0 -1px 0 rgba(72, 46, 112, .06) inset,
+    0 2px 4px -2px rgba(28, 16, 46, .20),
+    0 14px 22px -18px rgba(28, 16, 46, .75);
+  --glass-blur: blur(10px) saturate(155%);
 
   /* Ink used on top of the home hero photograph. The plate is now a bright
      morning window rather than a dark chapel, so the ink is the app's deep
      violet instead of warm white; the halo behind it is white, which is what
      keeps the date and the greeting crisp on the pale glass. Focus mode swaps
      all four back to light ink on a dark night scrim. */
-  --hero-ink: #241c3a;
-  --hero-ink-soft: #4a3a72;
-  --hero-gold: #7c551a;
-  --hero-halo: rgba(255, 255, 255, .72);
+  --hero-ink: #17102a;
+  --hero-ink-soft: #382c52;
+  --hero-gold: #6f4c12;
+  --hero-halo: rgba(255, 255, 255, .80);
   --hero-photo: url("assets/hero-morning.webp");
 
   --font-ui: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
@@ -116,15 +158,15 @@
      inks are stated as fixed colors rather than mixed from --muted, because
      the bar has to stay legible on both the white face and the dark focus
      face: the old muted grey read as washed out on a phone at arm's length. */
-  --tab-pill: #eae1fb;
-  --tab-pill-line: rgba(102, 61, 173, .22);
+  --tab-pill: #e2d4f8;
+  --tab-pill-line: rgba(78, 40, 140, .26);
   /* A calm neutral gray, not a violet tint: at 10.5px the glyph and its label
      must read as "the other tabs", and only the current one takes the violet. */
   --tab-ink: #6f6b78;
   --tab-ink-active: #4a3479;
   --tabbar-face: #ffffff;
   --tabbar-line: rgba(36, 28, 58, .10);
-  --tabbar-shadow: 0 -10px 24px -18px rgba(60, 44, 96, .45);
+  --tabbar-shadow: 0 1px 0 rgba(255, 255, 255, .96) inset, 0 -14px 30px -22px rgba(34, 20, 56, .55);
   /* Air under the tab labels. Two hosts sit under this bar and they need very
      different room:
        • A normal mobile browser (Samsung Internet, Chrome, Safari) keeps its
@@ -182,8 +224,11 @@ body {
   word-break: keep-all;
   overflow-wrap: break-word;
   background:
-    radial-gradient(90% 60% at 12% -6%, #efe8fc 0%, rgba(239, 232, 252, 0) 60%),
-    radial-gradient(125% 85% at 50% 6%, #ece0fb 0%, #e4d7f7 58%, #d6c7f1 100%);
+    /* the gallery light over the page */
+    radial-gradient(88% 58% at 10% -8%, #f9f4ff 0%, rgba(249, 244, 255, 0) 58%),
+    radial-gradient(64% 46% at 94% 6%, #faf2e6 0%, rgba(250, 242, 230, 0) 62%),
+    radial-gradient(120% 100% at 50% 42%, rgba(214, 199, 236, 0) 46%, rgba(58, 34, 96, .18) 100%),
+    radial-gradient(125% 85% at 50% 6%, #e7daf7 0%, #d9c9ec 56%, #c3aede 100%);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   display: flex;
@@ -228,6 +273,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--ink);
   overflow: hidden;
   transition: background .45s ease, color .45s ease;
+  /* A hair of light along the frame's top edge, the way a print board catches
+     the room's light on its cut edge. */
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset;
 }
 @media (min-width: 760px) {
   body { align-items: center; padding: 28px 0; }
@@ -241,6 +289,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* ------------------------------------------------------------------ header */
 .app-header {
+  position: relative;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -251,15 +300,31 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
      the frame's palette but lets the lavender glow through, and a lit top
      edge plus a fading hairline replace the flat border. */
   background: linear-gradient(180deg,
-    rgba(255, 255, 255, .74) 0%,
-    color-mix(in srgb, var(--bg) 62%, rgba(255, 255, 255, .78)) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 12px 26px -26px rgba(60, 44, 96, .55);
+    rgba(255, 255, 255, .82) 0%,
+    color-mix(in srgb, var(--bg) 54%, rgba(255, 255, 255, .84)) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 48%, transparent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .72) inset, 0 14px 28px -28px rgba(34, 20, 56, .6);
   z-index: 5;
   min-width: 0;
   max-width: 100%;
+}
+/* The masthead's own rule: a champagne hairline that fades out at both ends,
+   so the header closes like the top of a printed page rather than a toolbar. */
+.app-header::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    rgba(176, 136, 68, 0) 0%,
+    rgba(176, 136, 68, .34) 16%,
+    rgba(176, 136, 68, .34) 84%,
+    rgba(176, 136, 68, 0) 100%);
+  pointer-events: none;
 }
 
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
@@ -271,21 +336,49 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border-radius: 10px;
   overflow: hidden;
   background: #efe7fc; /* the icon's own ground, so the rounded corner blends */
-  box-shadow: 0 3px 9px -6px rgba(76, 58, 133, .8);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .92),
+    0 0 0 2px rgba(176, 136, 68, .22),
+    0 7px 14px -9px rgba(40, 24, 64, .85);
 }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .brand-text h1 {
   font-size: 19px;
-  letter-spacing: -.01em;
+  /* A masthead tracking, one step tighter than the old -.01em: the wordmark
+     reads as set, not as typed. */
+  letter-spacing: -.032em;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.12;
   /* The name is never allowed to paint over the pills beside it: in the worst
      case (a very long word in a translation) it shortens with an ellipsis. */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.brand-text p { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-text p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  letter-spacing: .002em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A deck longer than the brand column (English, most often): two lines instead
+   of a sentence cut mid-way. app.js adds the class only when the one-line
+   measurement overflows, so a language that already fits keeps the single line
+   and the header keeps the height it was tuned to. */
+.brand-text p.is-deck {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.22;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
 
 .header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .streak-pill {
@@ -562,7 +655,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
   margin: 2px 0 14px;
 }
-.view-head h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.view-head h2 { font-size: 22px; font-weight: 800; letter-spacing: -.034em; }
 .view-sub { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
 
 /* -------------------------------------------------------------------- hero */
@@ -570,7 +663,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* One step up from 11.5px: the date is the first line the eye meets on the
    home plate and read too faint on a phone. 13px keeps the caps' airiness
    without turning the line into a heading. */
-.date-line { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.date-line { font-size: 13px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; color: var(--gold); font-variant-numeric: tabular-nums; }
 /* 800 at -.025em read as a heavy block on the home screen ("너무 답답해").
    One step down to 600, a touch smaller at 21px, and near-neutral tracking
    with a taller line so the greeting feels calm and airy instead of dense. */
@@ -604,6 +697,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   margin: calc(-1 * var(--main-pad)) calc(-1 * var(--main-pad)) 0;
   padding: 8px calc(var(--main-pad) + 2px) 13px;
   color: var(--hero-ink);
+  /* The print's own foot: a short inner shade where the picture meets the
+     page, so the plate reads as a sheet laid over the screen. */
+  box-shadow: inset 0 -26px 34px -30px rgba(30, 18, 52, .45);
 }
 /* Three washes over the picture: a warm bloom where the sun crosses the glass,
    a faint violet breath at the lower left, and a milky ivory veil that thickens
@@ -615,32 +711,50 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   position: absolute;
   inset: 0;
   z-index: -1;
+  /* A print, not a pale wash: the photograph keeps its own contrast and
+     saturation, one broad specular crosses it from the upper left (the sheen a
+     glossy print throws back at the room), and only the corner where the three
+     lines of ink sit is frosted ivory. */
   background:
+    /* the gloss across the print */
+    linear-gradient(114deg,
+      rgba(255, 255, 255, .22) 0%,
+      rgba(255, 255, 255, .05) 18%,
+      rgba(255, 255, 255, 0) 34%,
+      rgba(255, 255, 255, 0) 72%,
+      rgba(255, 255, 255, .12) 100%),
     /* the sun's bloom where it crosses the glass, right of centre */
-    radial-gradient(58% 86% at 84% 6%, rgba(255, 222, 168, .28), transparent 70%),
+    radial-gradient(58% 86% at 84% 6%, rgba(255, 218, 160, .30), transparent 70%),
     /* The frosted ivory glass the three lines of ink sit on: an ellipse pinned
        to the bottom-left corner, where the date, the greeting and the question
        are, thinning out toward the right so the picture keeps its subject. */
-    radial-gradient(134% 176% at -6% 118%,
-      rgba(255, 253, 250, .96) 0%,
-      rgba(255, 252, 247, .87) 26%,
-      rgba(255, 250, 246, .62) 50%,
-      rgba(255, 250, 246, .28) 72%,
-      rgba(255, 250, 246, 0) 88%),
+    radial-gradient(96% 150% at -8% 118%,
+      rgba(255, 254, 251, .955) 0%,
+      rgba(255, 252, 247, .86) 22%,
+      rgba(255, 250, 246, .56) 44%,
+      rgba(255, 250, 246, .18) 64%,
+      rgba(255, 250, 246, 0) 82%),
+    /* and a short shade along the picture's foot, the way a print sits under
+       its own edge */
+    linear-gradient(0deg,
+      rgba(38, 22, 62, .12) 0%,
+      rgba(38, 22, 62, .04) 8%,
+      rgba(38, 22, 62, 0) 18%),
     /* and a short veil into the lavender page, so the plate never ends on a
        hard band */
     linear-gradient(180deg,
-      rgba(255, 253, 249, .04) 0%,
-      rgba(255, 252, 247, .10) 46%,
-      rgba(253, 248, 255, .30) 78%,
-      rgba(249, 243, 255, .62) 94%,
-      rgba(246, 239, 255, .80) 100%),
+      rgba(255, 253, 249, .02) 0%,
+      rgba(255, 252, 247, .06) 46%,
+      rgba(246, 238, 250, .26) 78%,
+      rgba(238, 227, 248, .58) 94%,
+      rgba(232, 219, 245, .82) 100%),
     /* The photograph is drawn a touch wider than the band and anchored to its
        left edge (--hero-size / --hero-pos, set per plate below). On the two
        chapel plates that puts the cross about two thirds across — right of the
        greeting, clear of the second line — while the frosted scrim stays over
        the text it was tuned for. */
     #f8f2e9 var(--hero-photo) var(--hero-pos, 50% 46%) / var(--hero-size, cover) no-repeat;
+  filter: contrast(1.12) saturate(1.10) brightness(1.01);
   -webkit-mask-image: linear-gradient(180deg, #000 0 90%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0 90%, transparent 100%);
 }
@@ -656,6 +770,22 @@ body[data-hero="evening"] { --hero-photo: url("assets/hero-evening.webp"); }
 body[data-hero="day"],
 body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 #view-home .hero > * { position: relative; z-index: 1; }
+/* The print's tooth: a 120px field of fine grey noise laid over the photograph
+   at 6% in soft light. It is what keeps the plate from reading as a bright
+   screen image — a glossy print has this bite in its highlights. */
+#view-home .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  opacity: .18;
+  mix-blend-mode: soft-light;
+  -webkit-mask-image: linear-gradient(180deg, #000 0 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0 84%, transparent 100%);
+}
 /* The note keeps the photograph's own 12px breathing room and the same right
    edge the greeting text has, pinned over the picture instead of pushed into
    the greeting's column. */
@@ -699,35 +829,34 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 8px 6px 6px;
   border-radius: 15px;
-  border: 1px solid var(--card-edge);
-  background: var(--card-face);
+  border: 1px solid var(--glass-border);
+  /* A frosted tile on the page: the lavender behind it still shows through,
+     which is what separates a glass chip from a printed card. */
+  background: var(--glass-face);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--ink-2);
   font-size: 12.5px; font-weight: 700;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, .95) inset,
-    0 2px 5px -3px rgba(40, 24, 70, .35),
-    0 14px 24px -18px rgba(40, 24, 70, .75);
+  box-shadow: var(--glass-shadow);
   transition: transform .16s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
 .mood-chip .emoji { font-size: 18px; line-height: 1; }
 .mood-chip:active { transform: scale(.96); }
-/* The chosen mood has to read at a glance beside the five pearl chips: the
-   tile itself turns to satin violet with warm-white ink and a lit top edge,
-   and a violet halo sits just outside it. The 1px transparent border and the
-   inset ring keep the tile exactly the size of its neighbours, so the grid
-   row does not jump when a mood is picked. */
+/* The chosen mood has to read at a glance beside the five glass chips: the
+   whole tile turns to the deep satin, warm-white ink sits on its lit top edge,
+   and a champagne rim holds it — the one gold line on the home screen. */
 .mood-chip.is-selected {
   border-color: transparent;
   background: var(--satin-violet);
   color: #fffdfb;
   font-weight: 800;
-  text-shadow: 0 1px 2px rgba(24, 14, 44, .35);
+  text-shadow: 0 1px 2px rgba(20, 12, 38, .40);
   box-shadow:
     0 0 0 1px rgba(92, 64, 155, .38),
     0 0 0 4px rgba(124, 92, 186, .14),
     0 1px 0 var(--satin-violet-line) inset,
-    0 -1px 0 rgba(24, 14, 44, .38) inset,
-    0 16px 26px -16px rgba(54, 34, 96, .9);
+    0 -1px 0 rgba(20, 12, 38, .42) inset,
+    0 16px 26px -16px rgba(41, 22, 66, .92);
 }
 
 /* ------------------------------------------------------------------- cards */
@@ -751,12 +880,21 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   border-radius: inherit;
   pointer-events: none;
 }
-.card::before { background-image: var(--card-sheen); opacity: .22; }
-.card::after { box-shadow: inset 0 0 0 1px var(--card-ring); }
+.card::before { background-image: var(--card-sheen); opacity: .40; }
+/* The ring just inside the lit edge, plus a short shade along the sheet's foot:
+   together they give the print a slight lift off the page instead of a flat
+   rectangle. */
+.card::after {
+  box-shadow:
+    inset 0 0 0 1px var(--card-ring),
+    inset 0 -16px 20px -20px rgba(60, 38, 92, .28);
+}
 .card > * { position: relative; z-index: 1; }
 .card-eyebrow {
   display: flex; align-items: center; gap: 7px;
-  font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  /* Editorial small caps: wide tracking, one size down, champagne ink — the
+     line that labels a page instead of reading as a sentence. */
+  font-size: 10px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase;
   color: var(--gold);
   margin-bottom: 7px;
 }
@@ -944,10 +1082,10 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 58%;
+  height: 54%;
   background: linear-gradient(180deg,
-    rgba(255, 255, 255, .30) 0%,
-    rgba(255, 255, 255, .10) 46%,
+    rgba(255, 255, 255, .44) 0%,
+    rgba(255, 255, 255, .14) 42%,
     rgba(255, 255, 255, 0) 100%);
   pointer-events: none;
 }
@@ -957,18 +1095,20 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   background: var(--satin-violet);
   box-shadow:
     0 1px 0 var(--satin-violet-line) inset,
-    0 -1px 0 rgba(26, 15, 46, .45) inset,
-    0 16px 28px -18px rgba(58, 38, 104, .95),
-    0 3px 8px -4px rgba(40, 26, 70, .4);
+    0 -1px 0 rgba(20, 12, 38, .55) inset,
+    0 -2px 0 rgba(174, 132, 64, .20) inset,
+    0 18px 30px -18px rgba(41, 22, 66, .98),
+    0 3px 8px -4px rgba(28, 18, 50, .45);
 }
 .btn-ghost {
   color: var(--ink-2);
   background: var(--card-face);
   border: 1px solid var(--card-edge);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .95) inset,
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 -1px 0 rgba(72, 46, 112, .05) inset,
     0 0 0 1px var(--card-ring),
-    0 10px 20px -18px rgba(60, 44, 96, .6);
+    0 12px 22px -18px rgba(34, 20, 56, .7);
 }
 .btn-gold {
   width: 100%;
@@ -987,12 +1127,15 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .icon-btn {
   width: 40px; height: 40px; border-radius: 13px;
   display: grid; place-items: center;
-  background: var(--card-face);
-  border: 1px solid var(--card-edge);
+  background: var(--glass-face);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .95) inset,
-    0 0 0 1px var(--card-ring),
-    0 8px 16px -14px rgba(60, 44, 96, .7);
+    0 1px 0 rgba(255, 255, 255, .98) inset,
+    0 -1px 0 rgba(72, 46, 112, .05) inset,
+    0 0 0 1px rgba(72, 46, 116, .08),
+    0 10px 18px -16px rgba(34, 20, 56, .8);
   font-size: 16px;
   color: var(--ink-2);
 }
@@ -1008,9 +1151,10 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   border: 1px solid var(--card-edge);
   background: var(--card-face-soft);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 0 0 1px rgba(118, 86, 176, .07),
-    0 6px 14px -12px rgba(60, 44, 96, .65);
+    0 1px 0 rgba(255, 255, 255, .98) inset,
+    0 -1px 0 rgba(72, 46, 112, .05) inset,
+    0 0 0 1px rgba(72, 46, 116, .08),
+    0 8px 16px -14px rgba(34, 20, 56, .7);
   font-size: 12px; font-weight: 700; color: var(--ink-2);
   white-space: nowrap;
   transition: all .18s ease;
@@ -1020,9 +1164,9 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   border-color: color-mix(in srgb, var(--violet) 26%, transparent);
   color: var(--violet-strong);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 0 0 1px rgba(124, 92, 186, .18),
-    0 8px 16px -14px rgba(70, 50, 120, .7);
+    0 1px 0 rgba(255, 255, 255, .95) inset,
+    0 0 0 1px rgba(124, 92, 186, .20),
+    0 8px 16px -14px rgba(56, 34, 92, .78);
 }
 .chip-btn:active { transform: scale(.97); }
 
@@ -1042,9 +1186,10 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   border: 1px solid var(--card-edge);
   background: var(--card-face-soft);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 0 0 1px rgba(118, 86, 176, .07),
-    0 6px 14px -12px rgba(60, 44, 96, .6);
+    0 1px 0 rgba(255, 255, 255, .98) inset,
+    0 -1px 0 rgba(72, 46, 112, .05) inset,
+    0 0 0 1px rgba(72, 46, 116, .08),
+    0 8px 14px -13px rgba(30, 18, 52, .85);
   font-size: 12.5px; font-weight: 700; color: var(--ink-2);
   transition: all .18s ease;
 }
@@ -1052,11 +1197,12 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   color: #fdfbff;
   background: var(--satin-violet);
   border-color: transparent;
-  text-shadow: 0 1px 1px rgba(26, 15, 46, .3);
+  text-shadow: 0 1px 1px rgba(20, 12, 38, .38);
   box-shadow:
     0 1px 0 var(--satin-violet-line) inset,
-    0 -1px 0 rgba(26, 15, 46, .35) inset,
-    0 12px 20px -14px rgba(58, 38, 104, .95);
+    0 -1px 0 rgba(20, 12, 38, .42) inset,
+    0 0 0 1px rgba(176, 136, 68, .32),
+    0 12px 20px -14px rgba(41, 22, 66, .98);
 }
 .rec-note { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0 2px 12px; }
 
@@ -1489,12 +1635,14 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   max-width: 100%;
   padding: 5px 10px;
   border-radius: 999px;
-  background: var(--card-face);
-  border: 1px solid var(--card-edge);
+  background: var(--glass-face);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  backdrop-filter: blur(8px) saturate(150%);
+  border: 1px solid var(--glass-border);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 0 0 1px rgba(118, 86, 176, .07),
-    0 6px 12px -11px rgba(60, 44, 96, .7);
+    0 1px 0 rgba(255, 255, 255, .98) inset,
+    0 0 0 1px rgba(72, 46, 116, .08),
+    0 8px 14px -13px rgba(30, 18, 52, .9);
   font-size: 11.5px; font-weight: 600; color: var(--ink-2);
   white-space: nowrap;
   line-height: 1.3;
@@ -1574,7 +1722,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .stat-card { position: relative; }
 .stat-label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .stat-value { display: flex; align-items: baseline; gap: 4px; margin-top: 6px; }
-.stat-value b { font-size: 30px; font-weight: 800; letter-spacing: -.03em; color: var(--violet-strong); }
+.stat-value b { font-family: var(--font-serif); font-size: 30px; font-weight: 700; letter-spacing: -.035em; color: var(--violet-strong); font-variant-numeric: tabular-nums lining-nums; }
 .stat-value i { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 700; }
 
 .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; }
@@ -1765,7 +1913,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   background: var(--solidarity-face);
 }
 .solidarity-card::after { box-shadow: inset 0 0 0 1px var(--message-ring); }
-.solid-count { font-size: 38px; font-weight: 800; letter-spacing: -.03em; color: var(--violet-strong); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.solid-count { font-family: var(--font-serif); font-size: 40px; font-weight: 700; letter-spacing: -.04em; color: var(--violet-strong); line-height: 1.05; font-variant-numeric: tabular-nums lining-nums; }
 .solid-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .solid-mine { font-size: 12px; font-weight: 700; color: var(--gold); margin-top: 8px; }
 .danger-card { background: var(--card-face-soft); }
@@ -1834,7 +1982,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   padding: 6px 8px var(--tabbar-pad-b);
   background: var(--tabbar-face);
   border-top: 1px solid var(--tabbar-line);
-  box-shadow: 0 -1px 0 rgba(255, 255, 255, .9) inset;
+  box-shadow: var(--tabbar-shadow);
   z-index: 6;
 }
 .tab {
@@ -1899,8 +2047,9 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   content: "";
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(78% 44% at 50% -10%, rgba(178, 146, 232, .24), rgba(178, 146, 232, 0) 72%),
-    radial-gradient(52% 36% at 92% 104%, rgba(224, 198, 160, .20), rgba(224, 198, 160, 0) 70%);
+    linear-gradient(116deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0) 78%, rgba(255, 255, 255, .30) 100%),
+    radial-gradient(78% 44% at 50% -10%, rgba(166, 132, 226, .26), rgba(166, 132, 226, 0) 72%),
+    radial-gradient(52% 36% at 92% 104%, rgba(206, 168, 104, .24), rgba(206, 168, 104, 0) 70%);
 }
 .music-stage > * { position: relative; z-index: 1; }
 
@@ -1911,9 +2060,14 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   display: grid; place-items: center;
   border-radius: 30px;
   background:
+    linear-gradient(126deg, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, .45) 100%),
     radial-gradient(122% 122% at 26% 12%, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0) 58%),
-    linear-gradient(154deg, #eee4ff 0%, #f7effb 46%, #fdf3e5 100%);
-  box-shadow: 0 20px 32px -24px rgba(76, 58, 133, .62), inset 0 1px 0 rgba(255, 255, 255, .94), inset 0 0 0 1px rgba(255, 255, 255, .55);
+    linear-gradient(154deg, #e9dcff 0%, #f6eefb 46%, #fdf1e0 100%);
+  box-shadow:
+    0 24px 38px -26px rgba(52, 32, 88, .72),
+    0 0 0 1px rgba(255, 255, 255, .8) inset,
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 0 0 1px rgba(176, 136, 68, .16);
   overflow: hidden;
 }
 .music-art-ring {
@@ -1941,13 +2095,13 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 }
 
 .music-eyebrow {
-  font-size: 10.5px; font-weight: 700; letter-spacing: .12em;
+  font-size: 9.5px; font-weight: 800; letter-spacing: .22em;
   text-transform: uppercase; color: var(--muted);
 }
 .music-title {
   margin: 7px auto 0;
   max-width: 300px;
-  font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.34;
+  font-size: 21px; font-weight: 800; letter-spacing: -.028em; line-height: 1.3;
   color: var(--ink);
 }
 .music-by {
@@ -1996,16 +2150,33 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 }
 
 .music-play {
+  position: relative;
   width: 56px; height: 56px;
   margin: 12px auto 0;
   display: grid; place-items: center;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .55);
+  border: 1px solid rgba(255, 255, 255, .22);
   color: #fff;
-  background: linear-gradient(180deg, #7d5fc4 0%, #5b3e9e 100%);
-  box-shadow: 0 16px 26px -16px rgba(64, 40, 120, .85), 0 1px 0 rgba(255, 255, 255, .45) inset;
+  background: var(--satin-violet);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .34) inset,
+    0 0 0 1px rgba(176, 136, 68, .42),
+    0 0 0 5px rgba(176, 136, 68, .10),
+    0 18px 28px -16px rgba(30, 16, 50, .9);
+  overflow: hidden;
   transition: transform .12s ease, box-shadow .2s ease;
 }
+/* The same lacquer the primary buttons wear, so the one round control on the
+   screen has a lit crown instead of a flat disc. */
+.music-play::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 52%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .40), rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+.music-play svg { position: relative; z-index: 1; }
 .music-play:active { transform: scale(.95); }
 .music-ico { width: 26px; height: 26px; fill: #fff; stroke: none; }
 .music-ico-pause { display: none; }
@@ -2168,9 +2339,24 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
     0 1px 0 rgba(255, 255, 255, .05) inset,
     0 1px 2px rgba(0, 0, 0, .35),
     0 20px 34px -26px rgba(0, 0, 0, .95);
-  --card-sheen: repeating-linear-gradient(116deg,
-    rgba(255, 255, 255, .05) 0 1px,
-    rgba(255, 255, 255, 0) 1px 4px);
+  --card-sheen: linear-gradient(118deg,
+    rgba(255, 255, 255, .05) 0%,
+    rgba(255, 255, 255, .02) 15%,
+    rgba(255, 255, 255, 0) 34%,
+    rgba(255, 255, 255, 0) 76%,
+    rgba(255, 255, 255, .05) 100%);
+  /* Glass at night is smoked, not frosted white: the same panes would glow
+     against the dark surface. */
+  --glass-face: linear-gradient(158deg,
+    rgba(52, 40, 76, .82) 0%,
+    rgba(32, 24, 48, .74) 50%,
+    rgba(24, 18, 36, .70) 100%);
+  --glass-border: rgba(255, 255, 255, .10);
+  --glass-shadow:
+    0 1px 0 rgba(255, 255, 255, .06) inset,
+    0 -1px 0 rgba(0, 0, 0, .25) inset,
+    0 2px 4px -2px rgba(0, 0, 0, .45),
+    0 14px 22px -18px rgba(0, 0, 0, .95);
   --satin-violet: linear-gradient(172deg, #5c438a 0%, #47336f 46%, #372659 74%, #2c1e48 100%);
   --satin-violet-line: rgba(255, 255, 255, .22);
   --hero-ink: #fbf7ff;
@@ -2247,6 +2433,20 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .phone-frame.focus-mode .mystery-strip,
 .phone-frame.focus-mode .card-note,
 .phone-frame.focus-mode .foot-note { display: none; }
+/* Two pieces of day glass that would glow at night: the home plate's music tag
+   and the verse card's tick. Both take the smoked pane and a light glyph. */
+.phone-frame.focus-mode .bgm-toggle[aria-pressed="true"] {
+  color: #efe6ff;
+  background: rgba(28, 20, 44, .72);
+  border-color: rgba(255, 255, 255, .16);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .14) inset, 0 6px 16px -8px rgba(0, 0, 0, .8);
+}
+.phone-frame.focus-mode .verse-check-glyph {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(210, 190, 240, .40);
+  color: rgba(226, 212, 246, .75);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset;
+}
 .phone-frame.focus-mode .prayer-card {
   background: radial-gradient(120% 80% at 50% 0%, #241b36 0%, #17111f 60%);
   border-color: #2f2542;
@@ -2313,24 +2513,37 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   font-size: 25px; font-weight: 800; letter-spacing: -.02em;
   color: #ffffff;
   background:
+    linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 46%),
     radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .18), transparent 62%),
     linear-gradient(160deg, #6f51a8 0%, #533d85 60%, #412e6a 100%);
   border: 1px solid color-mix(in srgb, var(--violet) 45%, transparent);
   font-variant-numeric: tabular-nums;
   flex: 0 0 auto;
-  box-shadow: 0 14px 28px -18px rgba(70, 51, 111, .95), 0 1px 0 rgba(255, 255, 255, .18) inset;
+  box-shadow:
+    0 0 0 1px rgba(176, 136, 68, .20),
+    0 18px 32px -20px rgba(58, 36, 96, .95),
+    0 1px 0 rgba(255, 255, 255, .28) inset,
+    0 -2px 6px rgba(20, 12, 36, .35) inset;
 }
 .breath-ring span { color: #ffffff; text-shadow: 0 1px 2px rgba(40, 28, 70, .35); }
 .breath-ring.is-breathing { animation: breathe 8s ease-in-out infinite; }
 @keyframes breathe {
   0%, 100% {
     transform: scale(.94);
-    box-shadow: 0 14px 28px -18px rgba(70, 51, 111, .95), 0 1px 0 rgba(255, 255, 255, .18) inset,
+    box-shadow:
+      0 0 0 1px rgba(176, 136, 68, .20),
+      0 18px 32px -20px rgba(58, 36, 96, .95),
+      0 1px 0 rgba(255, 255, 255, .28) inset,
+      0 -2px 6px rgba(20, 12, 36, .35) inset,
       0 0 0 0 rgba(140, 108, 200, .42);
   }
   50% {
     transform: scale(1.04);
-    box-shadow: 0 18px 34px -18px rgba(70, 51, 111, .95), 0 1px 0 rgba(255, 255, 255, .18) inset,
+    box-shadow:
+      0 0 0 1px rgba(176, 136, 68, .26),
+      0 22px 38px -20px rgba(58, 36, 96, .95),
+      0 1px 0 rgba(255, 255, 255, .28) inset,
+      0 -2px 6px rgba(20, 12, 36, .35) inset,
       0 0 0 14px rgba(140, 108, 200, 0);
   }
 }
@@ -2384,11 +2597,17 @@ body[data-mode="catholic"] [data-mode-only="mind"] { display: none !important; }
   margin: 5px 12px 8px;
   padding: 5px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-2) 72%, rgba(255, 255, 255, .8));
-  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  /* A glass rail under the masthead: the page's own light passes through it,
+     with one specular along its top edge. The glass tokens turn it to smoked
+     glass in the night face. */
+  background: var(--glass-face);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .8) inset,
-    0 8px 18px -20px rgba(60, 44, 96, .8);
+    0 1px 0 rgba(255, 255, 255, .95) inset,
+    0 0 0 1px rgba(72, 46, 116, .06),
+    0 10px 22px -20px rgba(34, 20, 56, .75);
   z-index: 4;
 }
 .mode-opt {
@@ -2414,11 +2633,12 @@ body[data-mode="catholic"] [data-mode-only="mind"] { display: none !important; }
 .mode-opt.is-active {
   color: #fdfbff;
   background: var(--satin-violet);
-  text-shadow: 0 1px 1px rgba(26, 15, 46, .3);
+  text-shadow: 0 1px 1px rgba(20, 12, 38, .38);
   box-shadow:
     0 1px 0 var(--satin-violet-line) inset,
-    0 -1px 0 rgba(26, 15, 46, .35) inset,
-    0 10px 18px -14px rgba(58, 38, 104, .95);
+    0 -1px 0 rgba(20, 12, 38, .42) inset,
+    0 0 0 1px rgba(176, 136, 68, .34),
+    0 12px 20px -14px rgba(41, 22, 66, .98);
 }
 .mode-opt:active { transform: scale(.985); }
 /* The switch is the first screen's furniture: the prayer and meditation
@@ -2471,9 +2691,11 @@ body[data-mode="mind"][data-hero="evening"] { --hero-photo: url("assets/hero-min
   position: fixed; inset: 0; z-index: 60;
   display: flex; align-items: center; justify-content: center;
   padding: 14px;
-  background: rgba(38, 28, 63, .26);
-  -webkit-backdrop-filter: blur(6px) saturate(112%);
-  backdrop-filter: blur(6px) saturate(112%);
+  /* The room behind a print: deeper, more neutral, a touch more blurred, so
+     the sheet reads as the one lit object on the screen. */
+  background: rgba(26, 16, 44, .38);
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  backdrop-filter: blur(10px) saturate(118%);
   animation: fade .18s ease both;
 }
 .welcome-overlay[hidden] { display: none; }
@@ -2490,9 +2712,9 @@ body.login-open { overflow: hidden; }
   position: fixed; inset: 0; z-index: 70;
   display: flex; align-items: center; justify-content: center;
   padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px));
-  background: rgba(38, 28, 63, .34);
-  -webkit-backdrop-filter: blur(6px) saturate(112%);
-  backdrop-filter: blur(6px) saturate(112%);
+  background: rgba(26, 16, 44, .40);
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  backdrop-filter: blur(10px) saturate(118%);
   animation: loginFade .2s ease both;
 }
 .login-card {
@@ -2506,8 +2728,9 @@ body.login-open { overflow: hidden; }
   background: #ffffff;
   border-radius: 26px;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 30px 70px -34px rgba(32, 20, 60, .72);
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 0 0 1px rgba(176, 136, 68, .12),
+    0 34px 74px -34px rgba(20, 10, 36, .66);
   animation: loginPop .26s cubic-bezier(.2, .8, .3, 1) both;
 }
 .login-card:focus { outline: none; }
@@ -2606,13 +2829,25 @@ body.login-open { overflow: hidden; }
   padding: 20px 18px 14px;
   border-radius: 26px;
   color: var(--ink);
+  /* The sheet is the largest print on the screen: warm ivory running to a
+     violet shade at the foot, a specular along the top edge, a champagne
+     hairline just inside it, and a shadow deep enough to lift it off the app
+     behind. */
   background:
-    radial-gradient(120% 64% at 50% -10%, rgba(255, 255, 255, .96), transparent 62%),
-    linear-gradient(180deg, #fdfbff 0%, #f8f1fe 58%, #f0e6fc 100%);
-  border: 1px solid rgba(255, 255, 255, .94);
+    linear-gradient(112deg,
+      rgba(255, 255, 255, .72) 0%,
+      rgba(255, 255, 255, 0) 26%,
+      rgba(255, 255, 255, 0) 74%,
+      rgba(255, 255, 255, .30) 100%),
+    radial-gradient(120% 64% at 50% -10%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(172deg, #fffdf9 0%, #fbf5f9 54%, #f0e5f2 100%);
+  border: 1px solid rgba(255, 255, 255, .96);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 34px 70px -32px rgba(38, 24, 68, .62);
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 -1px 0 rgba(72, 46, 112, .06) inset,
+    0 0 0 1px rgba(176, 136, 68, .10),
+    0 40px 80px -34px rgba(20, 10, 36, .62),
+    0 12px 26px -16px rgba(20, 10, 36, .38);
   animation: welcomeIn .24s cubic-bezier(.22, .68, .28, 1) both;
   scrollbar-width: none;
 }
@@ -2636,10 +2871,13 @@ body.login-open { overflow: hidden; }
   padding: 0;
   font-size: 13.5px; line-height: 1;
   font-weight: 700;
-  color: color-mix(in srgb, var(--ink) 70%, var(--muted));
-  background: rgba(255, 255, 255, .74);
-  border: 1.5px solid color-mix(in srgb, var(--violet) 36%, #ffffff);
+  color: color-mix(in srgb, var(--ink) 74%, var(--muted));
+  background: rgba(255, 255, 255, .66);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  backdrop-filter: blur(8px) saturate(150%);
+  border: 1.5px solid color-mix(in srgb, var(--violet) 30%, #ffffff);
   border-radius: 999px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 4px 10px -6px rgba(34, 20, 56, .45);
   transition: transform .15s ease, color .2s ease;
 }
 .welcome-close:active { transform: scale(.94); }
@@ -2663,8 +2901,10 @@ body.login-open { overflow: hidden; }
   min-width: 0;
   font-size: 17px;
   font-weight: 900;
+  /* .06em, not more: at 390px the sheet's title row has to hold "SOULSYNC
+     시작하기" beside the language pill on one line. */
   letter-spacing: .06em;
-  color: #2c1f54;
+  color: #241640;
 }
 
 /* The language pill: the header's violet tag as a native select, so a phone
@@ -2715,11 +2955,12 @@ body.login-open { overflow: hidden; }
   margin-top: 9px;
   padding: 11px 12px 12px;
   border-radius: 17px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .7));
-  border: 1px solid color-mix(in srgb, var(--violet) 15%, transparent);
+  background: linear-gradient(170deg, #fffefa 0%, #fdf8f8 58%, #f8f0f6 100%);
+  border: 1px solid rgba(255, 255, 255, .96);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 12px 24px -22px rgba(76, 58, 133, .8);
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 0 0 1px rgba(176, 136, 68, .10),
+    0 14px 26px -24px rgba(30, 18, 52, .85);
 }
 .guide-head {
   display: flex; align-items: center; gap: 7px;
@@ -2825,22 +3066,24 @@ body.login-open { overflow: hidden; }
   text-align: center;
   color: var(--ink);
   background: var(--card-face);
-  border: 1px solid var(--line-soft);
+  border: 1px solid rgba(255, 255, 255, .96);
   border-radius: 16px;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 12px 24px -22px rgba(76, 58, 133, .75);
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 0 0 1px rgba(72, 46, 116, .10),
+    0 14px 26px -24px rgba(30, 18, 52, .9);
   transition: transform .16s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .mode-card:active { transform: scale(.985); }
 /* Only when the panel was opened from ? does the card that is already in use
    take a ring: a first visit has no preference to show. */
 .mode-card.is-current {
-  border-color: color-mix(in srgb, var(--violet) 34%, transparent);
+  border-color: color-mix(in srgb, var(--violet) 30%, transparent);
   box-shadow:
-    0 0 0 2px rgba(100, 68, 159, .12),
-    0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 12px 24px -22px rgba(76, 58, 133, .75);
+    0 0 0 1.5px rgba(176, 136, 68, .45),
+    0 0 0 4px rgba(100, 68, 159, .10),
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 12px 24px -22px rgba(34, 20, 56, .8);
 }
 .mode-card-ico {
   width: 26px; height: 26px;
@@ -3499,7 +3742,7 @@ body.login-open { overflow: hidden; }
 }
 .attend-streak { color: var(--gold); }
 .attend-sep { color: rgba(102, 88, 121, .40); }
-.attend-open {
+.attend-open-btn {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -3516,7 +3759,7 @@ body.login-open { overflow: hidden; }
   box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset;
   transition: transform .15s ease, background .2s ease;
 }
-.attend-open:active { transform: scale(.96); }
+.attend-open-btn:active { transform: scale(.96); }
 
 .bead-thread-card { --bead: 13px; max-width: 258px; padding: 10px 0 8px; margin: 0 auto; }
 
@@ -3583,9 +3826,9 @@ body.login-open { overflow: hidden; }
   align-items: center;
   justify-content: center;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
-  background: rgba(44, 32, 72, .28);
-  -webkit-backdrop-filter: blur(7px) saturate(112%);
-  backdrop-filter: blur(7px) saturate(112%);
+  background: rgba(26, 16, 44, .38);
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  backdrop-filter: blur(10px) saturate(118%);
   animation: fade .2s ease both;
 }
 .attend-overlay[hidden] { display: none; }
@@ -3600,12 +3843,20 @@ body.attend-open { overflow: hidden; }
   border-radius: 24px;
   color: var(--ink);
   background:
-    radial-gradient(120% 68% at 50% -10%, rgba(255, 255, 255, .98), transparent 64%),
-    linear-gradient(180deg, #ffffff 0%, #fbf7ff 54%, #f2eafc 100%);
-  border: 1px solid rgba(255, 255, 255, .95);
+    linear-gradient(112deg,
+      rgba(255, 255, 255, .70) 0%,
+      rgba(255, 255, 255, 0) 28%,
+      rgba(255, 255, 255, 0) 74%,
+      rgba(255, 255, 255, .28) 100%),
+    radial-gradient(120% 68% at 50% -10%, #ffffff 0%, rgba(255, 255, 255, 0) 64%),
+    linear-gradient(172deg, #fffdf9 0%, #fbf5f9 54%, #f0e5f2 100%);
+  border: 1px solid rgba(255, 255, 255, .96);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .90) inset,
-    0 30px 66px -30px rgba(38, 24, 68, .58);
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 -1px 0 rgba(72, 46, 112, .06) inset,
+    0 0 0 1px rgba(176, 136, 68, .10),
+    0 36px 74px -32px rgba(20, 10, 36, .60),
+    0 12px 24px -14px rgba(20, 10, 36, .36);
   animation: attendIn .26s cubic-bezier(.22, .68, .28, 1) both;
   scrollbar-width: none;
 }
@@ -3627,11 +3878,14 @@ body.attend-open { overflow: hidden; }
   place-items: center;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(126, 100, 168, .14);
-  background: rgba(255, 255, 255, .82);
-  color: #8a7f9c;
+  border: 1px solid color-mix(in srgb, var(--violet) 26%, #ffffff);
+  background: rgba(255, 255, 255, .66);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  backdrop-filter: blur(8px) saturate(150%);
+  color: var(--ink-2);
   font-size: 12px;
   line-height: 1;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 4px 10px -6px rgba(34, 20, 56, .45);
   transition: transform .15s ease, background .2s ease;
 }
 .attend-close:active { transform: scale(.92); }
