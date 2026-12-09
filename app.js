@@ -265,11 +265,13 @@
       "beadBtnLabel", "autoBtn", "voiceBtn", "voicePanel", "voiceGender", "voicePace",
       "bgmBtn", "bgmState", "resetBtn", "focusBtn", "rosaryDone",
       "doneAgainBtn", "doneRoutineBtn", "coachThread", "coachChips", "coachInput",
-      "coachSend", "streakValue", "streakUnit", "bestValue", "bestUnit", "weekGrid", "routineTodayList",
-      "challengeSummary", "challengeList", "routineFeedback", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn", "piHint",
+      "coachSend", "streakValue", "streakUnit", "bestValue", "bestUnit", "weekGrid",
+      "challengeSummary", "challengeList", "routineFeedback", "routineTodayLink",
+      "routineTodayText", "routineTodayDone", "routineTodayDoneText", "homeTodoCard", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn", "piHint",
       "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel",
       "piLoginOverlay", "piLoginCard", "piLoginClose", "piLoginBtn", "piLoginDemoNote",
-      "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentList",
+      "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentToggle",
+      "piRecentLabel", "piRecentCount", "piRecentSummary", "piRecentList",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
       "minuteStartBtn", "minuteDoneBtn", "toast", "tabbar",
@@ -342,10 +344,10 @@
     window.setTimeout(function () { node.classList.remove(cls); }, ms || 620);
   }
 
-  // The row that was just ticked exists twice (home and routine); only the one
-  // on screen can be seen, but both are redrawn, so both take the pulse.
+  // The routine's ticks live on the home plate only since 2026-12-09; the
+  // routine tab's own copy of the list is gone, so this stays one list wide.
   function flashTodo(key, on) {
-    [el.todoList, el.routineTodayList].forEach(function (list) {
+    [el.todoList].forEach(function (list) {
       if (!list) return;
       flash(list.querySelector('[data-todo="' + key + '"]'), on ? "is-just-on" : "is-just-off", 640);
     });
@@ -3105,30 +3107,9 @@
       el.weekGrid.appendChild(cell);
     }
 
-    // today's checklist
+    // feedback (오늘의 체크 is on the home plate only since 2026-12-09, so this
+    // line reads under the week it comments on)
     var day = routineFor(todayKey());
-    el.routineTodayList.innerHTML = "";
-    todoKeys().map(function (key) {
-      return { key: key, label: t(TODO_LABEL[key]) };
-    }).forEach(function (it) {
-      var done = !!day[it.key];
-      var li = document.createElement("li");
-      li.className = "todo-item" + (done ? " is-done" : "");
-      li.setAttribute("data-todo", it.key);
-      li.setAttribute("role", "checkbox");
-      li.setAttribute("aria-checked", done ? "true" : "false");
-      li.tabIndex = 0;
-      var go = todoGo(it.key);
-      if (go) {
-        li.setAttribute("data-go", go);
-        li.classList.add("has-go");
-      }
-      li.innerHTML = '<span class="check" aria-hidden="true">✓</span><span class="label">' + it.label + "</span>" +
-        '<span class="meta">' + (done ? t("rosary.complete") : "") + "</span>";
-      el.routineTodayList.appendChild(li);
-    });
-
-    // feedback
     var doneToday = todoKeys().filter(function (k) { return day[k]; }).length;
     var anyHistory = Object.keys(state.routine).some(function (k) { return hasAny(k); });
     var key;
@@ -3139,6 +3120,20 @@
     else if (anyHistory) key = mode === "mind" ? "routine.fb.restartMind" : "routine.fb.restart";
     else key = "routine.fb.start";
     el.routineFeedback.textContent = t(key);
+
+    // The line under it (2026-12-09): today's count, and the door to the list on
+    // the home plate that fills it. With all three in, the door becomes a
+    // statement — nothing left to go and fill.
+    var total = todoKeys().length;
+    var allIn = doneToday >= total;
+    if (el.routineTodayText) {
+      el.routineTodayText.textContent = t("routine.todayLink", { done: doneToday, total: total });
+    }
+    if (el.routineTodayDoneText) {
+      el.routineTodayDoneText.textContent = t("routine.todayDone", { done: doneToday, total: total });
+    }
+    if (el.routineTodayLink) el.routineTodayLink.hidden = allIn;
+    if (el.routineTodayDone) el.routineTodayDone.hidden = !allIn;
 
     renderPi();
     renderAttendanceCard();
@@ -3496,29 +3491,72 @@
       el.piAmountChips.appendChild(b);
     });
 
-    // recent offerings
-    el.piRecentList.innerHTML = "";
-    if (!state.pi.offerings.length) {
-      var li = document.createElement("li");
-      li.className = "recent-empty";
-      li.textContent = t(mode === "mind" ? "pi.noRecentMind" : "pi.noRecent");
-      el.piRecentList.appendChild(li);
-    } else {
-      state.pi.offerings.slice(0, 3).forEach(function (o) {
-        var when = new Date(o.at);
-        var item = document.createElement("li");
-        var fallback = t(mode === "mind" ? "pi.offerTitleMind" : "pi.offerTitle");
-        item.innerHTML =
-          "<span>" + escapeHtml(o.memo || fallback) + "</span>" +
-          '<span class="amt">' + o.amount + " π</span>" +
-          '<span class="when">' + pad2(when.getHours()) + ":" + pad2(when.getMinutes()) + "</span>";
-        el.piRecentList.appendChild(item);
-      });
-    }
+    renderOfferings();
 
     var mine = state.pi.mine || 0;
     el.solidCount.textContent = (solidarityBase() + mine).toLocaleString(locale());
     el.solidMine.textContent = t("pi.solidMine", { n: mine });
+  }
+
+  /* ------------------------------------------------- my own offerings
+     The list behind 내 봉헌 내역 보기. It shows this device's own record and
+     nothing else: state.pi.offerings holds one row per payment the server
+     completed (offerPi writes it), so an empty line means no offering was
+     ever made here, not that a server failed to answer. Folded away by
+     default (2026-12-09) — the card is for making an offering, and the
+     history is something the reader opens on purpose. The open/closed state
+     survives a redraw (a language switch, a payment) but not the visit. */
+  var recentOpen = false;
+
+  // A record from today reads as a time; an older one as its date, because
+  // "14:05" alone cannot say which day it was.
+  function offeringWhen(at) {
+    var d = new Date(at);
+    if (!at || isNaN(d.getTime())) return "";
+    if (dateKey(d) === todayKey()) return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    var md = (d.getMonth() + 1) + "." + d.getDate();
+    return d.getFullYear() === new Date().getFullYear() ? md : d.getFullYear() + "." + md;
+  }
+
+  function renderOfferings() {
+    var mind = mode === "mind";
+    var list = state.pi.offerings || [];
+    var count = list.length;
+
+    el.piRecentToggle.setAttribute("aria-expanded", recentOpen ? "true" : "false");
+    el.piRecentLabel.textContent = t(recentOpen
+      ? (mind ? "pi.recentHideMind" : "pi.recentHide")
+      : (mind ? "pi.recentToggleMind" : "pi.recentToggle"));
+    el.piRecentCount.textContent = String(count);
+    el.piRecentCount.hidden = count === 0;
+
+    el.piRecentList.hidden = !recentOpen;
+    el.piRecentSummary.hidden = !recentOpen || count === 0;
+    el.piRecentList.innerHTML = "";
+
+    if (!count) {
+      el.piRecentSummary.textContent = "";
+      var li = document.createElement("li");
+      li.className = "recent-empty";
+      li.textContent = t(mind ? "pi.noRecentMind" : "pi.noRecent");
+      el.piRecentList.appendChild(li);
+      return;
+    }
+
+    var total = 0;
+    list.forEach(function (o) { total += Number(o.amount) || 0; });
+    el.piRecentSummary.textContent = t(mind ? "pi.recentSummaryMind" : "pi.recentSummary",
+      { count: count, total: piText(total) });
+
+    var fallback = t(mind ? "pi.offerTitleMind" : "pi.offerTitle");
+    list.forEach(function (o) {
+      var item = document.createElement("li");
+      item.innerHTML =
+        "<span>" + escapeHtml(o.memo || fallback) + "</span>" +
+        '<span class="amt">' + piText(o.amount) + " π</span>" +
+        '<span class="when">' + escapeHtml(offeringWhen(o.at)) + "</span>";
+      el.piRecentList.appendChild(item);
+    });
   }
 
   function connectPi() {
@@ -4106,7 +4144,6 @@
       buzz(6);
     }
     el.todoList.addEventListener("click", todoClick);
-    el.routineTodayList.addEventListener("click", todoClick);
 
     el.todoList.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") {
@@ -4114,6 +4151,30 @@
         if (item) { e.preventDefault(); toggleRoutine(item.getAttribute("data-todo")); }
       }
     });
+
+    // 내 봉헌 내역 보기: the record opens and closes in place, without a repaint
+    // of the whole Pi card (the amount chips and the memo keep what they had).
+    if (el.piRecentToggle) {
+      el.piRecentToggle.addEventListener("click", function () {
+        recentOpen = !recentOpen;
+        buzz(6);
+        renderOfferings();
+      });
+    }
+
+    // 오늘 N/3 완료 · 홈에서 채우기 →: the count is the door to the list that
+    // fills it, so the tap lands on home with 오늘의 작은 루틴 in view instead of
+    // at the top of a screen the reader would have to scroll again.
+    if (el.routineTodayLink) {
+      el.routineTodayLink.addEventListener("click", function () {
+        switchTab("home");
+        buzz(6);
+        var card = el.homeTodoCard;
+        if (card && typeof card.scrollIntoView === "function") {
+          card.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      });
+    }
 
     // The verse card's ✓ is the routine list's "말씀 1개" — one tap, one state.
     el.verseCheckBtn.addEventListener("click", function () {

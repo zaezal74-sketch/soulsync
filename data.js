@@ -293,8 +293,12 @@
     "routine.dayUnitOne": { ko: "일", en: "day", zh: "天", vi: "ngày", ja: "日" },
     "routine.best": { ko: "최고 기록", en: "Best", zh: "最高记录", vi: "Kỷ lục", ja: "最高記録" },
     "routine.weekTitle": { ko: "최근 7일", en: "Last 7 days", zh: "最近7天", vi: "7 ngày qua", ja: "最近7日" },
-    "routine.todayTitle": { ko: "오늘의 체크", en: "Today's check", zh: "今天的打卡", vi: "Điểm danh hôm nay", ja: "今日のチェック" },
     "routine.feedbackTitle": { ko: "흐름 피드백", en: "How your flow looks", zh: "节奏反馈", vi: "Nhịp đi của bạn", ja: "流れのフィードバック" },
+    // 흐름 피드백's foot (2026-12-09): today's three ticks counted, and the way
+    // to the list on the home plate that fills them. The arrow and the check
+    // are drawn by the mark-up, so the copy ends with the words.
+    "routine.todayLink": { ko: "오늘 {done}/{total} 완료 · 홈에서 채우기", en: "{done}/{total} done today · Fill in at home", zh: "今天已完成 {done}/{total} · 去首页补充", vi: "Hôm nay {done}/{total} · Bổ sung ở trang chủ", ja: "今日 {done}/{total} 完了 · ホームで埋める" },
+    "routine.todayDone": { ko: "오늘 {done}/{total} 모두 완료", en: "All {done}/{total} done today", zh: "今天 {done}/{total} 全部完成", vi: "Hôm nay hoàn thành đủ {done}/{total}", ja: "今日 {done}/{total} すべて完了" },
     "routine.fb.good": { ko: "아주 좋은 흐름이에요. 이 결을 오래 지켜 가요.", en: "This is a good flow. Keep it going.", zh: "非常好的节奏。就这样长久保持下去吧。", vi: "Một nhịp đi rất tốt. Hãy giữ mãi như vậy.", ja: "とても良い流れです。この調子を長く続けましょう。" },
     "routine.fb.steady": { ko: "꾸준히 오고 계세요. 오늘 한 가지만 더 채워 볼까요?", en: "You've been steady. One more small thing today?", zh: "你一直很稳定。今天再多完成一件好吗？", vi: "Bạn vẫn đều đặn. Hôm nay thêm một việc nhỏ nữa nhé?", ja: "ずっと続いていますね。今日はもう一つだけ満たしてみましょうか？" },
     "routine.fb.restart": { ko: "잠시 쉬어 갔네요. 오늘은 1분 기도부터 다시 시작해요.", en: "You rested for a while. Start again with one minute today.", zh: "你休息了一阵子。今天从1分钟祈祷重新开始吧。", vi: "Bạn đã nghỉ một lúc. Hôm nay hãy bắt đầu lại với 1 phút cầu nguyện.", ja: "少し休んでいましたね。今日は1分の祈りから再開しましょう。" },
@@ -383,6 +387,15 @@
     "pi.noRecent": { ko: "아직 봉헌 기록이 없어요", en: "No offerings yet", zh: "还没有奉献记录", vi: "Chưa có lần dâng nào", ja: "まだささげものの記録がありません" },
     "pi.recentMind": { ko: "최근 응원", en: "Recent support", zh: "最近的应援", vi: "Ủng hộ gần đây", ja: "最近の応援" },
     "pi.noRecentMind": { ko: "아직 응원 기록이 없어요", en: "No support yet", zh: "还没有应援记录", vi: "Chưa có ủng hộ nào", ja: "まだ応援の記録がありません" },
+    /* 2026-12-09: the record folded away behind one line. The button says what
+       a tap will show, and the summary above the list adds the two numbers a
+       reader actually wants from ten rows: how often, and how much. */
+    "pi.recentToggle": { ko: "내 봉헌 내역 보기", en: "See my offerings", zh: "查看我的奉献记录", vi: "Xem các lần dâng của tôi", ja: "自分のささげものを見る" },
+    "pi.recentHide": { ko: "내 봉헌 내역 접기", en: "Hide my offerings", zh: "收起我的奉献记录", vi: "Ẩn các lần dâng của tôi", ja: "自分のささげものを閉じる" },
+    "pi.recentToggleMind": { ko: "내 응원 내역 보기", en: "See my support", zh: "查看我的应援记录", vi: "Xem các lần ủng hộ của tôi", ja: "自分の応援を見る" },
+    "pi.recentHideMind": { ko: "내 응원 내역 접기", en: "Hide my support", zh: "收起我的应援记录", vi: "Ẩn các lần ủng hộ của tôi", ja: "自分の応援を閉じる" },
+    "pi.recentSummary": { ko: "지금까지 {count}번 · {total} π", en: "{count} offerings so far · {total} π", zh: "至今 {count} 次 · {total} π", vi: "Đã {count} lần · {total} π", ja: "これまで{count}回・{total} π" },
+    "pi.recentSummaryMind": { ko: "지금까지 {count}번 응원 · {total} π", en: "{count} times of support · {total} π", zh: "至今应援 {count} 次 · {total} π", vi: "Đã ủng hộ {count} lần · {total} π", ja: "これまで{count}回の応援・{total} π" },
     "pi.solidTitle": { ko: "글로벌 묵주기도 연대", en: "Global Rosary Solidarity", zh: "全球玫瑰经共融", vi: "Hiệp thông Chuỗi Mân Côi toàn cầu", ja: "グローバル・ロザリオの連帯" },
     "pi.solidDesc": { ko: "오늘 함께 기도한 파이오니어", en: "Pioneers praying with you today", zh: "今天一起祈祷的先锋", vi: "Các pioneer cùng cầu nguyện hôm nay", ja: "今日一緒に祈ったパイオニア" },
     "pi.solidNote": { ko: "이 숫자는 앱이 보여 주는 예시 값이에요.", en: "This number is the app's own sample value.", zh: "这个数字是应用显示的示例值。", vi: "Con số này là giá trị ví dụ của ứng dụng.", ja: "この数字はアプリが表示する例の値です。" },

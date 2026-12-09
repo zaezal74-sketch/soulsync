@@ -197,7 +197,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <p class="verse-text" id="homeMindLineText"></p>
       </article>
 
-      <article class="card todo-card">
+      <article class="card todo-card" id="homeTodoCard">
         <div class="todo-head">
           <h3 data-i18n="home.todoTitle">오늘의 작은 루틴</h3>
           <span class="todo-count" id="todoProgress">0/3</span>
@@ -466,11 +466,17 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <p class="challenge-note" data-i18n="challenge.note">청구한 리워드는 앱 지갑에서 A2U로 지급될 예정이에요.</p>
       </article>
 
+      <!-- Two figures, one shelf (2026-12-09): the streak and the best have
+           always been a glance, not a destination, so they stopped being two
+           tall cards and became one flat bar. Every number, label and unit is
+           the one it was — only the box around them got out of the way of the
+           attendance card below. -->
       <div class="stat-row">
         <div class="stat-card">
           <span class="stat-label" data-i18n="routine.streakLabel">연속</span>
           <span class="stat-value"><b id="streakValue">0</b><i id="streakUnit" data-i18n="routine.dayUnit">일</i></span>
         </div>
+        <span class="stat-cut" aria-hidden="true"></span>
         <div class="stat-card">
           <span class="stat-label" data-i18n="routine.best">최고 기록</span>
           <span class="stat-value"><b id="bestValue">0</b><i id="bestUnit" data-i18n="routine.dayUnit">일</i></span>
@@ -508,14 +514,24 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <div class="week-grid" id="weekGrid"></div>
       </article>
 
-      <article class="card">
-        <div class="todo-head"><h3 data-i18n="routine.todayTitle">오늘의 체크</h3></div>
-        <ul class="todo-list compact" id="routineTodayList"></ul>
-      </article>
-
+      <!-- The same three ticks live on the home plate as 오늘의 작은 루틴, so the
+           tab no longer repeats them (2026-12-09). The flow line that read
+           under that list stays here, right under the week it comments on. -->
       <article class="card feedback-card">
         <div class="card-eyebrow" data-i18n="routine.feedbackTitle">흐름 피드백</div>
         <p id="routineFeedback"></p>
+        <!-- The card's one act, on a hairline foot like 내 봉헌 내역 보기: how
+             many of today's three are in, and the door to the list at home
+             that fills them. With all three in it stops being a door and
+             says so, so the tab never offers a place already reached. -->
+        <button class="feedback-today" id="routineTodayLink" type="button">
+          <span id="routineTodayText"></span>
+          <span class="feedback-today-mark" aria-hidden="true">→</span>
+        </button>
+        <p class="feedback-today-done" id="routineTodayDone" hidden>
+          <span id="routineTodayDoneText"></span>
+          <span class="feedback-today-mark" aria-hidden="true">✓</span>
+        </p>
       </article>
 
       <!-- The reader's own offering comes before the account card: what they
@@ -533,8 +549,18 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         </label>
         <button class="btn btn-gold" id="piOfferBtn" type="button" data-i18n="pi.offerBtn" data-i18n-mind="pi.offerBtnMind">Pi로 봉헌하기</button>
         <p class="pi-status" id="piStatus" role="status"></p>
-        <div class="recent-head"><span data-i18n="pi.recent" data-i18n-mind="pi.recentMind">최근 봉헌</span></div>
-        <ul class="recent-list" id="piRecentList"></ul>
+        <!-- My own record is a thing I look at, not a thing that greets me:
+             folded away under one line, and only this reader's own payments
+             are in it (state.pi.offerings, written after a completed payment). -->
+        <button class="recent-toggle" id="piRecentToggle" type="button" aria-expanded="false" aria-controls="piRecentList">
+          <span class="recent-toggle-label" id="piRecentLabel" data-i18n="pi.recentToggle" data-i18n-mind="pi.recentToggleMind">내 봉헌 내역 보기</span>
+          <span class="recent-toggle-side">
+            <span class="recent-count" id="piRecentCount" hidden>0</span>
+            <span class="recent-caret" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <p class="recent-summary" id="piRecentSummary" hidden></p>
+        <ul class="recent-list" id="piRecentList" hidden></ul>
       </article>
 
       <article class="card pi-card">
