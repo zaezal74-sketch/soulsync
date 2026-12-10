@@ -1938,7 +1938,10 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   border-top: 1px solid var(--line-soft);
 }
 .a2u-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.a2u-title { font-size: 13px; font-weight: 800; letter-spacing: .01em; color: var(--ink); }
+/* The row's title is read as the card's second heading, so it wears exactly the
+   type of "Pi 지갑 연결" above it (.pi-head h3: 15.5px / 800 / normal leading and
+   tracking). The two are kept as one pair by hand: change them together. */
+.a2u-title { font-size: 15.5px; font-weight: 800; line-height: normal; letter-spacing: normal; color: var(--ink); }
 .a2u-note { font-size: 11px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
 /* btn-gold is a full-width card button; this one shares the row with the words,
    so it keeps only its own label's width. */

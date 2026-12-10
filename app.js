@@ -3613,19 +3613,35 @@
   }
 
   /* A failure's short truth: the server's code, the transport's own word when
-     no API answered (so a timeout reads as "network", not as a refusal), and
-     the HTTP status. Cut to a token, because a gateway's HTML error page must
-     never land in the status line. */
+     no API answered (so a timeout reads as "network", not as a refusal), the
+     HTTP status, and — when Pi itself refused the payment — Pi's status and
+     reason, e.g. "A2U_PAYMENT_CREATE_FAILED 502 401 missing_scope". Every part
+     is cut to a token, because a gateway's HTML error page or an English
+     sentence must never fill the status line; the whole line stays under 60
+     characters so it still reads on one phone row. */
   function a2uFailureDetail(res) {
-    var code = res && res.error ? String(res.error) : "";
-    code = code.replace(/[^A-Za-z0-9_.:-]/g, "").slice(0, 40);
+    function token(v, max) {
+      return String(v == null ? "" : v).replace(/[^A-Za-z0-9_.:-]/g, "").slice(0, max);
+    }
+    // Pi's reason may be a sentence ("User hasn't authorized ..."): its words
+    // are kept, with runs of anything else turned into one space, so the line
+    // stays readable without letting markup through.
+    function phrase(v, max) {
+      return String(v == null ? "" : v).replace(/[^A-Za-z0-9_.:'-]+/g, " ").trim().slice(0, max).trim();
+    }
+    var code = token(res && res.error, 40);
     // "network" is worth saying even beside a code: it means no answer came
     // back at all (a timeout, a lost connection).
     var kind = "";
     if (res && res.kind === "network") kind = "network";
     else if (!code && res && res.kind && res.kind !== "live") kind = String(res.kind);
     var status = res && Number(res.status) > 0 ? String(Number(res.status)) : "";
-    return [code, kind, status].filter(Boolean).join(" ");
+    // Pi's own answer, when the server passed it on. Its number is dropped when
+    // it is the one already shown, so the line never says "502 502".
+    var upstreamStatus = res && Number(res.upstreamStatus) > 0 ? String(Number(res.upstreamStatus)) : "";
+    if (upstreamStatus === status) upstreamStatus = "";
+    var upstreamError = phrase(res && res.upstreamError, 24);
+    return [code, kind, status, upstreamStatus, upstreamError].filter(Boolean).join(" ").slice(0, 60);
   }
 
   function claimAttendanceReward() {

@@ -238,6 +238,11 @@
       txid: body.txid || null,
       amount: body.amount,
       network: body.network || null,
+      // Pi's own answer when the server could not create or finish the
+      // payment: the HTTP status upstream and the sentence behind it. Kept
+      // beside our code so a 400/401 reads as Pi's reason, not as our guess.
+      upstreamStatus: body.upstreamStatus || null,
+      upstreamError: body.upstreamError || null,
       // The transport's own word for a failed call ("live" | "missing" |
       // "error" | "network"), so a screen can tell a timeout from a refusal.
       kind: res.kind || null,
@@ -491,7 +496,13 @@
         }
 
         try {
-          var attempt = root.Pi.authenticate(["username", "payments"], function (payment) {
+          // wallet_address (2026-12-10): an A2U reward pays this pioneer, and Pi
+          // will not reveal the recipient's public key unless they granted this
+          // scope — without it POST /v2/payments is answered with 400/401
+          // missing_scope, which read on the screen as A2U_PAYMENT_CREATE_FAILED.
+          // The grant belongs to the pioneer, so an earlier sign-in is asked
+          // once more here and Pi Browser shows the new consent.
+          var attempt = root.Pi.authenticate(["username", "payments", "wallet_address"], function (payment) {
             self.onIncompletePaymentFound(payment);
           });
           if (!attempt || typeof attempt.then !== "function") {
