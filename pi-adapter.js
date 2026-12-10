@@ -72,6 +72,12 @@
     // start-up probe: a serverless function can still be cold when the pioneer
     // taps 1 π, and a payment should not be refused because of it.
     payProbeTimeoutMs: 12000,
+    // A reward is not one request but six in a row: the incomplete-payment
+    // sweep, POST /v2/payments, Horizon /accounts, Horizon /fee_stats,
+    // POST /transactions (which itself waits ~5s for the ledger to close), and
+    // /complete. At the 6s probe window the browser hung up on a transfer that
+    // was already moving, so a claim gets its own, longer window.
+    rewardTimeoutMs: 25000,
     // How long Pi.authenticate may take before the sign-in counts as failed.
     // 12s, not 30s: a Pi Browser that does not answer must not leave the
     // connect button spinning.
@@ -232,6 +238,9 @@
       txid: body.txid || null,
       amount: body.amount,
       network: body.network || null,
+      // The transport's own word for a failed call ("live" | "missing" |
+      // "error" | "network"), so a screen can tell a timeout from a refusal.
+      kind: res.kind || null,
       error: body.error || (live ? null : "backend_missing")
     };
   }
@@ -685,7 +694,7 @@
         payload.uid = user.uid;
         payload.accessToken = user.accessToken || null;
         payload.username = payload.username || user.username;
-        return sendJSON(endpointUrl("reward"), payload).then(readRewardAnswer);
+        return sendJSON(endpointUrl("reward"), payload, CONFIG.rewardTimeoutMs).then(readRewardAnswer);
       }, function (err) {
         return { ok: false, paid: false, mode: "pi", error: (err && err.code) || "auth_failed" };
       });
@@ -711,7 +720,7 @@
           uid: user.uid,
           username: user.username,
           accessToken: user.accessToken || null
-        }).then(readRewardAnswer);
+        }, CONFIG.rewardTimeoutMs).then(readRewardAnswer);
       }, function (err) {
         return { ok: false, paid: false, mode: "pi", error: (err && err.code) || "auth_failed" };
       });

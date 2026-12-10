@@ -3580,6 +3580,9 @@
   var a2uPending = false;
   var a2uStatusKey = null;
   var a2uTone = "";
+  // The server's own reason, kept beside the sentence so a live failure can be
+  // read on the screen instead of guessed at from "지금은 받을 수 없어요".
+  var a2uDetail = "";
 
   function rewardToday() {
     var r = state.pi.rewards;
@@ -3602,9 +3605,27 @@
     el.piA2uBtn.textContent = t(key);
     if (el.piA2uStatus) {
       el.piA2uStatus.hidden = !a2uStatusKey;
-      el.piA2uStatus.textContent = a2uStatusKey ? t(a2uStatusKey) : "";
+      el.piA2uStatus.textContent = a2uStatusKey
+        ? t(a2uStatusKey) + (a2uDetail ? " (" + a2uDetail + ")" : "")
+        : "";
       el.piA2uStatus.className = "a2u-status" + (a2uTone ? " is-" + a2uTone : "");
     }
+  }
+
+  /* A failure's short truth: the server's code, the transport's own word when
+     no API answered (so a timeout reads as "network", not as a refusal), and
+     the HTTP status. Cut to a token, because a gateway's HTML error page must
+     never land in the status line. */
+  function a2uFailureDetail(res) {
+    var code = res && res.error ? String(res.error) : "";
+    code = code.replace(/[^A-Za-z0-9_.:-]/g, "").slice(0, 40);
+    // "network" is worth saying even beside a code: it means no answer came
+    // back at all (a timeout, a lost connection).
+    var kind = "";
+    if (res && res.kind === "network") kind = "network";
+    else if (!code && res && res.kind && res.kind !== "live") kind = String(res.kind);
+    var status = res && Number(res.status) > 0 ? String(Number(res.status)) : "";
+    return [code, kind, status].filter(Boolean).join(" ");
   }
 
   function claimAttendanceReward() {
@@ -3619,6 +3640,7 @@
     a2uPending = true;
     a2uStatusKey = null;
     a2uTone = "";
+    a2uDetail = "";
     renderA2u();
     window.SS_PI.claimTestPi().then(function (res) {
       a2uPending = false;
@@ -3626,6 +3648,7 @@
       if (/^(auth_|wallet_required)/.test(code)) {
         a2uStatusKey = null;
         a2uTone = "";
+        a2uDetail = "";
         renderA2u();
         toast(code === "wallet_required" ? t("pi.walletPrompt") : t("pi.authFailed"));
         return;
@@ -3639,6 +3662,7 @@
         save();
         a2uTone = "ok";
         a2uStatusKey = res.duplicate ? "pi.a2uAlready" : "pi.a2uDone";
+        a2uDetail = "";
         if (!res.duplicate) chime("finish");
         renderA2u();
         return;
@@ -3655,16 +3679,20 @@
         save();
         a2uTone = "";
         a2uStatusKey = "pi.a2uSent";
+        a2uDetail = "";
         renderA2u();
         return;
       }
       a2uTone = "error";
       a2uStatusKey = "pi.a2uFailed";
+      // Whatever the server (or the silence) said goes up with the sentence.
+      a2uDetail = a2uFailureDetail(res);
       renderA2u();
-    }, function () {
+    }, function (err) {
       a2uPending = false;
       a2uTone = "error";
       a2uStatusKey = "pi.a2uFailed";
+      a2uDetail = a2uFailureDetail({ error: (err && err.code) || "claim_failed", kind: "error" });
       renderA2u();
     });
   }

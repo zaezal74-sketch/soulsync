@@ -228,6 +228,7 @@ curl -s -X POST https://soulsync-sandy.vercel.app/api/pi/approve \
 - **`npm` 의존성은 없습니다.** Stellar 서명과 Pi 지갑 키 유도(BIP39 → SLIP-0010, `m/44'/314159'/0'`, 네트워크 패스프레이즈 `Pi Testnet`)는 `api/_lib/stellar.js`가 Node 내장 `crypto`로 직접 합니다. 그래서 `package.json` 없이 정적 파일 그대로 배포됩니다(빌드 단계가 늘지 않습니다). 이 파일이 만드는 봉투는 `@stellar/stellar-sdk` 14가 만드는 것과 **바이트까지 같고**, 그중 하나를 `tests/api-a2u.test.js`가 고정 값으로 붙들고 있습니다.
 - **안전장치**: 한 번에 최대 `1` Test-Pi(`MAX_A2U_AMOUNT`), 한 사람·한 종류당 하루 한 번(메모리에만 기억 — 콜드 스타트에서는 잊지만 Pi의 incomplete 확인과 상한이 남습니다), 리워드는 요청 금액과 관계없이 항상 `0.01`, 지갑 주소가 앱 지갑과 다르면 보내지 않음(`A2U_WALLET_MISMATCH`).
 - **응답**: `{ ok, paid, paymentId, txid, amount, network }`. 실패는 `501`(지갑·키 미설정, 시드 형식 오류) · `502`(`A2U_SUBMIT_FAILED` + Stellar `resultCodes`, `A2U_COMPLETE_FAILED` + `sent:true, txid`) · `400`(uid·금액·상한)로 나뉘고, 시드와 API 키는 어느 응답에도 없습니다. `sent: true`는 "코인은 나갔고 Pi 확인만 남았다"는 뜻입니다.
+- **대기 시간(2026-12-10)**: A2U는 한 번의 요청이 아니라 여섯 번의 연속 호출이라(미완료 정리 → `/v2/payments` → Horizon `/accounts`·`/fee_stats` → `/transactions`(원장 마감 대기 약 5초) → `/complete`) 보통 7~10초가 걸립니다. 그래서 리워드 호출만 6초 프로브 창이 아니라 **25초**(`CONFIG.rewardTimeoutMs`)를 기다리고, `vercel.json`이 `api/**/*.js`에 `maxDuration: 60`을 줘서 함수가 그 대기를 버틸 수 있게 했습니다. 실패하면 상태 줄이 `지금은 받을 수 없어요 · 잠시 후 다시 해보세요 (A2U_SUBMIT_FAILED 502)`처럼 **서버가 준 이유를 괄호로 함께** 보여 줍니다(응답이 아예 없으면 `(backend_missing network)`).
 
 ```bash
 # 배포 뒤 확인 (실제로 0.01 Test-Pi가 나가는 호출이니 uid는 꼭 본인 것으로)
