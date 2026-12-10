@@ -1931,24 +1931,25 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
    standing alone under text, so it does not take .text-link's own 10px drop on
    top of the row's 12px: it comes up under the handle it belongs to, so the air
    above and below the label are even (32px of ink above it and 9 below before
-   2026-12-10) and the card's top half closes by the same 10px against the
-   Test-Pi row past the hairline. A signed-out card still meets its 44px button
-   in this row, untouched. */
+   2026-12-10). The wallet card now ends after its note — the Test-Pi row that
+   used to close it moved to its own card on 2026-12-10 evening. A signed-out
+   card still meets its 44px button in this row, untouched. */
 .pi-connect-row .text-link { margin-top: 0; }
 
-/* Test-Pi 리워드 (2026-12-10) — the wallet card's one incoming coin, on the
-   same hairline the offering's record uses, so the card keeps one edge. The
-   words hold the left and never wrap under the button; 44px keeps the whole
-   row a thumb target on a phone. */
+/* Test-Pi 리워드 (2026-12-10) — the one coin that comes back, in a card of its
+   own between the offering and the wallet since the evening of 2026-12-10. The
+   row used to sit on the offering's hairline inside the wallet card, so it
+   carried its own top border and 12px of air; with a .card frame around it the
+   card's padding already does that, and a hairline here would draw a line across
+   an empty card's top. The words hold the left and never wrap under the button;
+   40px keeps the whole row a thumb target on a phone. */
 .a2u-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  margin-top: 12px; padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
 }
 .a2u-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-/* The row's title is read as the card's second heading, so it wears exactly the
-   type of "Pi 지갑 연결" above it (.pi-head h3: 15.5px / 800 / normal leading and
-   tracking). The two are kept as one pair by hand: change them together. */
+/* The row's title is the card's heading, so it wears exactly the type of
+   "Pi 지갑 연결" (.pi-head h3: 15.5px / 800 / normal leading and tracking).
+   The two are kept as one pair by hand: change them together. */
 .a2u-title { font-size: 15.5px; font-weight: 800; line-height: normal; letter-spacing: normal; color: var(--ink); }
 .a2u-note { font-size: 11px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
 /* btn-gold is a full-width card button; this one shares the row with the words,

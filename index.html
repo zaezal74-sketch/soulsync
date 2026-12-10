@@ -563,6 +563,27 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <ul class="recent-list" id="piRecentList" hidden></ul>
       </article>
 
+      <!-- The one coin that comes back (2026-12-10): a real 0.01 Test-Pi
+           A2U transfer from the app wallet into this pioneer's own wallet.
+           It is the Testnet cheer five friends can claim in one tap. It stood
+           on a hairline inside the wallet card until 2026-12-10 evening, when
+           the reader put the three cards of this view in the order she reads
+           them: 봉헌하기 (what I give) → 리워드 받기 (the one coin back) →
+           지갑 연결 (how the wallet is wired). So it now has a card of its
+           own, between the offering and the wallet. app.js paints the label
+           from the state. -->
+      <article class="card a2u-card">
+        <div class="a2u-row" id="piA2uRow">
+          <span class="a2u-text">
+            <b class="a2u-title" data-i18n="pi.a2uTitle">Test-Pi 리워드</b>
+            <span class="a2u-note" data-i18n="pi.a2uNote">테스트넷 전용 · 0.01 Test-Pi를 내 Pi 지갑으로 받아요</span>
+          </span>
+          <button class="btn btn-gold btn-sm a2u-btn" id="piA2uBtn" type="button"
+                  data-i18n="pi.a2uBtn" data-i18n-aria="pi.a2uAria">0.01 받기</button>
+        </div>
+        <p class="a2u-status" id="piA2uStatus" role="status" hidden></p>
+      </article>
+
       <article class="card pi-card">
         <div class="pi-head">
           <h3 data-i18n="pi.title">Pi 지갑 연결</h3>
@@ -577,20 +598,6 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
              can be made now; without a wallet the same line says where to
              connect one. renderPi() swaps the key. -->
         <p class="card-note" id="piHint" data-i18n="pi.walletPrompt">Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다.</p>
-        <!-- The one coin that comes back (2026-12-10): a real 0.01 Test-Pi
-             A2U transfer from the app wallet into this pioneer's own wallet.
-             It is the Testnet cheer five friends can claim in one tap, and it
-             sits on a hairline under the wallet's own note so the card still
-             reads as one thing. app.js paints the label from the state. -->
-        <div class="a2u-row" id="piA2uRow">
-          <span class="a2u-text">
-            <b class="a2u-title" data-i18n="pi.a2uTitle">Test-Pi 리워드</b>
-            <span class="a2u-note" data-i18n="pi.a2uNote">테스트넷 전용 · 0.01 Test-Pi를 내 Pi 지갑으로 받아요</span>
-          </span>
-          <button class="btn btn-gold btn-sm a2u-btn" id="piA2uBtn" type="button"
-                  data-i18n="pi.a2uBtn" data-i18n-aria="pi.a2uAria">0.01 받기</button>
-        </div>
-        <p class="a2u-status" id="piA2uStatus" role="status" hidden></p>
       </article>
 
       <article class="card solidarity-card">

@@ -102,7 +102,7 @@ python3 -m http.server 4300
 - 연속 달성 Streak · 최고 기록(두 숫자가 한 줄 띠 하나에 나란히), 최근 7일 기록(기도·묵주·말씀 / 마음 돌봄 모드는 호흡·명상·기록 3색 점)
 - 흐름 피드백(3일 이상 쉬면 "1분 기도부터" 제안)과 그 아래 `오늘 N/3 완료 · 홈에서 채우기 →` 한 줄 — 오늘의 체크 목록은 홈 `오늘의 작은 루틴`에만 있습니다
 - **Pi 연동 카드**: Pi 로그인(Pi Browser 전용), 감사 봉헌(0.1 / 1 / 3.14 π), 내 봉헌 내역 보기(접힘 — 펼치면 `지금까지 N번 · 합계 π`와 이 기기의 봉헌 기록, 오늘 이전 건은 날짜로)
-- **Test-Pi 리워드**(Pi 지갑 카드 안, 2026-12-10): 테스트넷 앱 지갑이 이 파이오니어의 지갑으로 **0.01 Test-Pi를 A2U로 실제 송금**합니다. 한 사람에 하루 한 번, 한 번 누르면 끝이고, 받은 기록은 그 기기의 오늘 날짜로 남아 버튼이 `받았어요`로 바뀝니다. Pi의 `Outgoing` 요구(서로 다른 5명에게 0.01 Test-Pi)를 앱 안에서 채우는 통로입니다.
+- **Test-Pi 리워드**(자기 카드 하나, 감사 봉헌 아래·Pi 지갑 연결 위, 2026-12-10): 테스트넷 앱 지갑이 이 파이오니어의 지갑으로 **0.01 Test-Pi를 A2U로 실제 송금**합니다. 한 사람에 하루 한 번, 한 번 누르면 끝이고, 받은 기록은 그 기기의 오늘 날짜로 남아 버튼이 `받았어요`로 바뀝니다. Pi의 `Outgoing` 요구(서로 다른 5명에게 0.01 Test-Pi)를 앱 안에서 채우는 통로입니다.
 - **글로벌 묵주기도 연대 카운터**: 오늘 함께 기도한 파이오니어 수(앱이 보여 주는 예시 값 + 내 기도 횟수)
 - 내 기록 초기화
 
@@ -287,7 +287,7 @@ projects/soulsync/
 ├── api/pi/             # Vercel 결제 승인 서버 (approve·complete·incomplete·reward)
 ├── api/_lib/           # pi.js(Pi API), pi-a2u.js(A2U 흐름), stellar.js(서명·XDR, 의존성 없음)
 ├── tests/api-a2u.test.js # A2U 실송금 흐름 28개 항목 — Pi API·Horizon을 목킹해 전 경로 (선택)
-├── tests/a2u-ui.test.js # Test-Pi 리워드 버튼·5개 국어·청구 uid 10개 항목 (선택)
+├── tests/a2u-ui.test.js # Test-Pi 리워드 버튼·5개 국어·청구 uid·카드 자리 17개 항목 (선택)
 ├── tests/smoke.test.js # jsdom 기반 스모크 테스트 (선택)
 ├── tests/organ-intro.test.js # 오르간이 먼저 1초 깔리고 목소리가 들어오는지 (선택)
 ├── tests/voice-pace.test.js # 기도 중 빠르기를 바꿔도 처음으로 돌아가지 않는지 (선택)
@@ -316,7 +316,7 @@ node tests/voice-pace.test.js                                                   
 node tests/pi-browser.test.js                                                          # Pi Browser 7개 시나리오 13개 항목 통과
 node tests/api-pi.test.js                                                              # api/pi 핸들러 21개 항목 통과
 node tests/api-a2u.test.js                                                             # A2U 실송금 흐름 28개 항목 통과 (Pi API·Horizon 목킹 + Stellar 봉투 고정값)
-node tests/a2u-ui.test.js                                                              # Test-Pi 리워드 버튼 10개 항목 통과
+node tests/a2u-ui.test.js                                                              # Test-Pi 리워드 버튼 17개 항목 통과
 node tests/header-footer.test.js                                                       # 상단 Pi 필·로그인 카드·푸터·탭 바 36개 항목 통과
 node tests/verse-check.test.js                                                         # 말씀 카드 ✓ ↔ 말씀 1개 연동 14개 항목 통과
 node tests/journal-go.test.js                                                          # 감사·감정 기록 라벨 → AI 코치 이동·포커스 13개 항목 통과
