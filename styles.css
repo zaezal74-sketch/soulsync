@@ -1704,6 +1704,13 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 }
 .send-btn:active { transform: scale(.94); }
 
+/* ------------------------------------------------------------------ Pi */
+/* The wallet's own room (2026-12-10). It borrows the routine tab's small-print
+   step-up (2026-12-09) so the two rooms read as one app: the same 13.5px sub
+   line and 11px eyebrows on the offering card. */
+#view-pi .view-sub { font-size: 13.5px; }
+#view-pi .card-eyebrow { font-size: 11px; letter-spacing: .15em; }
+
 /* ----------------------------------------------------------------- routine */
 /* 2026-12-09: the routine tab's small print (10–13.5px) read small on a phone,
    so every label, line and button on this tab steps up about 1–1.5px. Only this
@@ -1913,8 +1920,13 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   color: var(--sage);
 }
 
+/* Two cards, one shape (2026-12-10 evening, the reader's red arrows): a head
+   on top, then one row whose words sit left and whose act sits right. Both
+   wear .card's own 15/16/14 body and take their air from the same numbers
+   below, so the pair measures alike and "0.01 받기" and "Pi로 로그인" stand on
+   one right edge. */
 .pi-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pi-head h3 { font-size: 15.5px; font-weight: 800; }
+.pi-head h3 { font-size: 16px; font-weight: 800; }
 .badge {
   font-size: 11.5px; font-weight: 800; letter-spacing: .04em;
   padding: 4px 9px; border-radius: 999px;
@@ -1924,40 +1936,81 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   box-shadow: 0 1px 0 rgba(255, 255, 255, .85) inset, 0 4px 8px -6px rgba(120, 84, 20, .5);
 }
 .badge.live { background: var(--sage-soft); color: #3f5d4c; border-color: color-mix(in srgb, var(--sage) 30%, transparent); }
-.pi-user { font-size: 14px; color: var(--ink-2); margin-top: 10px; }
+/* The wallet's body: the words get the width they need and the act takes only
+   its own label's (flex: 0 0 auto), so the button never floats in from the
+   left. Signed in, the handle takes the line's place in the same column and
+   "연결 해제" the button's on the same edge. */
+.pi-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  margin-top: 12px;
+}
+/* Signed in, the right column holds nothing, so the gap would leave a dead
+   14px strip and stop "연결 해제" short of the edge the signed-out button stands
+   on. app.js puts .is-connected on the row with the state. */
+.pi-row.is-connected { gap: 0; }
+.pi-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+/* The handle's line: signed in it carries "Pi 계정: @handle" and its quiet
+   "연결 해제" on the right edge; signed out it is empty and takes no height, so
+   the fine print starts where the card's body starts. */
+.pi-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pi-user { font-size: 14px; color: var(--ink-2); margin: 0; }
+.pi-line .pi-user:not([hidden]) { margin-bottom: 5px; }
 .pi-user b { color: var(--violet-strong); }
-.pi-connect-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-/* Connected, the row holds nothing but the quiet "연결 해제". That link is not
-   standing alone under text, so it does not take .text-link's own 10px drop on
-   top of the row's 12px: it comes up under the handle it belongs to, so the air
-   above and below the label are even (32px of ink above it and 9 below before
-   2026-12-10). The wallet card now ends after its note — the Test-Pi row that
-   used to close it moved to its own card on 2026-12-10 evening. A signed-out
-   card still meets its 44px button in this row, untouched. */
-.pi-connect-row .text-link { margin-top: 0; }
+/* The wallet's one line at 13.5px, not the 11px fine print it wore until
+   2026-12-10: the reader said "글씨가 너무작아서" of this exact line and the
+   reward's, and this is the card's only sentence — it is read, not skimmed.
+   1.45 keeps two lines calm without loosening the card. */
+.pi-hint { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
+.pi-act { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; }
+/* "연결 해제" rides the handle's line now, so it does not take .text-link's own
+   10px drop: the line gives it its place. */
+.pi-line .text-link { margin-top: 0; }
 
 /* Test-Pi 리워드 (2026-12-10) — the one coin that comes back, in a card of its
-   own between the offering and the wallet since the evening of 2026-12-10. The
-   row used to sit on the offering's hairline inside the wallet card, so it
-   carried its own top border and 12px of air; with a .card frame around it the
-   card's padding already does that, and a hairline here would draw a line across
-   an empty card's top. The words hold the left and never wrap under the button;
-   40px keeps the whole row a thumb target on a phone. */
+   own between the offering and the wallet since the evening of 2026-12-10.
+
+   Later that evening the reader's red arrows made the pair one shape: the act
+   on the RIGHT, the words it answers on the LEFT. So the title is the card's
+   head on its own line, and one row under it holds the fine print and the 44px
+   "0.01 받기" — the same row "Pi 지갑 연결" wears for its line and "Pi로 로그인".
+
+   The two cards still measure alike at 390px (both 114px, measured in
+   Chromium, Korean, signed out):
+     this card   15 + 1 border + 24px title + 15 + 44px row + 14 + 1 = 114px
+     wallet card 15 + 1 border + 27px head  + 12 + 44px row + 14 + 1 = 114px
+   The 15px under a 24px title is the 12px under the wallet's 27px heading row
+   (the badge makes it 3px taller), so both heads end on the same line, and both
+   rows are 44px because the 13.5px fine print wraps to two lines — 39.15px —
+   inside the button's height. Their right edges meet at 355px at 390px wide.
+
+   Signed out in Korean, both lines take two lines from 330px to 430px. At 320px
+   the wallet's sentence needs a third line (its card 128.69px to this one's
+   114px); in English, Vietnamese and Japanese the wallet's longer sentence adds
+   that line too. Nothing is stretched to hide it: every pixel is a line of type,
+   the 44px act, or the air both cards keep around those. */
+.a2u-card { padding: 15px 16px 14px; }
+/* The title is the card's head; the row under it is the pair — fine print on
+   the left, the act on the right — exactly the wallet card's shape. */
 .a2u-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  margin-top: 15px;
 }
-.a2u-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-/* The row's title is the card's heading, so it wears exactly the type of
-   "Pi 지갑 연결" (.pi-head h3: 15.5px / 800 / normal leading and tracking).
+.a2u-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+/* The title is the card's heading, so it wears exactly the type of
+   "Pi 지갑 연결" (.pi-head h3: 16px / 800 / normal leading and tracking).
    The two are kept as one pair by hand: change them together. */
-.a2u-title { font-size: 15.5px; font-weight: 800; line-height: normal; letter-spacing: normal; color: var(--ink); }
-.a2u-note { font-size: 11px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
-/* btn-gold is a full-width card button; this one shares the row with the words,
-   so it keeps only its own label's width. */
-.a2u-btn { flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 14px; white-space: nowrap; }
+.a2u-title { font-size: 16px; font-weight: 800; line-height: normal; letter-spacing: normal; color: var(--ink); }
+/* btn-gold is a full-width card button; this one takes its own label's width,
+   like the wallet's "Pi로 로그인" — but it keeps a full 44px height and 14px
+   type, so the reward reads as the card's act rather than as a tag. */
+.a2u-btn { flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 18px; font-size: 14px; white-space: nowrap; }
+/* The fine print the act answers, on the card's left. 13.5px / 1.45 since
+   2026-12-10 — "글씨가 너무작아서" — the app's own readable step (.view-sub,
+   .btn-sm), and the same step the wallet's one line takes. */
+.a2u-note { font-size: 13.5px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
 .a2u-btn:disabled { opacity: .55; }
 .a2u-row.is-done .a2u-btn { background: var(--sage-soft); color: #3f5d4c; border-color: color-mix(in srgb, var(--sage) 30%, transparent); }
-.a2u-status { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.a2u-status { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .a2u-status.is-ok { color: var(--sage); font-weight: 700; }
 .a2u-status.is-error { color: var(--danger); font-weight: 700; }
 
@@ -2107,10 +2160,12 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .tabbar {
   flex: 0 0 auto;
   display: grid;
-  /* Five ways in since 2026-12-08: 홈 · 묵주/명상 · AI 코치 · 루틴·Pi · BGM 듣기.
-     Equal columns, so the bar reads as one rhythm rather than four plus a
-     guest — at 360px each tab still keeps ~69px for its 10px label. */
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Six ways in since 2026-12-10: 홈 · 묵주/명상 · AI 코치 · 루틴 · Pi · BGM.
+     Equal columns, so the bar reads as one rhythm rather than five plus a
+     guest — at 390px each tab keeps ~62px for its 10px label, at 360px ~57px.
+     The labels were trimmed for this (묵주기도 → 묵주, BGM 듣기 → BGM), so no
+     column needs an ellipsis in any of the five languages. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: stretch;
   gap: 0;
   padding: 6px 8px var(--tabbar-pad-b);
@@ -2122,7 +2177,10 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .tab {
   display: grid; justify-items: center; align-content: center; gap: 3px;
   min-width: 0;
-  padding: 4px 2px 2px;
+  /* 5px above and 4px below the glyph and label keep the whole button a thumb
+     target — 49px measured at 390px, 47.7px at 360px, and the bar 62px (59px
+     when it carried five tabs). */
+  padding: 5px 1px 4px;
   border: 0;
   border-radius: 14px;
   background: transparent;
@@ -2138,8 +2196,8 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
    way VouPi marks its own bar. The selector also covers aria-current="page",
    which switchTab() sets on the same button. */
 .tab svg {
-  width: 34px; height: 20px;
-  padding: 1px 7px;
+  width: 32px; height: 20px;
+  padding: 1px 6px;
   border-radius: 999px;
   background: transparent;
   fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
@@ -3567,8 +3625,8 @@ body.login-open { overflow: hidden; }
 /* -------------------------------------------------------------- small tweaks */
 @media (max-width: 360px) {
   .tabbar { gap: 1px; padding-left: 8px; padding-right: 8px; }
-  .tab { font-size: 10px; padding-left: 2px; padding-right: 2px; }
-  .tab svg { width: 34px; height: 20px; padding: 1px 7px; }
+  .tab { font-size: 9.5px; padding-left: 1px; padding-right: 1px; }
+  .tab svg { width: 32px; height: 20px; padding: 1px 6px; }
   .app-main { --main-pad: 14px; padding: var(--main-pad) var(--main-pad) 16px; }
   .app-main.is-coach { padding-bottom: 0; }
   .hero h2 { font-size: 19.5px; }

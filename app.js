@@ -274,11 +274,11 @@
       "doneAgainBtn", "doneRoutineBtn", "coachThread", "coachChips", "coachInput",
       "coachSend", "streakValue", "streakUnit", "bestValue", "bestUnit", "weekGrid",
       "challengeSummary", "challengeList", "routineFeedback", "routineTodayLink",
-      "routineTodayText", "routineTodayDone", "routineTodayDoneText", "homeTodoCard", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn", "piHint",
-      "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel",
+      "routineTodayText", "routineTodayDone", "routineTodayDoneText", "homeTodoCard", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn", "piHint", "piRow",
+      "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel", "tabPi", "tabPiLabel",
       "piLoginOverlay", "piLoginCard", "piLoginClose", "piLoginBtn", "piLoginDemoNote",
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentToggle",
-      "piA2uRow", "piA2uBtn", "piA2uStatus",
+      "piA2uRow", "piA2uBtn", "piA2uStatus", "piA2uNote",
       "piRecentLabel", "piRecentCount", "piRecentSummary", "piRecentList",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
@@ -2125,7 +2125,7 @@
   }
 
   /* ------------------------------------------------------- BGM 듣기 screen */
-  // The fifth tab is the one room where the song is the subject, so it shows
+  // The sixth tab is the one room where the song is the subject, so it shows
   // the whole of it: 므나 님의 제목, the clock, a bar that can be touched to move
   // through the song, and the ▶/❚❚ that is the home note's own switch.
   function clockText(seconds) {
@@ -3475,6 +3475,10 @@
     }
     el.piConnectBtn.hidden = !!state.pi.connected;
     el.piLogoutBtn.hidden = !state.pi.connected;
+    // Signed in, the row's right column is empty: drop its 14px gap so the
+    // handle's "연결 해제" reaches the card's own right edge, where the button
+    // stands when signed out (2026-12-10).
+    if (el.piRow) el.piRow.classList.toggle("is-connected", connected);
     // connectPi leaves "연결 중…" on the button; put the label back whenever the
     // layer is not connected (failed sign-in, or after disconnecting).
     if (!state.pi.connected) el.piConnectBtn.textContent = t("pi.connect");
@@ -3610,6 +3614,11 @@
         : "";
       el.piA2uStatus.className = "a2u-status" + (a2uTone ? " is-" + a2uTone : "");
     }
+    // One voice on the card's left (2026-12-10): while an outcome is written
+    // there (received, sent, refused), the promise it answers steps aside, so the
+    // card never says "받아요" over its own "받았어요" — and the row keeps the
+    // wallet card's 114px while it does.
+    if (el.piA2uNote) el.piA2uNote.hidden = !!a2uStatusKey;
   }
 
   /* A failure's short truth: the server's code, the transport's own word when
@@ -3752,9 +3761,10 @@
   }
 
   /* The header pill answers "is this phone signed in?" — "Pi 로그인" before,
-     "@username" after. The routine tab keeps its own name in both states
-     (2026-12-05: 혀니 님 asked for the handle to leave the bottom bar; only the
-     screen reader label still carries it, so the sign-in is not lost there). */
+     "@username" after. Since 루틴 and Pi parted (2026-12-10) the handle belongs
+     to the Pi tab: the label there stays the same word in both states
+     (2026-12-05: 혀니 님 asked for the handle to leave the bottom bar), while the
+     screen reader label still carries it, so the sign-in is not lost. */
   function syncPiChrome() {
     var on = !!(state.pi && state.pi.connected);
     var handle = "@" + (state.pi.username || t("pi.demoUser"));
@@ -3768,8 +3778,12 @@
     if (el.piAuthLabel) el.piAuthLabel.textContent = on ? handle : t("pi.headerLogin");
     if (el.tabRoutine && el.tabRoutineLabel) {
       el.tabRoutineLabel.textContent = t("nav.routine");
-      el.tabRoutine.setAttribute("aria-label",
-        on ? t("nav.routine") + " · " + handle : t("nav.routine"));
+      el.tabRoutine.setAttribute("aria-label", t("nav.routine"));
+    }
+    if (el.tabPi && el.tabPiLabel) {
+      el.tabPiLabel.textContent = t("nav.pi");
+      el.tabPi.setAttribute("aria-label",
+        on ? t("nav.pi") + " · " + handle : t("nav.pi"));
     }
   }
 
@@ -3934,6 +3948,9 @@
       el.bestValue.textContent = state.best;
       renderRoutine();
     }
+    // The Pi room is painted on arrival like every other: the badge, the
+    // handle, the reward's one-a-day state and the wallet's one line.
+    if (name === "pi") renderPi();
     if (name === "rosary") renderRosary();
     if (name === "meditation") renderMeditation();
     if (name === "coach") scrollThread();
@@ -4550,7 +4567,7 @@
     // pill is a shortcut to the screen that holds the account and its
     // "연결 해제".
     if (el.piAuthBtn) el.piAuthBtn.addEventListener("click", function () {
-      if (state.pi.connected) { switchTab("routine"); return; }
+      if (state.pi.connected) { switchTab("pi"); return; }
       openPiLogin();
     });
     if (el.piLoginBtn) el.piLoginBtn.addEventListener("click", connectPi);

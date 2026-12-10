@@ -444,11 +444,17 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     </section>
 
     <!-- ========================================================= ROUTINE -->
-    <section class="view" id="view-routine" data-view="routine" aria-label="Routine and Pi">
+    <!-- Two rooms out of one tab (2026-12-10). 루틴 keeps the heart's own
+         habits — the challenge, the streak, 매일 출석, the week, the flow line,
+         the solidarity count and the record reset. Everything the Pi wallet
+         does (봉헌 · 리워드 · 지갑 연결) moved to the Pi tab next door, so each
+         room holds one subject and the three Pi cards have the screen to
+         themselves. -->
+    <section class="view" id="view-routine" data-view="routine" aria-label="Routine">
       <div class="view-head">
         <div>
-          <h2 data-i18n="routine.title">루틴 · Pi</h2>
-          <p class="view-sub" data-i18n="pi.sub" data-i18n-mind="pi.subMind">기도 기록은 내 계정에, 작은 감사는 투명하게.</p>
+          <h2 data-i18n="routine.title">루틴</h2>
+          <p class="view-sub" data-i18n="routine.sub" data-i18n-mind="routine.subMind">작은 루틴이 쌓여 마음의 흐름이 돼요.</p>
         </div>
       </div>
 
@@ -534,6 +540,45 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         </p>
       </article>
 
+      <!-- The gathering stays with the routine it belongs to: how many pioneers
+           prayed today, printed by renderPi() from state.pi.mine. -->
+      <article class="card solidarity-card">
+        <div class="card-eyebrow" data-i18n="pi.solidTitle" data-i18n-mind="pi.solidTitleMind">글로벌 묵주기도 연대</div>
+        <p class="solid-count"><b id="solidCount">0</b></p>
+        <p class="solid-desc" data-i18n="pi.solidDesc" data-i18n-mind="pi.solidDescMind">오늘 함께 기도한 파이오니어</p>
+        <p class="solid-mine" id="solidMine"></p>
+        <p class="card-note" data-i18n="pi.solidNote">데모 모드에서는 예시 숫자로 표시돼요.</p>
+      </article>
+
+      <article class="card danger-card">
+        <p class="card-note" data-i18n="pi.note">이 프로토타입은 브라우저 로컬 저장소에만 기록합니다.</p>
+        <button class="text-link danger" id="resetDataBtn" type="button" data-i18n="pi.reset">내 기록 초기화</button>
+      </article>
+
+      <p class="foot-note">
+        <span data-i18n="common.footer">SoulSync · Pi Next Hackathon MVP</span>
+        <span class="foot-dot" aria-hidden="true">·</span>
+        <a class="foot-link" href="privacy.html" data-i18n="common.privacy">개인정보처리방침</a>
+        <span class="foot-dot" aria-hidden="true">·</span>
+        <a class="foot-link" href="terms.html" data-i18n="common.terms">이용약관</a>
+      </p>
+    </section>
+
+    <!-- ============================================================== Pi -->
+    <!-- The wallet's own room (2026-12-10). Three cards in the order the reader
+         reads them: 봉헌하기 (what I give) → 리워드 받기 (the one coin back) →
+         지갑 연결 (how the wallet is wired). With the routine's cards gone from
+         this scroll, each of the three gets the air it needs — the Test-Pi
+         reward in particular, which now stands as tall as the offering above it
+         instead of riding a hairline. -->
+    <section class="view" id="view-pi" data-view="pi" aria-label="Pi">
+      <div class="view-head">
+        <div>
+          <h2 data-i18n="pi.viewTitle">Pi</h2>
+          <p class="view-sub" data-i18n="pi.sub" data-i18n-mind="pi.subMind">기도 기록은 내 계정에, 작은 감사는 투명하게.</p>
+        </div>
+      </div>
+
       <!-- The reader's own offering comes before the account card: what they
            can do today first (응원), then how the wallet behind it is wired.
            The same block was under the Pi connection card ("Pi와 연결", now
@@ -572,58 +617,56 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
            지갑 연결 (how the wallet is wired). So it now has a card of its
            own, between the offering and the wallet. app.js paints the label
            from the state. -->
+      <!-- 2026-12-10 evening, the reader's red arrows: the act sits on the
+           RIGHT of the card and the words it answers on the LEFT. So the title
+           is the card's head on its own line, and under it one row holds the
+           fine print (left, where the eye starts) and "0.01 받기" (right, where
+           the thumb ends). The wallet card below is built the same way, so the
+           pair reads as one shape and the two buttons stand on one edge. -->
       <article class="card a2u-card">
+        <b class="a2u-title" data-i18n="pi.a2uTitle">Test-Pi 리워드</b>
         <div class="a2u-row" id="piA2uRow">
-          <span class="a2u-text">
-            <b class="a2u-title" data-i18n="pi.a2uTitle">Test-Pi 리워드</b>
-            <span class="a2u-note" data-i18n="pi.a2uNote">테스트넷 전용 · 0.01 Test-Pi를 내 Pi 지갑으로 받아요</span>
-          </span>
+          <div class="a2u-copy">
+            <span class="a2u-note" id="piA2uNote" data-i18n="pi.a2uNote">테스트넷 전용 · 0.01 Test-Pi를 내 Pi 지갑으로 받아요</span>
+            <p class="a2u-status" id="piA2uStatus" role="status" hidden></p>
+          </div>
           <button class="btn btn-gold btn-sm a2u-btn" id="piA2uBtn" type="button"
                   data-i18n="pi.a2uBtn" data-i18n-aria="pi.a2uAria">0.01 받기</button>
         </div>
-        <p class="a2u-status" id="piA2uStatus" role="status" hidden></p>
       </article>
 
+      <!-- The same shape, one card down: heading and pill on top, then the one
+           line on the left and the act on the right. Signed in, the handle takes
+           that line's place and "연결 해제" its right end, so every action of the
+           card stays on the same edge in both states. -->
       <article class="card pi-card">
         <div class="pi-head">
           <h3 data-i18n="pi.title">Pi 지갑 연결</h3>
           <span class="badge" id="piModeBadge">Pi 미연결</span>
         </div>
-        <p class="pi-user" id="piUserLine" hidden></p>
-        <div class="pi-connect-row">
-          <button class="btn btn-primary btn-sm" id="piConnectBtn" type="button" data-i18n="pi.connect">Pi로 로그인</button>
-          <button class="text-link subtle" id="piLogoutBtn" type="button" data-i18n="pi.logout" hidden>연결 해제</button>
+        <div class="pi-row" id="piRow">
+          <div class="pi-copy">
+            <!-- Signed in, the handle and its "연결 해제" share one line, the
+                 same way the fine print and "Pi로 로그인" share the row: words
+                 left, the act on the right edge. -->
+            <p class="pi-line">
+              <span class="pi-user" id="piUserLine" hidden></span>
+              <button class="text-link subtle" id="piLogoutBtn" type="button" data-i18n="pi.logout" hidden>연결 해제</button>
+            </p>
+            <!-- One line, two truths: inside Pi Browser with a wallet the offering
+                 can be made now; without a wallet the same line says where to
+                 connect one. renderPi() swaps the key. -->
+            <p class="card-note pi-hint" id="piHint" data-i18n="pi.walletPrompt">Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다.</p>
+          </div>
+          <div class="pi-act">
+            <button class="btn btn-primary btn-sm" id="piConnectBtn" type="button" data-i18n="pi.connect">Pi로 로그인</button>
+          </div>
         </div>
-        <!-- One line, two truths: inside Pi Browser with a wallet the offering
-             can be made now; without a wallet the same line says where to
-             connect one. renderPi() swaps the key. -->
-        <p class="card-note" id="piHint" data-i18n="pi.walletPrompt">Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다.</p>
       </article>
-
-      <article class="card solidarity-card">
-        <div class="card-eyebrow" data-i18n="pi.solidTitle" data-i18n-mind="pi.solidTitleMind">글로벌 묵주기도 연대</div>
-        <p class="solid-count"><b id="solidCount">0</b></p>
-        <p class="solid-desc" data-i18n="pi.solidDesc" data-i18n-mind="pi.solidDescMind">오늘 함께 기도한 파이오니어</p>
-        <p class="solid-mine" id="solidMine"></p>
-        <p class="card-note" data-i18n="pi.solidNote">데모 모드에서는 예시 숫자로 표시돼요.</p>
-      </article>
-
-      <article class="card danger-card">
-        <p class="card-note" data-i18n="pi.note">이 프로토타입은 브라우저 로컬 저장소에만 기록합니다.</p>
-        <button class="text-link danger" id="resetDataBtn" type="button" data-i18n="pi.reset">내 기록 초기화</button>
-      </article>
-
-      <p class="foot-note">
-        <span data-i18n="common.footer">SoulSync · Pi Next Hackathon MVP</span>
-        <span class="foot-dot" aria-hidden="true">·</span>
-        <a class="foot-link" href="privacy.html" data-i18n="common.privacy">개인정보처리방침</a>
-        <span class="foot-dot" aria-hidden="true">·</span>
-        <a class="foot-link" href="terms.html" data-i18n="common.terms">이용약관</a>
-      </p>
     </section>
 
     <!-- ======================================================== BGM 듣기 -->
-    <!-- The fifth tab, beside 루틴·Pi: 므나 님이 SoulSync에 써도 된다고 허락해
+    <!-- The sixth tab, last on the bar: 므나 님이 SoulSync에 써도 된다고 허락해
          주신 네 곡을 한 플레이리스트로 듣는 방. The note, the title of the track
          now playing and its singer sit on one pearl card; under it the list
          holds all four songs, so any of them is a tap away and the one playing
@@ -732,7 +775,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       <span class="tab-ico" data-mode-only="mind">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.6" r="2.4"/><path d="M6.6 17.4c0-3 2.4-5.3 5.4-5.3s5.4 2.3 5.4 5.3"/><path d="M3.8 19.6c1.9.9 4 .1 4.6-1.2"/><path d="M20.2 19.6c-1.9.9-4 .1-4.6-1.2"/></svg>
       </span>
-      <span data-i18n="nav.rosary" data-i18n-mind="nav.meditation">묵주기도</span>
+      <span data-i18n="nav.rosary" data-i18n-mind="nav.meditation">묵주</span>
     </button>
     <button class="tab" data-tab="coach" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l1.7 4.1 4.1 1.7-4.1 1.7L12 14.8l-1.7-4.1L6.2 9l4.1-1.7z"/><path d="M18 15.4l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>
@@ -740,14 +783,22 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     </button>
     <button class="tab" data-tab="routine" id="tabRoutine" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
-      <span id="tabRoutineLabel" data-i18n="nav.routine">루틴·Pi</span>
+      <span id="tabRoutineLabel" data-i18n="nav.routine">루틴</span>
+    </button>
+    <!-- Pi's own way in since 2026-12-10: the wallet's three cards (봉헌 ·
+         리워드 · 지갑 연결) left 루틴, and the bar carries six rooms on one
+         line. The glyph is a coin with π struck on it — the one mark that says
+         "Pi" in every language. -->
+    <button class="tab" data-tab="pi" id="tabPi" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M8.4 9.2h7.2M10.3 9.2v6.4M13.7 9.2v6.4"/></svg>
+      <span id="tabPiLabel" data-i18n="nav.pi">Pi</span>
     </button>
     <!-- The song 므나 님 gave SoulSync: one note, then the whole of it on its
          own screen. A tab rather than a bar over the page — no extra row sits
          between the reader and the content they opened the app for. -->
     <button class="tab" data-tab="music" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 16.8V6.2l8.2-1.7v10.4"/><ellipse cx="7.4" cy="17.2" rx="2.2" ry="1.9" transform="rotate(-18 7.4 17.2)"/><ellipse cx="15.6" cy="15.4" rx="2.2" ry="1.9" transform="rotate(-18 15.6 15.4)"/></svg>
-      <span data-i18n="nav.music">BGM 듣기</span>
+      <span data-i18n="nav.music">BGM</span>
     </button>
   </nav>
 </div>

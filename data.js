@@ -61,14 +61,23 @@
     "guide.label": { ko: "안내", en: "Guide", zh: "指南", vi: "Hướng dẫn", ja: "ガイド" },
     "guide.open": { ko: "사용 안내", en: "Open the guide", zh: "使用指南", vi: "Mở hướng dẫn", ja: "使い方ガイド" },
 
+    /* Six ways in since 2026-12-10 (루틴 and Pi parted), so every bottom label
+       has to stand on one line in a sixth of a 360px phone: ~52px of column
+       for a 10px label. The words that name a room are kept — 묵주 · 명상 ·
+       코치 — and only the length is trimmed: 묵주기도 → 묵주, 마음 명상 → 명상,
+       BGM 듣기 → BGM. Each is short enough that none of the five languages
+       wraps, clips or needs an ellipsis. */
     "nav.home": { ko: "홈", en: "Home", zh: "首页", vi: "Trang chủ", ja: "ホーム" },
-    "nav.rosary": { ko: "묵주기도", en: "Rosary", zh: "玫瑰经", vi: "Chuỗi Mân Côi", ja: "ロザリオ" },
-    "nav.meditation": { ko: "마음 명상", en: "Meditation", zh: "心灵冥想", vi: "Thiền tâm trí", ja: "心の瞑想" },
+    "nav.rosary": { ko: "묵주", en: "Rosary", zh: "玫瑰经", vi: "Mân Côi", ja: "ロザリオ" },
+    "nav.meditation": { ko: "명상", en: "Mind", zh: "冥想", vi: "Thiền", ja: "瞑想" },
     "nav.coach": { ko: "AI 코치", en: "AI Coach", zh: "AI 教练", vi: "AI Coach", ja: "AIコーチ" },
-    "nav.routine": { ko: "루틴·Pi", en: "Routine & Pi", zh: "习惯·Pi", vi: "Thói quen·Pi", ja: "習慣・Pi" },
-    // The fifth tab, next to 루틴·Pi: the one song 므나 님 let SoulSync play in
-    // full. Short enough to sit on one line in a five-column bar.
-    "nav.music": { ko: "BGM 듣기", en: "Music", zh: "音乐", vi: "Nhạc", ja: "音楽" },
+    "nav.routine": { ko: "루틴", en: "Routine", zh: "习惯", vi: "Thói quen", ja: "習慣" },
+    // Pi's own room: the coin, the offering and the wallet. The name is the
+    // same two letters in every language, which is why it fits a sixth of the
+    // bar without a translation.
+    "nav.pi": { ko: "Pi", en: "Pi", zh: "Pi", vi: "Pi", ja: "Pi" },
+    // The sixth tab, last: the one song 므나 님 let SoulSync play in full.
+    "nav.music": { ko: "BGM", en: "BGM", zh: "音乐", vi: "Nhạc", ja: "音楽" },
     "nav.label": { ko: "주요 화면", en: "Main screens", zh: "主要画面", vi: "Màn hình chính", ja: "主な画面" },
 
     /* --- mind mode: home ------------------------------------------------- */
@@ -287,7 +296,12 @@
     "coach.emptyMind": { ko: "아직 나눈 이야기가 없어요. 아래에서 시작해 보세요.", en: "Nothing shared yet — start below.", zh: "还没有聊过。请从下面开始吧。", vi: "Chưa có câu chuyện nào — hãy bắt đầu từ bên dưới.", ja: "まだ話したことがありません。下から始めてみましょう。" },
     "coach.subMind": { ko: "지금 마음을 적어 주세요. 함께 호흡으로 이어 갈게요.", en: "Tell me where your heart is. We'll turn it into breathing.", zh: "请写下此刻的心情，我会陪你把呼吸接下去。", vi: "Hãy viết ra lòng bạn lúc này. Tôi sẽ cùng bạn chuyển thành hơi thở.", ja: "今の心を書いてみてください。一緒に呼吸へとつなげます。" },
 
-    "routine.title": { ko: "루틴 · Pi", en: "Routine & Pi", zh: "习惯 · Pi", vi: "Thói quen · Pi", ja: "習慣・Pi" },
+    "routine.title": { ko: "루틴", en: "Routine", zh: "习惯", vi: "Thói quen", ja: "習慣" },
+    "routine.sub": { ko: "작은 루틴이 쌓여 마음의 흐름이 돼요.", en: "Small routines add up to the flow of your heart.", zh: "小小的习惯累积成心灵的节奏。", vi: "Những thói quen nhỏ dần thành nhịp đi của tâm trí.", ja: "小さな習慣が積み重なって、心の流れになります。" },
+    "routine.subMind": { ko: "호흡과 한 줄, 기록이 쌓여 마음의 흐름이 돼요.", en: "Breath, one line and notes add up to the flow of your mind.", zh: "呼吸、一句和记录累积成心灵的节奏。", vi: "Hơi thở, một câu và ghi chép dần thành nhịp đi của tâm trí.", ja: "呼吸とひとこと、記録が積み重なって心の流れになります。" },
+    // The Pi room's heading: the tab's own name, so a reader who tapped "Pi"
+    // lands on a screen that says the same word back.
+    "pi.viewTitle": { ko: "Pi", en: "Pi", zh: "Pi", vi: "Pi", ja: "Pi" },
     "routine.streakLabel": { ko: "연속", en: "Streak", zh: "连续", vi: "Chuỗi", ja: "連続" },
     "routine.dayUnit": { ko: "일", en: "days", zh: "天", vi: "ngày", ja: "日" },
     "routine.dayUnitOne": { ko: "일", en: "day", zh: "天", vi: "ngày", ja: "日" },
