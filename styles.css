@@ -1927,6 +1927,14 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .pi-user { font-size: 14px; color: var(--ink-2); margin-top: 10px; }
 .pi-user b { color: var(--violet-strong); }
 .pi-connect-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+/* Connected, the row holds nothing but the quiet "연결 해제". That link is not
+   standing alone under text, so it does not take .text-link's own 10px drop on
+   top of the row's 12px: it comes up under the handle it belongs to, so the air
+   above and below the label are even (32px of ink above it and 9 below before
+   2026-12-10) and the card's top half closes by the same 10px against the
+   Test-Pi row past the hairline. A signed-out card still meets its 44px button
+   in this row, untouched. */
+.pi-connect-row .text-link { margin-top: 0; }
 
 /* Test-Pi 리워드 (2026-12-10) — the wallet card's one incoming coin, on the
    same hairline the offering's record uses, so the card keeps one edge. The
