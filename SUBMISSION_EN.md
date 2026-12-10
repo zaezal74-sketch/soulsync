@@ -121,7 +121,7 @@ same guide back.
 | --- | --- |
 | Environment detect | `pi-adapter.js` checks `window.Pi`. If the SDK was not injected inside Pi Browser, it loads `https://sdk.minepi.com/pi-sdk.js` once. |
 | Init | `Pi.init({ version: "2.0", sandbox: CONFIG.sandbox })` |
-| Sign in | `Pi.authenticate(["username", "payments"], onIncompletePaymentFound)` → username is shown as `@handle` |
+| Sign in | `Pi.authenticate(["username", "payments", "wallet_address"], onIncompletePaymentFound)` → username is shown as `@handle`; `wallet_address` is the consent Pi needs before it will reveal the pioneer's wallet to an app-to-user payout |
 | Offering | `Pi.createPayment({ amount, memo, metadata }, callbacks)` with `onReadyForServerApproval` → `POST /api/pi/approve`, `onReadyForServerCompletion` → `POST /api/pi/complete` |
 | Cancellation / errors | `onCancel` and `onError` are surfaced in the UI; nothing is recorded as paid |
 | Heart challenges | A 1-week (0.1 π → 0.11), 2-week (0.3 π → 0.35) or 1-month (0.5 π → 0.6) challenge entry is a normal Pi payment with `metadata.kind: "challenge"`; one routine check-in per day fills the bar |
