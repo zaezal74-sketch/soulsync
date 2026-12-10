@@ -49,6 +49,9 @@
       // this page.
       reward: "/api/pi/reward"
     },
+    // The Testnet cheer: one fixed, tiny A2U transfer a pioneer can claim once
+    // a day, straight into their own Pi wallet.
+    attendanceReward: 0.01,
     // Wallet/app memo shown in the Pi payment sheet.
     memoPrefix: "SoulSync gratitude offering",
     // Only fetched inside Pi Browser when the SDK was not injected by the shell.
@@ -205,6 +208,32 @@
     if (ok && /html/i.test(contentType)) return "missing";
     if (ok || /json/i.test(contentType)) return "live";
     return "error";
+  }
+
+  /**
+   * What the reward endpoint answered, in the shape the screens expect.
+   * `paid` is only true when the server says Pi accepted the transfer's txid;
+   * `sent` marks the one case where the coins moved but Pi did not confirm it
+   * yet, so the app can say "보냈어요" without calling it received.
+   * `duplicate` is the same receipt handed back for a second tap today.
+   * @returns {{ok:boolean, paid:boolean, mode:string, status:number, error:string|null}}
+   */
+  function readRewardAnswer(res) {
+    var body = res.data || {};
+    var live = res.kind === "live";
+    return {
+      ok: live && !!body.ok,
+      paid: !!body.paid,
+      sent: !!body.sent,
+      duplicate: !!body.duplicate,
+      mode: "pi",
+      status: res.status,
+      paymentId: body.paymentId || null,
+      txid: body.txid || null,
+      amount: body.amount,
+      network: body.network || null,
+      error: body.error || (live ? null : "backend_missing")
+    };
   }
 
   var adapter = {
@@ -629,12 +658,16 @@
      * and until then the claim stays visibly "지급 대기".
      * Only a server that answers can hand the claim to a wallet; there is no
      * pretend payout.
+     * A reward is addressed to a pioneer's uid, so the call signs in first when
+     * this page load has no wallet session yet (the same one-prompt rule a
+     * payment follows).
      * @param {{challengeId:string, amount:number, days?:number, paymentId?:string, username?:string}} opts
      * @returns {Promise<{ok:boolean, paid:boolean, mode:string, payout?:string, error?:string}>}
      */
     requestReward: function (opts) {
       var self = this;
       var payload = {
+        kind: "challenge",
         challengeId: (opts && opts.challengeId) || "",
         amount: Number(opts && opts.amount),
         days: (opts && opts.days) || 0,
@@ -648,16 +681,39 @@
       if (self.mode !== "pi") {
         return Promise.resolve({ ok: false, paid: false, mode: "demo", error: "wallet_required" });
       }
-      return sendJSON(endpointUrl("reward"), payload).then(function (res) {
-        var body = res.data || {};
-        return {
-          ok: res.kind === "live" && !!(body.ok || body.accepted),
-          paid: !!body.paid,
-          mode: "pi",
-          status: res.status,
-          payout: body.payout || "pending",
-          error: body.error || null
-        };
+      return self.ensureSession().then(function (user) {
+        payload.uid = user.uid;
+        payload.accessToken = user.accessToken || null;
+        payload.username = payload.username || user.username;
+        return sendJSON(endpointUrl("reward"), payload).then(readRewardAnswer);
+      }, function (err) {
+        return { ok: false, paid: false, mode: "pi", error: (err && err.code) || "auth_failed" };
+      });
+    },
+
+    /**
+     * Test-Pi 리워드: ask the server to send this pioneer 0.01 Test-Pi from
+     * the app wallet. One tap, one real transfer, one a day on the server's
+     * side. Nothing is recorded as received here unless the server answers
+     * paid: true.
+     * @returns {Promise<{ok:boolean, paid:boolean, mode:string, amount?:number,
+     *   paymentId?:string, txid?:string, sent?:boolean, error?:string}>}
+     */
+    claimTestPi: function () {
+      var self = this;
+      if (self.mode !== "pi") {
+        return Promise.resolve({ ok: false, paid: false, mode: "demo", error: "wallet_required" });
+      }
+      return self.ensureSession().then(function (user) {
+        return sendJSON(endpointUrl("reward"), {
+          kind: "attendance",
+          amount: CONFIG.attendanceReward,
+          uid: user.uid,
+          username: user.username,
+          accessToken: user.accessToken || null
+        }).then(readRewardAnswer);
+      }, function (err) {
+        return { ok: false, paid: false, mode: "pi", error: (err && err.code) || "auth_failed" };
       });
     },
 

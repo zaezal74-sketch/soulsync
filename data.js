@@ -383,6 +383,20 @@
     "pi.walletPrompt": { ko: "Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다.", en: "In Pi Browser, your Pi wallet connects when you go ahead with a payment.", zh: "在 Pi Browser 里进行支付时，会连接 Pi 钱包。", vi: "Trong Pi Browser, ví Pi được kết nối khi bạn tiến hành thanh toán.", ja: "Pi Browserでお支払いのときにPiウォレットがつながります。" },
     "pi.authFailed": { ko: "Pi 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.", en: "Pi sign-in could not start. Please try again in a moment.", zh: "没能开始 Pi 登录。请稍后再试。", vi: "Không bắt đầu được đăng nhập Pi. Vui lòng thử lại sau một lát.", ja: "Piログインを開始できませんでした。しばらくしてからもう一度お試しください。" },
     "pi.needConnect": { ko: "먼저 Pi로 로그인해 주세요.", en: "Sign in with Pi first.", zh: "请先用 Pi 登录。", vi: "Vui lòng đăng nhập bằng Pi trước.", ja: "まずPiでログインしてください。" },
+    /* Test-Pi 리워드 (2026-12-10): the one place a reader receives Test-Pi
+       instead of giving it. It is a real A2U transfer from the app wallet into
+       their own wallet, so the small print says Testnet and the amount, and the
+       button says what will arrive. */
+    "pi.a2uTitle": { ko: "Test-Pi 리워드", en: "Test-Pi reward", zh: "Test-Pi 奖励", vi: "Phần thưởng Test-Pi", ja: "Test-Pi リワード" },
+    "pi.a2uNote": { ko: "테스트넷 전용 · 0.01 Test-Pi를 내 Pi 지갑으로 받아요", en: "Testnet only · 0.01 Test-Pi straight to your own Pi wallet", zh: "仅限测试网 · 0.01 Test-Pi 直接进你的 Pi 钱包", vi: "Chỉ Testnet · 0.01 Test-Pi vào thẳng ví Pi của bạn", ja: "テストネット限定・0.01 Test-Pi を自分のPiウォレットへ" },
+    "pi.a2uBtn": { ko: "0.01 받기", en: "Get 0.01", zh: "领取 0.01", vi: "Nhận 0.01", ja: "0.01 受け取る" },
+    "pi.a2uPending": { ko: "보내는 중…", en: "Sending…", zh: "发送中…", vi: "Đang gửi…", ja: "送信中…" },
+    "pi.a2uDoneBtn": { ko: "받았어요", en: "Received", zh: "已领取", vi: "Đã nhận", ja: "受け取りました" },
+    "pi.a2uDone": { ko: "0.01 Test-Pi를 받았어요 · Pi 지갑을 확인해 보세요", en: "0.01 Test-Pi received · have a look in your Pi wallet", zh: "已收到 0.01 Test-Pi · 请查看你的 Pi 钱包", vi: "Đã nhận 0.01 Test-Pi · hãy xem ví Pi của bạn", ja: "0.01 Test-Pi を受け取りました・Piウォレットをご確認ください" },
+    "pi.a2uAlready": { ko: "오늘 몫은 이미 받았어요 · 내일 또 만나요", en: "Today's cheer is already yours · see you tomorrow", zh: "今天的已领取 · 明天再见", vi: "Hôm nay bạn đã nhận rồi · hẹn ngày mai", ja: "今日の分は受け取り済み・また明日" },
+    "pi.a2uSent": { ko: "보냈어요 · 잠시 뒤 Pi 지갑을 확인해 보세요", en: "Sent · check your Pi wallet in a moment", zh: "已送出 · 请稍后查看 Pi 钱包", vi: "Đã gửi · lát nữa hãy xem ví Pi", ja: "送りました・少しあとで Piウォレットをご確認ください" },
+    "pi.a2uFailed": { ko: "지금은 받을 수 없어요 · 잠시 후 다시 해보세요", en: "Not right now · please try again in a moment", zh: "现在无法领取 · 请稍后再试", vi: "Hiện chưa nhận được · vui lòng thử lại sau", ja: "いまは受け取れません・しばらくしてからお試しください" },
+    "pi.a2uAria": { ko: "테스트넷 0.01 Test-Pi 받기", en: "Get 0.01 Test-Pi on the Testnet", zh: "领取测试网 0.01 Test-Pi", vi: "Nhận 0.01 Test-Pi trên Testnet", ja: "テストネットで 0.01 Test-Pi を受け取る" },
     "pi.recent": { ko: "최근 봉헌", en: "Recent offerings", zh: "最近的奉献", vi: "Các lần dâng gần đây", ja: "最近のささげもの" },
     "pi.noRecent": { ko: "아직 봉헌 기록이 없어요", en: "No offerings yet", zh: "还没有奉献记录", vi: "Chưa có lần dâng nào", ja: "まだささげものの記録がありません" },
     "pi.recentMind": { ko: "최근 응원", en: "Recent support", zh: "最近的应援", vi: "Ủng hộ gần đây", ja: "最近の応援" },
@@ -434,8 +448,8 @@
       en: "Joining Pi gathers into the Challenge Reward Pool and comes back — your stake plus a completion bonus — to everyone who finishes their daily routine.", zh: "参与的 Pi 会汇入挑战奖励池，带着完成奖金回到每天坚持完成习惯的人身边。", vi: "Pi tham gia được gom vào quỹ thưởng thử thách và quay lại — cùng tiền thưởng hoàn thành — cho những ai hoàn thành thói quen mỗi ngày.", ja: "参加したPiはチャレンジ・リワードプールに集まり、毎日の習慣をやり遂げた人へボーナスとともに戻ります。"
     },
     "challenge.note": {
-      ko: "청구한 리워드는 앱 지갑에서 A2U로 지급될 예정이에요.",
-      en: "A claimed reward is paid to your Pi wallet via A2U.", zh: "领取的奖励将通过 A2U 发放到 App 钱包。", vi: "Phần thưởng đã nhận sẽ được trả vào ví App qua A2U.", ja: "受け取ったリワードはアプリウォレットへA2Uで支払われる予定です。"
+      ko: "청구한 리워드는 앱 지갑에서 A2U로 바로 지급돼요.",
+      en: "A claimed reward is paid to your Pi wallet via A2U.", zh: "领取的奖励会通过 A2U 直接发放到你的 Pi 钱包。", vi: "Phần thưởng đã nhận được trả thẳng vào ví Pi qua A2U.", ja: "受け取ったリワードはアプリウォレットからA2Uで支払われます。"
     },
     "challenge.summary": { ko: "완주 {done}회 · 지급 대기 {pi} Pi", en: "{done} finished · {pi} Pi pending", zh: "完成 {done}次 · 待发放 {pi} Pi", vi: "Hoàn thành {done} lần · Chờ trả {pi} Pi", ja: "完走 {done}回・支払い待ち {pi} Pi" },
     "challenge.summaryDone": { ko: "완주 {done}회", en: "{done} finished", zh: "完成 {done}次", vi: "Hoàn thành {done} lần", ja: "完走 {done}回" },

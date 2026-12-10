@@ -77,11 +77,13 @@ function txidOf(body) {
 }
 
 /**
- * One call to the Pi platform API with the app's key.
+ * One call to the Pi platform API with the app's key — or, when `options.bearer`
+ * is given, with a pioneer's own access token (server endpoints take the key,
+ * user-scoped ones such as /me take the token).
  * Never throws: a network failure comes back as { status: 0, error }.
  * @returns {Promise<{status:number, ok:boolean, data:*, error?:string}>}
  */
-async function piRequest(method, path, key, payload) {
+async function piRequest(method, path, key, payload, options) {
   if (typeof fetch !== "function") {
     return { status: 0, ok: false, data: null, error: "fetch_unavailable" };
   }
@@ -96,7 +98,7 @@ async function piRequest(method, path, key, payload) {
     const init = {
       method,
       headers: {
-        Authorization: "Key " + key,
+        Authorization: (options && options.bearer) ? "Bearer " + options.bearer : "Key " + key,
         Accept: "application/json"
       }
     };

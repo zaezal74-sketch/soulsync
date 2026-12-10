@@ -98,10 +98,11 @@ python3 -m http.server 4300
 - 답변은 언어를 바꾸면 함께 번역됩니다(테마 + 원문을 저장하고 다시 렌더링).
 
 ### 📊 루틴 · Pi
-- **마음 챌린지 · Pi 리워드**(탭 맨 위): 🌱 1주(0.1 Pi → 0.11 Pi, +10%) · 🌿 2주(0.3 Pi → 0.35 Pi, +17%) · 🌳 한 달(0.5 Pi → 0.6 Pi, +20%). 참여 Pi는 하나의 챌린지 리워드 풀에 모여 매일 루틴을 완주한 사람에게 보너스와 함께 돌아갑니다. 참여는 기존 Pi 결제(`createPayment` → `/api/pi/approve` → `/api/pi/complete`)로 진행되고, 하루 한 번 `오늘 루틴 인증하기`로 진행률이 차며(같은 날 중복 불가), 100%에서 `리워드 청구하기`가 열립니다. 청구 기록은 `리워드 청구 완료 · A2U 지급 대기`로 남고(`/api/pi/reward`), 실제 A2U 송금은 서버 `PI_WALLET_SEED`를 연결한 앱 지갑이 맡습니다.
+- **마음 챌린지 · Pi 리워드**(탭 맨 위): 🌱 1주(0.1 Pi → 0.11 Pi, +10%) · 🌿 2주(0.3 Pi → 0.35 Pi, +17%) · 🌳 한 달(0.5 Pi → 0.6 Pi, +20%). 참여 Pi는 하나의 챌린지 리워드 풀에 모여 매일 루틴을 완주한 사람에게 보너스와 함께 돌아갑니다. 참여는 기존 Pi 결제(`createPayment` → `/api/pi/approve` → `/api/pi/complete`)로 진행되고, 하루 한 번 `오늘 루틴 인증하기`로 진행률이 차며(같은 날 중복 불가), 100%에서 `리워드 청구하기`가 열립니다. 청구는 `/api/pi/reward`가 앱 지갑에서 **A2U로 실제 송금**하고, 서버가 Pi의 txid 확인을 받아야만 카드가 `지급되었어요`로 바뀝니다(2026-12-10).
 - 연속 달성 Streak · 최고 기록(두 숫자가 한 줄 띠 하나에 나란히), 최근 7일 기록(기도·묵주·말씀 / 마음 돌봄 모드는 호흡·명상·기록 3색 점)
 - 흐름 피드백(3일 이상 쉬면 "1분 기도부터" 제안)과 그 아래 `오늘 N/3 완료 · 홈에서 채우기 →` 한 줄 — 오늘의 체크 목록은 홈 `오늘의 작은 루틴`에만 있습니다
 - **Pi 연동 카드**: Pi 로그인(Pi Browser 전용), 감사 봉헌(0.1 / 1 / 3.14 π), 내 봉헌 내역 보기(접힘 — 펼치면 `지금까지 N번 · 합계 π`와 이 기기의 봉헌 기록, 오늘 이전 건은 날짜로)
+- **Test-Pi 리워드**(Pi 지갑 카드 안, 2026-12-10): 테스트넷 앱 지갑이 이 파이오니어의 지갑으로 **0.01 Test-Pi를 A2U로 실제 송금**합니다. 한 사람에 하루 한 번, 한 번 누르면 끝이고, 받은 기록은 그 기기의 오늘 날짜로 남아 버튼이 `받았어요`로 바뀝니다. Pi의 `Outgoing` 요구(서로 다른 5명에게 0.01 Test-Pi)를 앱 안에서 채우는 통로입니다.
 - **글로벌 묵주기도 연대 카운터**: 오늘 함께 기도한 파이오니어 수(앱이 보여 주는 예시 값 + 내 기도 횟수)
 - 내 기록 초기화
 
@@ -204,7 +205,40 @@ curl -s -X POST https://soulsync-sandy.vercel.app/api/pi/approve \
 프론트엔드를 다른 도메인에 두었다면 `pi-adapter.js`의 `CONFIG.apiBase`에 승인 서버 주소를 넣고 CORS를 허용하세요.
 (같은 도메인에 두는 구성이 가장 간단합니다.)
 
-### 3.4 해커톤 관점의 Pi 활용 포인트
+### 3.4 A2U — 앱 지갑에서 파이오니어 지갑으로 (2026-12-10)
+리워드와 Test-Pi 응원은 화면 기록이 아니라 **실제 Testnet 송금**입니다. Pi의 A2U 흐름을 그대로 따릅니다.
+
+1. `GET /v2/payments/incomplete_server_payments` — 이 파이오니어에게 열려 있는 송금이 있으면 먼저 정리합니다(재시도가 두 번 보내지 않도록). Pi에 txid가 붙어 있거나 체인에 메모가 남은 거래가 있으면 그것으로 `/complete`를 마치고, 아무것도 나가지 않았으면 `/cancel`로 접고 새로 만듭니다.
+2. `POST /v2/payments` `{ payment: { amount, memo, metadata, uid } }` → `identifier`와 `to_address`.
+3. Horizon에서 앱 지갑의 sequence와 base fee를 새로 읽습니다(`/accounts/{G…}`, `/fee_stats`).
+4. 네이티브 Payment 한 건(메모 = payment id)을 앱 지갑으로 서명해 `POST {horizon}/transactions`에 보내고 txid를 받습니다.
+5. `POST /v2/payments/{id}/complete` `{ txid }` — 여기까지 와야 화면이 `지급되었어요`라고 말합니다.
+
+**환경변수** (Vercel → Settings → Environment Variables, 넣은 뒤 Redeploy)
+
+| 이름 | 값 | 설명 |
+| --- | --- | --- |
+| `PI_API_KEY` | 앱의 Server API Key | 결제 승인과 A2U가 함께 씁니다 |
+| `PI_WALLET_SEED` | 앱 지갑의 24단어 암호문(또는 `S…` 시크릿 시드) | `/api/pi/reward`만 읽습니다. 응답·로그·화면에 절대 나오지 않습니다 |
+| `PI_A2U_NETWORK` | `testnet`(기본) \| `mainnet` | 선택. 지금 A2U는 Testnet만 지원합니다 |
+| `PI_WALLET_ADDRESS` | 앱 지갑의 `G…` 주소 | 선택·권장. 넣어 두면 시드가 다른 지갑의 것이었을 때 지급을 만들기 전에 `501 A2U_WALLET_ADDRESS_MISMATCH`로 멈칩니다(주소는 공개 정보이고, 시드는 아닙니다) |
+
+- `PI_WALLET_SEED`는 **24단어 암호문**과 **`S…` 시크릿 시드** 둘 다 받습니다. 암호문이면 개발자 포털 앱 지갑의 경로(`m/44'/314159'/0'`)로 키를 유도하고, `S…`면 그대로 씁니다. 형식이 틀리면 `501 A2U_INVALID_SEED`이고 아무것도 보내지 않습니다.
+
+- **`npm` 의존성은 없습니다.** Stellar 서명과 Pi 지갑 키 유도(BIP39 → SLIP-0010, `m/44'/314159'/0'`, 네트워크 패스프레이즈 `Pi Testnet`)는 `api/_lib/stellar.js`가 Node 내장 `crypto`로 직접 합니다. 그래서 `package.json` 없이 정적 파일 그대로 배포됩니다(빌드 단계가 늘지 않습니다). 이 파일이 만드는 봉투는 `@stellar/stellar-sdk` 14가 만드는 것과 **바이트까지 같고**, 그중 하나를 `tests/api-a2u.test.js`가 고정 값으로 붙들고 있습니다.
+- **안전장치**: 한 번에 최대 `1` Test-Pi(`MAX_A2U_AMOUNT`), 한 사람·한 종류당 하루 한 번(메모리에만 기억 — 콜드 스타트에서는 잊지만 Pi의 incomplete 확인과 상한이 남습니다), 응원은 요청 금액과 관계없이 항상 `0.01`, 지갑 주소가 앱 지갑과 다르면 보내지 않음(`A2U_WALLET_MISMATCH`).
+- **응답**: `{ ok, paid, paymentId, txid, amount, network }`. 실패는 `501`(지갑·키 미설정, 시드 형식 오류) · `502`(`A2U_SUBMIT_FAILED` + Stellar `resultCodes`, `A2U_COMPLETE_FAILED` + `sent:true, txid`) · `400`(uid·금액·상한)로 나뉘고, 시드와 API 키는 어느 응답에도 없습니다. `sent: true`는 "코인은 나갔고 Pi 확인만 남았다"는 뜻입니다.
+
+```bash
+# 배포 뒤 확인 (실제로 0.01 Test-Pi가 나가는 호출이니 uid는 꼭 본인 것으로)
+curl -s -X POST https://soulsync-sandy.vercel.app/api/pi/reward \
+  -H 'Content-Type: application/json' \
+  -d '{"kind":"attendance","uid":"<Pi 사용자 uid>"}'
+# 지갑 미설정 → 501 {"ok":false,"error":"REWARD_WALLET_NOT_CONFIGURED"}
+# 성공 → {"ok":true,"paid":true,"paymentId":"…","txid":"…","amount":0.01,"network":"Pi Testnet"}
+```
+
+### 3.5 해커톤 관점의 Pi 활용 포인트
 - **Pi 로그인 = 기도 기록의 연속성**: 기기 없이도 내 루틴이 이어집니다.
 - **감사 봉헌(1 π 등)**: 감사의 크기를 작은 금액으로 표현하고, 내역을 투명하게 남깁니다. 향후 성당·자선단체로 확장.
 - **글로벌 묵주기도 연대**: 전 세계 파이오니어가 같은 시각에 같은 신비를 기도하는 경험 → 매일 재방문 이유.
@@ -220,7 +254,7 @@ curl -s -X POST https://soulsync-sandy.vercel.app/api/pi/approve \
 - 공개 개인정보처리방침(한국어·영어): <https://zaezal74-sketch.github.io/privacy.html> — 앱 하단의 `개인정보처리방침` 링크로도 열립니다.
 - 공개 이용약관(한국어·영어): <https://zaezal74-sketch.github.io/terms.html> — 홈 푸터와 루틴 화면의 `이용약관` 링크로도 열립니다.
 - 배포: 앱은 `zaezal74-sketch/zaezal74-sketch.github.io` 저장소(사용자 페이지) 루트에 올라가 `https://zaezal74-sketch.github.io/` 로 열립니다. 소스 저장소 `zaezal74-sketch/soulsync` 와 같은 커밋을 유지합니다(하위 경로 `https://zaezal74-sketch.github.io/soulsync/` 도 계속 열립니다).
-- 프로토타입 단계에서는 실제 결제·정산이 발생하지 않습니다(데모 모드 명시).
+- 결제와 Test-Pi 송금은 **Testnet에서 실제로 일어납니다**(2026-12-10): 봉헌은 Pi Browser 지갑에서, 리워드·응원은 앱 지갑에서 나갑니다. Mainnet 결제는 아직 열지 않았습니다. 서버는 `uid`·`paymentId`·`txid`만 다루고 이름·핸들을 체인에 남기지 않습니다(메모는 `SoulSync attendance cheer` 같은 고정 문구 + payment id).
 
 ---
 
@@ -247,8 +281,11 @@ projects/soulsync/
 ├── data.js             # KR/EN UI 문구, 기도문, 신비, 성경 구절, 코치 테마
 ├── rosary.js           # 묵주기도 진행 엔진(순수 로직, Node로 단위 테스트 가능)
 ├── coach.js            # 키워드 기반 코치 엔진(추후 LLM으로 교체 가능한 응답 형태)
-├── pi-adapter.js       # Pi Browser / 데모 모드 어댑터
+├── pi-adapter.js       # Pi Browser / 데모 모드 어댑터 (로그인·uid·결제·리워드·Test-Pi 응원)
 ├── api/pi/             # Vercel 결제 승인 서버 (approve·complete·incomplete·reward)
+├── api/_lib/           # pi.js(Pi API), pi-a2u.js(A2U 흐름), stellar.js(서명·XDR, 의존성 없음)
+├── tests/api-a2u.test.js # A2U 실송금 흐름 28개 항목 — Pi API·Horizon을 목킹해 전 경로 (선택)
+├── tests/a2u-ui.test.js # Test-Pi 응원 버튼·5개 국어·청구 uid 10개 항목 (선택)
 ├── tests/smoke.test.js # jsdom 기반 스모크 테스트 (선택)
 ├── tests/organ-intro.test.js # 오르간이 먼저 1초 깔리고 목소리가 들어오는지 (선택)
 ├── tests/voice-pace.test.js # 기도 중 빠르기를 바꿔도 처음으로 돌아가지 않는지 (선택)
@@ -267,7 +304,7 @@ projects/soulsync/
 
 ---
 
-## 6. 검증 결과 (2026-12-05 기준)
+## 6. 검증 결과 (2026-12-10 기준)
 
 ```bash
 for f in data.js rosary.js coach.js pi-adapter.js app.js; do node --check "$f"; done   # 문법 검사
@@ -275,7 +312,9 @@ node tests/smoke.test.js                                                        
 node tests/organ-intro.test.js                                                         # 오르간 인트로 10개 항목 통과
 node tests/voice-pace.test.js                                                          # 기도 중 빠르기 변경 7개 항목 통과
 node tests/pi-browser.test.js                                                          # Pi Browser 7개 시나리오 13개 항목 통과
-node tests/api-pi.test.js                                                              # api/pi 핸들러 19개 항목 통과
+node tests/api-pi.test.js                                                              # api/pi 핸들러 21개 항목 통과
+node tests/api-a2u.test.js                                                             # A2U 실송금 흐름 28개 항목 통과 (Pi API·Horizon 목킹 + Stellar 봉투 고정값)
+node tests/a2u-ui.test.js                                                              # Test-Pi 응원 버튼 10개 항목 통과
 node tests/header-footer.test.js                                                       # 상단 Pi 필·로그인 카드·푸터·탭 바 36개 항목 통과
 node tests/verse-check.test.js                                                         # 말씀 카드 ✓ ↔ 말씀 1개 연동 14개 항목 통과
 node tests/journal-go.test.js                                                          # 감사·감정 기록 라벨 → AI 코치 이동·포커스 13개 항목 통과
@@ -325,7 +364,8 @@ node tests/pi-browser.test.js
 | --- | --- | --- |
 | AI 코치 | 기기 안에서 도는 키워드·감정 규칙 엔진 (네트워크 없음) | 서버 LLM 연결. `coach.js`의 응답 형태(공감/행동/구절/신비)를 그대로 유지 |
 | Pi 결제 | 데모 시뮬레이션 / 실결제는 승인 서버 필요 | 승인·완료 서버 + 봉헌 내역 원장(공개 대시보드) |
-| 챌린지 리워드 | 참여 결제·일일 인증·청구까지 동작. 청구는 `A2U 지급 대기`로 남음 | 서버 `PI_WALLET_SEED`를 연결해 앱 지갑에서 A2U 자동 송금(`/api/pi/reward`가 청구 접수점) |
+| 챌린지 리워드 | 참여 결제·일일 인증·청구 뒤 `/api/pi/reward`가 앱 지갑에서 A2U로 실제 송금 | Mainnet A2U(현재 Pi도 Testnet만 지원), 지급 원장 공개 |
+| Test-Pi 리워드 | 서버 `PI_WALLET_SEED`가 있으면 한 사람에 하루 0.01 Test-Pi 실송금 | 지갑 잔액·5명 Outgoing 확인 뒤 1인 1회 → 하루 1회로 넓히기 |
 | 연대 카운터 | 데모용 예시 숫자 + 내 기도 횟수 | 서버 집계(오늘 함께 기도한 파이오니어 수) |
 | 음성 안내 | 한국어·영어 여성·남성 모두 녹음 음성(`audio/{ko,en}-{male,female}/`) | 여러 속도의 프리미엄 음성 팩, 스페인어·필리핀어 녹음 |
 | 데이터 | localStorage | Pi 계정 기반 동기화, 성당/본당 연동 |

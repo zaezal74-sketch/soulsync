@@ -1928,6 +1928,27 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .pi-user b { color: var(--violet-strong); }
 .pi-connect-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 
+/* Test-Pi 리워드 (2026-12-10) — the wallet card's one incoming coin, on the
+   same hairline the offering's record uses, so the card keeps one edge. The
+   words hold the left and never wrap under the button; 44px keeps the whole
+   row a thumb target on a phone. */
+.a2u-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.a2u-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.a2u-title { font-size: 13px; font-weight: 800; letter-spacing: .01em; color: var(--ink); }
+.a2u-note { font-size: 11px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
+/* btn-gold is a full-width card button; this one shares the row with the words,
+   so it keeps only its own label's width. */
+.a2u-btn { flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 14px; white-space: nowrap; }
+.a2u-btn:disabled { opacity: .55; }
+.a2u-row.is-done .a2u-btn { background: var(--sage-soft); color: #3f5d4c; border-color: color-mix(in srgb, var(--sage) 30%, transparent); }
+.a2u-status { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.a2u-status.is-ok { color: var(--sage); font-weight: 700; }
+.a2u-status.is-error { color: var(--danger); font-weight: 700; }
+
 .offer-desc { font-size: 14px; line-height: 1.65; color: var(--ink-2); }
 .amount-row { display: flex; gap: 7px; margin: 13px 0 12px; }
 .amount-chip {

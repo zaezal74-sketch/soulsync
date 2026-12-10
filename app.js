@@ -97,7 +97,7 @@
       // One record per challenge id: { status, startedOn, checkedDays[],
       // amount, reward, paymentId, txid, mode, claimedAt, payout }.
       challenges: {},
-      pi: { connected: false, username: null, offerings: [], mine: 0 },
+      pi: { connected: false, username: null, uid: null, offerings: [], mine: 0, rewards: null },
       settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true, mindSound: true },
       // The felt piano under the whole app. On until the reader turns it off
       // with the header's note; the choice outlives the visit, so someone who
@@ -151,6 +151,13 @@
       merged.routine = saved.routine || {};
       merged.coach = Array.isArray(saved.coach) ? saved.coach : [];
       merged.pi.offerings = Array.isArray(merged.pi.offerings) ? merged.pi.offerings : [];
+      // The Pi user id a reward is sent to. A record from before 2026-12-10 has
+      // none, and a sign-in fills it in; it is never guessed from the handle.
+      merged.pi.uid = typeof merged.pi.uid === "string" && merged.pi.uid ? merged.pi.uid : null;
+      // Today's Test-Pi cheer, once a day. Only a record with a date counts; an
+      // older one simply lets the button offer it again.
+      merged.pi.rewards = (merged.pi.rewards && typeof merged.pi.rewards === "object" &&
+        typeof merged.pi.rewards.date === "string") ? merged.pi.rewards : null;
       // Pretend receipts from before 2026-12-07 are dropped, never shown as if
       // money had moved. Only a payment the server completed stays on record.
       merged.pi.offerings = merged.pi.offerings.filter(function (o) {
@@ -271,6 +278,7 @@
       "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel",
       "piLoginOverlay", "piLoginCard", "piLoginClose", "piLoginBtn", "piLoginDemoNote",
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentToggle",
+      "piA2uRow", "piA2uBtn", "piA2uStatus",
       "piRecentLabel", "piRecentCount", "piRecentSummary", "piRecentList",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
@@ -3404,9 +3412,10 @@
     toast(t("challenge.claimToast", {
       n: rewardText(rec.reward !== undefined ? rec.reward : def.reward)
     }));
-    // Hand the claim to the server. It answers whether a wallet is configured;
-    // until an A2U transfer is actually sent, the card keeps saying
-    // "지급 대기" rather than pretending the coins moved.
+    // Hand the claim to the server. It signs and sends the A2U transfer from
+    // the app wallet and answers paid: true only once Pi accepted the txid;
+    // until then the card keeps saying "지급 대기" rather than pretending the
+    // coins moved.
     if (window.SS_PI && typeof window.SS_PI.requestReward === "function") {
       window.SS_PI.requestReward({
         challengeId: id,
@@ -3418,6 +3427,7 @@
         if (res && res.paid) {
           rec.payout = "paid";
           rec.paidAt = new Date().toISOString();
+          rec.payoutTxid = res.txid || null;
           save();
           renderChallenges();
         }
@@ -3492,6 +3502,7 @@
     });
 
     renderOfferings();
+    renderA2u();
 
     var mine = state.pi.mine || 0;
     el.solidCount.textContent = (solidarityBase() + mine).toLocaleString(locale());
@@ -3559,11 +3570,111 @@
     });
   }
 
+  /* ------------------------------------------- Test-Pi 리워드 (A2U)
+     The one coin that comes the other way (2026-12-10): the app wallet sends
+     this pioneer 0.01 Test-Pi, a real transfer Pi's Outgoing checks look for.
+     One tap, one a day — the server holds the one-a-day line, and this screen
+     keeps today's receipt so the button does not ask twice. The label, the
+     status line and the tone all come from state, so a language switch repaints
+     the same truth in the new words. */
+  var a2uPending = false;
+  var a2uStatusKey = null;
+  var a2uTone = "";
+
+  function rewardToday() {
+    var r = state.pi.rewards;
+    if (!r || typeof r !== "object" || r.date !== todayKey()) return null;
+    return r;
+  }
+
+  function renderA2u() {
+    if (!el.piA2uRow || !el.piA2uBtn) return;
+    var done = rewardToday();
+    el.piA2uRow.classList.toggle("is-done", !!done && !a2uPending);
+    el.piA2uBtn.disabled = a2uPending || !!done;
+    var key = a2uPending ? "pi.a2uPending" : (done ? "pi.a2uDoneBtn" : "pi.a2uBtn");
+    el.piA2uBtn.setAttribute("data-i18n", key);
+    // The ready state spells out what the coin is; a finished day only has to
+    // say what the button now is.
+    var ariaKey = done && !a2uPending ? key : "pi.a2uAria";
+    el.piA2uBtn.setAttribute("data-i18n-aria", ariaKey);
+    el.piA2uBtn.setAttribute("aria-label", t(ariaKey));
+    el.piA2uBtn.textContent = t(key);
+    if (el.piA2uStatus) {
+      el.piA2uStatus.hidden = !a2uStatusKey;
+      el.piA2uStatus.textContent = a2uStatusKey ? t(a2uStatusKey) : "";
+      el.piA2uStatus.className = "a2u-status" + (a2uTone ? " is-" + a2uTone : "");
+    }
+  }
+
+  function claimAttendanceReward() {
+    if (a2uPending) return;
+    // A wallet signs in on the way to receiving, exactly as it does on the way
+    // to paying: one tap, one prompt, and the coins have somewhere to land.
+    if (!state.pi.connected || window.SS_PI.mode !== "pi") {
+      askForWallet();
+      return;
+    }
+    if (rewardToday()) return;
+    a2uPending = true;
+    a2uStatusKey = null;
+    a2uTone = "";
+    renderA2u();
+    window.SS_PI.claimTestPi().then(function (res) {
+      a2uPending = false;
+      var code = (res && res.error) || "";
+      if (/^(auth_|wallet_required)/.test(code)) {
+        a2uStatusKey = null;
+        a2uTone = "";
+        renderA2u();
+        toast(code === "wallet_required" ? t("pi.walletPrompt") : t("pi.authFailed"));
+        return;
+      }
+      if (res && res.paid) {
+        state.pi.rewards = {
+          date: todayKey(), amount: Number(res.amount) || 0.01,
+          paymentId: res.paymentId || null, txid: res.txid || null,
+          at: new Date().toISOString()
+        };
+        save();
+        a2uTone = "ok";
+        a2uStatusKey = res.duplicate ? "pi.a2uAlready" : "pi.a2uDone";
+        if (!res.duplicate) chime("finish");
+        renderA2u();
+        return;
+      }
+      if (res && res.sent) {
+        // The transfer left the wallet; Pi has not confirmed it yet, so today's
+        // cheer is taken (no second tap) but the words say "보냈어요", not
+        // "받았어요".
+        state.pi.rewards = {
+          date: todayKey(), amount: Number(res.amount) || 0.01,
+          paymentId: res.paymentId || null, txid: res.txid || null,
+          at: new Date().toISOString(), sent: true
+        };
+        save();
+        a2uTone = "";
+        a2uStatusKey = "pi.a2uSent";
+        renderA2u();
+        return;
+      }
+      a2uTone = "error";
+      a2uStatusKey = "pi.a2uFailed";
+      renderA2u();
+    }, function () {
+      a2uPending = false;
+      a2uTone = "error";
+      a2uStatusKey = "pi.a2uFailed";
+      renderA2u();
+    });
+  }
+
   function connectPi() {
     piLoginPending(true);
     window.SS_PI.authenticate().then(function (user) {
       state.pi.connected = true;
       state.pi.username = user.username;
+      state.pi.uid = user.uid || null;
       save();
       piLoginPending(false);
       renderPi();
@@ -3649,6 +3760,7 @@
   function disconnectPi() {
     state.pi.connected = false;
     state.pi.username = null;
+    state.pi.uid = null;
     window.SS_PI.reset();
     save();
     renderPi();
@@ -4422,6 +4534,7 @@
       });
     }
     el.piOfferBtn.addEventListener("click", offerPi);
+    if (el.piA2uBtn) el.piA2uBtn.addEventListener("click", claimAttendanceReward);
     el.piAmountChips.addEventListener("click", function (e) {
       var b = e.target.closest("[data-amount]");
       if (!b) return;
@@ -4494,6 +4607,7 @@
       if (state.pi.connected && state.pi.username === user.username) return;
       state.pi.connected = true;
       state.pi.username = user.username;
+      state.pi.uid = user.uid || state.pi.uid || null;
       save();
       renderPi();
     };
