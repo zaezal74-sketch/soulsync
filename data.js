@@ -397,11 +397,13 @@
     "pi.walletPrompt": { ko: "Pi Browser에서 결제를 진행할 때 Pi 지갑이 연결됩니다.", en: "In Pi Browser, your Pi wallet connects when you go ahead with a payment.", zh: "在 Pi Browser 里进行支付时，会连接 Pi 钱包。", vi: "Trong Pi Browser, ví Pi được kết nối khi bạn tiến hành thanh toán.", ja: "Pi Browserでお支払いのときにPiウォレットがつながります。" },
     "pi.authFailed": { ko: "Pi 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.", en: "Pi sign-in could not start. Please try again in a moment.", zh: "没能开始 Pi 登录。请稍后再试。", vi: "Không bắt đầu được đăng nhập Pi. Vui lòng thử lại sau một lát.", ja: "Piログインを開始できませんでした。しばらくしてからもう一度お試しください。" },
     "pi.needConnect": { ko: "먼저 Pi로 로그인해 주세요.", en: "Sign in with Pi first.", zh: "请先用 Pi 登录。", vi: "Vui lòng đăng nhập bằng Pi trước.", ja: "まずPiでログインしてください。" },
-    /* Test-Pi 리워드 (2026-12-10): the one place a reader receives Test-Pi
+    /* Test-Pi 송금 테스트 (2026-12-10): the one place a reader receives Test-Pi
        instead of giving it. It is a real A2U transfer from the app wallet into
        their own wallet, so the small print says Testnet and the amount, and the
-       button says what will arrive. */
-    "pi.a2uTitle": { ko: "Test-Pi 리워드", en: "Test-Pi reward", zh: "Test-Pi 奖励", vi: "Phần thưởng Test-Pi", ja: "Test-Pi リワード" },
+       button says what will arrive. Named 송금 테스트, not 리워드, from the start
+       of 2026-12-10 evening: the card moves a coin to meet Pi's Outgoing check,
+       and nothing about it is a reward paid back. */
+    "pi.a2uTitle": { ko: "Test-Pi 송금 테스트", en: "Test-Pi Transfer Test", zh: "Test-Pi 转账测试", vi: "Thử nghiệm chuyển Test-Pi", ja: "Test-Pi 送金テスト" },
     "pi.a2uNote": { ko: "테스트넷 전용 · 0.01 Test-Pi를 내 Pi 지갑으로 받아요", en: "Testnet only · 0.01 Test-Pi straight to your own Pi wallet", zh: "仅限测试网 · 0.01 Test-Pi 直接进你的 Pi 钱包", vi: "Chỉ Testnet · 0.01 Test-Pi vào thẳng ví Pi của bạn", ja: "テストネット限定・0.01 Test-Pi を自分のPiウォレットへ" },
     "pi.a2uBtn": { ko: "0.01 받기", en: "Get 0.01", zh: "领取 0.01", vi: "Nhận 0.01", ja: "0.01 受け取る" },
     "pi.a2uPending": { ko: "보내는 중…", en: "Sending…", zh: "发送中…", vi: "Đang gửi…", ja: "送信中…" },

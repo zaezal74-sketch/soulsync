@@ -102,7 +102,7 @@ python3 -m http.server 4300
 - 연속 달성 Streak · 최고 기록(두 숫자가 한 줄 띠 하나에 나란히), 최근 7일 기록(기도·묵주·말씀 / 마음 돌봄 모드는 호흡·명상·기록 3색 점)
 - 흐름 피드백(3일 이상 쉬면 "1분 기도부터" 제안)과 그 아래 `오늘 N/3 완료 · 홈에서 채우기 →` 한 줄 — 오늘의 체크 목록은 홈 `오늘의 작은 루틴`에만 있습니다
 - **Pi 연동 카드**: Pi 로그인(Pi Browser 전용), 감사 봉헌(0.1 / 1 / 3.14 π), 내 봉헌 내역 보기(접힘 — 펼치면 `지금까지 N번 · 합계 π`와 이 기기의 봉헌 기록, 오늘 이전 건은 날짜로)
-- **Test-Pi 리워드**(자기 카드 하나, 감사 봉헌 아래·Pi 지갑 연결 위, 2026-12-10): 테스트넷 앱 지갑이 이 파이오니어의 지갑으로 **0.01 Test-Pi를 A2U로 실제 송금**합니다. 한 사람에 하루 한 번, 한 번 누르면 끝이고, 받은 기록은 그 기기의 오늘 날짜로 남아 버튼이 `받았어요`로 바뀝니다. Pi의 `Outgoing` 요구(서로 다른 5명에게 0.01 Test-Pi)를 앱 안에서 채우는 통로입니다.
+- **Test-Pi 송금 테스트**(자기 카드 하나, 감사 봉헌 아래·Pi 지갑 연결 위, 2026-12-10): 테스트넷 앱 지갑이 이 파이오니어의 지갑으로 **0.01 Test-Pi를 A2U로 실제 송금**합니다. 한 사람에 하루 한 번, 한 번 누르면 끝이고, 받은 기록은 그 기기의 오늘 날짜로 남아 버튼이 `받았어요`로 바뀝니다. Pi의 `Outgoing` 요구(서로 다른 5명에게 0.01 Test-Pi)를 앱 안에서 채우는 통로입니다. **Testnet 전용 카드**라서 Testnet·로컬(`soulsync-sandy.vercel.app`, `zaezal74-sketch.github.io/soulsync/`, localhost, 127.0.0.1, 로컬 파일)에서만 보이고, Mainnet(`soulsync-main.vercel.app`, `zaezal74-sketch.github.io/` 루트)에서는 `app.js`의 `mainnetPage()`가 카드를 숨깁니다 — 그곳에서 독자가 보는 것은 `감사 봉헌`과 `Pi 지갑 연결` 두 카드뿐입니다(2026-12-10).
 - **글로벌 묵주기도 연대 카운터**: 오늘 함께 기도한 파이오니어 수(앱이 보여 주는 예시 값 + 내 기도 횟수)
 - 내 기록 초기화
 
@@ -206,7 +206,7 @@ curl -s -X POST https://soulsync-sandy.vercel.app/api/pi/approve \
 (같은 도메인에 두는 구성이 가장 간단합니다.)
 
 ### 3.4 A2U — 앱 지갑에서 파이오니어 지갑으로 (2026-12-10)
-마음 챌린지 리워드와 Test-Pi 리워드는 화면 기록이 아니라 **실제 Testnet 송금**입니다. Pi의 A2U 흐름을 그대로 따릅니다.
+마음 챌린지 리워드와 Test-Pi 송금 테스트는 화면 기록이 아니라 **실제 Testnet 송금**입니다. Pi의 A2U 흐름을 그대로 따릅니다.
 
 1. `GET /v2/payments/incomplete_server_payments` — 이 파이오니어에게 열려 있는 송금이 있으면 먼저 정리합니다(재시도가 두 번 보내지 않도록). Pi에 txid가 붙어 있거나 체인에 메모가 남은 거래가 있으면 그것으로 `/complete`를 마치고, 아무것도 나가지 않았으면 `/cancel`로 접고 새로 만듭니다.
 2. `POST /v2/payments` `{ payment: { amount, memo, metadata, uid } }` → `identifier`와 `to_address`.
@@ -283,11 +283,12 @@ projects/soulsync/
 ├── data.js             # KR/EN UI 문구, 기도문, 신비, 성경 구절, 코치 테마
 ├── rosary.js           # 묵주기도 진행 엔진(순수 로직, Node로 단위 테스트 가능)
 ├── coach.js            # 키워드 기반 코치 엔진(추후 LLM으로 교체 가능한 응답 형태)
-├── pi-adapter.js       # Pi Browser / 데모 모드 어댑터 (로그인·uid·결제·리워드·Test-Pi 리워드)
+├── pi-adapter.js       # Pi Browser / 데모 모드 어댑터 (로그인·uid·결제·리워드·Test-Pi 송금)
 ├── api/pi/             # Vercel 결제 승인 서버 (approve·complete·incomplete·reward)
 ├── api/_lib/           # pi.js(Pi API), pi-a2u.js(A2U 흐름), stellar.js(서명·XDR, 의존성 없음)
 ├── tests/api-a2u.test.js # A2U 실송금 흐름 28개 항목 — Pi API·Horizon을 목킹해 전 경로 (선택)
-├── tests/a2u-ui.test.js # Test-Pi 리워드 버튼·5개 국어·청구 uid·카드 자리 17개 항목 (선택)
+├── tests/a2u-ui.test.js # Test-Pi 송금 테스트 버튼·5개 국어·청구 uid·카드 자리 17개 항목 (선택)
+├── tests/a2u-visibility.test.js # Test-Pi 카드가 Testnet에서만 보이고 Mainnet에서 숨는지 17개 항목 (선택)
 ├── tests/smoke.test.js # jsdom 기반 스모크 테스트 (선택)
 ├── tests/organ-intro.test.js # 오르간이 먼저 1초 깔리고 목소리가 들어오는지 (선택)
 ├── tests/voice-pace.test.js # 기도 중 빠르기를 바꿔도 처음으로 돌아가지 않는지 (선택)
@@ -316,7 +317,8 @@ node tests/voice-pace.test.js                                                   
 node tests/pi-browser.test.js                                                          # Pi Browser 7개 시나리오 13개 항목 통과
 node tests/api-pi.test.js                                                              # api/pi 핸들러 21개 항목 통과
 node tests/api-a2u.test.js                                                             # A2U 실송금 흐름 28개 항목 통과 (Pi API·Horizon 목킹 + Stellar 봉투 고정값)
-node tests/a2u-ui.test.js                                                              # Test-Pi 리워드 버튼 17개 항목 통과
+node tests/a2u-ui.test.js                                                              # Test-Pi 송금 테스트 버튼 17개 항목 통과
+node tests/a2u-visibility.test.js                                                      # Test-Pi 카드의 Testnet 노출·Mainnet 숨김 17개 항목 통과
 node tests/header-footer.test.js                                                       # 상단 Pi 필·로그인 카드·푸터·탭 바 36개 항목 통과
 node tests/verse-check.test.js                                                         # 말씀 카드 ✓ ↔ 말씀 1개 연동 14개 항목 통과
 node tests/journal-go.test.js                                                          # 감사·감정 기록 라벨 → AI 코치 이동·포커스 13개 항목 통과
@@ -367,7 +369,7 @@ node tests/pi-browser.test.js
 | AI 코치 | 기기 안에서 도는 키워드·감정 규칙 엔진 (네트워크 없음) | 서버 LLM 연결. `coach.js`의 응답 형태(공감/행동/구절/신비)를 그대로 유지 |
 | Pi 결제 | 데모 시뮬레이션 / 실결제는 승인 서버 필요 | 승인·완료 서버 + 봉헌 내역 원장(공개 대시보드) |
 | 챌린지 리워드 | 참여 결제·일일 인증·청구 뒤 `/api/pi/reward`가 앱 지갑에서 A2U로 실제 송금 | Mainnet A2U(현재 Pi도 Testnet만 지원), 지급 원장 공개 |
-| Test-Pi 리워드 | 서버 `PI_WALLET_SEED`가 있으면 한 사람에 하루 0.01 Test-Pi 실송금 | 지갑 잔액·5명 Outgoing 확인 뒤 1인 1회 → 하루 1회로 넓히기 |
+| Test-Pi 송금 테스트 | 서버 `PI_WALLET_SEED`가 있으면 한 사람에 하루 0.01 Test-Pi 실송금 (Testnet 카드 — Mainnet에서는 숨김) | 지갑 잔액·5명 Outgoing 확인 뒤 1인 1회 → 하루 1회로 넓히기 |
 | 연대 카운터 | 데모용 예시 숫자 + 내 기도 횟수 | 서버 집계(오늘 함께 기도한 파이오니어 수) |
 | 음성 안내 | 한국어·영어 여성·남성 모두 녹음 음성(`audio/{ko,en}-{male,female}/`) | 여러 속도의 프리미엄 음성 팩, 스페인어·필리핀어 녹음 |
 | 데이터 | localStorage | Pi 계정 기반 동기화, 성당/본당 연동 |

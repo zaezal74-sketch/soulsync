@@ -278,7 +278,7 @@
       "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel", "tabPi", "tabPiLabel",
       "piLoginOverlay", "piLoginCard", "piLoginClose", "piLoginBtn", "piLoginDemoNote",
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentToggle",
-      "piA2uRow", "piA2uBtn", "piA2uStatus", "piA2uNote",
+      "piA2uCard", "piA2uRow", "piA2uBtn", "piA2uStatus", "piA2uNote",
       "piRecentLabel", "piRecentCount", "piRecentSummary", "piRecentList",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
@@ -3574,13 +3574,39 @@
     });
   }
 
-  /* ------------------------------------------- Test-Pi 리워드 (A2U)
+  /* ------------------------------------------- Test-Pi 송금 테스트 (A2U)
      The one coin that comes the other way (2026-12-10): the app wallet sends
      this pioneer 0.01 Test-Pi, a real transfer Pi's Outgoing checks look for.
      One tap, one a day — the server holds the one-a-day line, and this screen
      keeps today's receipt so the button does not ask twice. The label, the
      status line and the tone all come from state, so a language switch repaints
      the same truth in the new words. */
+
+  /* --- which page is this, Mainnet or a Testnet place? ---------------------
+     The Test-Pi card is a Testnet instrument: it moves real Test-Pi, and a
+     Mainnet reviewer opening the Ecosystem Listing should see what Mainnet
+     offers — 감사 봉헌 and Pi 지갑 연결 — not a coin coming back. So the card is
+     drawn only where a Testnet or a developer's own machine stands:
+
+       soulsync-sandy.vercel.app   the Testnet deployment
+       .../soulsync/ under Pages   the same app beside its Mainnet copy
+       localhost, 127.0.0.1, a file  a developer's own machine
+
+     and it is concealed on Mainnet: soulsync-main.vercel.app (plus that
+     project's own preview builds, which run the same contract) and the GitHub
+     Pages root. An unrecognised host is treated as a dev place on purpose: a
+     new preview URL should show the card rather than hide a working feature
+     from the Testnet friends who use it. One rule, read by both the paint and
+     the tap, so a hidden card cannot be claimed through the console either. */
+  function mainnetPage() {
+    var loc = window.location || {};
+    var host = String(loc.hostname || "").toLowerCase();
+    // "/" and "/index.html" are the same page at the Pages root.
+    var path = String(loc.pathname || "/").replace(/\/index\.html$/, "").replace(/\/+$/, "") || "/";
+    if (/^soulsync-main(\.|-)/.test(host)) return true;
+    if (host === "zaezal74-sketch.github.io" && path === "/") return true;
+    return false;
+  }
   var a2uPending = false;
   var a2uStatusKey = null;
   var a2uTone = "";
@@ -3596,6 +3622,11 @@
 
   function renderA2u() {
     if (!el.piA2uRow || !el.piA2uBtn) return;
+    // Mainnet draws nothing for this card: [hidden] is display:none, so the
+    // space it held closes up and the Pi tab reads as two cards there. The
+    // labels below are still painted, so a Testnet page and a Mainnet page
+    // share one render path and only the place decides what is seen.
+    if (el.piA2uCard) el.piA2uCard.hidden = mainnetPage();
     var done = rewardToday();
     el.piA2uRow.classList.toggle("is-done", !!done && !a2uPending);
     el.piA2uBtn.disabled = a2uPending || !!done;
@@ -3655,6 +3686,8 @@
 
   function claimAttendanceReward() {
     if (a2uPending) return;
+    // No Test-Pi moves on Mainnet, whether or not the card was found.
+    if (mainnetPage()) return;
     // A wallet signs in on the way to receiving, exactly as it does on the way
     // to paying: one tap, one prompt, and the coins have somewhere to land.
     if (!state.pi.connected || window.SS_PI.mode !== "pi") {

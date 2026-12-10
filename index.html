@@ -623,8 +623,13 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
            fine print (left, where the eye starts) and "0.01 받기" (right, where
            the thumb ends). The wallet card below is built the same way, so the
            pair reads as one shape and the two buttons stand on one edge. -->
-      <article class="card a2u-card">
-        <b class="a2u-title" data-i18n="pi.a2uTitle">Test-Pi 리워드</b>
+      <!-- A Testnet instrument, and only that: app.js conceals this card on
+           Mainnet (soulsync-main.vercel.app and the Pages root), so a Mainnet
+           reviewer sees 감사 봉헌 and Pi 지갑 연결 and nothing else. The title
+           says 송금 테스트, not 리워드 (2026-12-10): what the card does is move a
+           coin so Pi's Outgoing check can be met, not pay anything back. -->
+      <article class="card a2u-card" id="piA2uCard">
+        <b class="a2u-title" data-i18n="pi.a2uTitle">Test-Pi 송금 테스트</b>
         <div class="a2u-row" id="piA2uRow">
           <div class="a2u-copy">
             <span class="a2u-note" id="piA2uNote" data-i18n="pi.a2uNote">테스트넷 전용 · 0.01 Test-Pi를 내 Pi 지갑으로 받아요</span>
