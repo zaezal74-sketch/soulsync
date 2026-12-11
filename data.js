@@ -1004,7 +1004,7 @@
     fatima: {
       title: { ko: "구원의 기도", en: "Fatima Prayer", zh: "法蒂玛祷词", vi: "Kinh Fatima", ja: "ファティマの祈り" },
       text: {
-        ko: "오, 예수님, 저희 죄를 용서하시고 저희를 지옥 불에서 구하시고 모든 영혼을, 특히 가장 도움이 필요한 영혼을 천국으로 이끌어 주소서. 아멘.",
+        ko: "예수님, 저희 죄를 용서하시고 저희를 지옥 불에서 구하시고 모든 영혼을, 특히 가장 도움이 필요한 영혼을 천국으로 이끌어 주소서. 아멘.",
         en: "O my Jesus, forgive us our sins, save us from the fires of hell, lead all souls to heaven, especially those who have most need of thy mercy. Amen.", zh: "吾主耶稣，请宽恕我们的罪过，救我们免于地狱永火，求祢把众人的灵魂，特别是那些需要祢怜悯的灵魂，领到天国里去。阿们。", vi: "Lạy Chúa Giêsu, xin tha tội lỗi chúng con, xin cứu chúng con khỏi lửa hỏa ngục, xin đem các linh hồn lên thiên đàng, nhất là những linh hồn cần đến lòng thương xót Chúa hơn. Amen.", ja: "ああ、イエスよ。私たちの罪をゆるし、私たちを地獄の火からお救いください。すべての魂を、とくにあなたのあわれみを必要とする魂を、天国に導いてください。アーメン。"
       },
       seconds: 13
