@@ -200,6 +200,14 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       <article class="card todo-card" id="homeTodoCard">
         <div class="todo-head">
           <h3 data-i18n="home.todoTitle">오늘의 작은 루틴</h3>
+          <!-- 소울포인트 (SP) at a glance: the day's ticks and the app's own point
+               stay in one view. The badge is the door to the routine tab, where
+               the balance, the day's gain and the rules are spelled out. -->
+          <button class="sp-chip" id="homeSpChip" type="button" aria-label="소울포인트 0 SP">
+            <span class="sp-spark" aria-hidden="true">✦</span>
+            <b id="spChipNum">0</b>
+            <span class="sp-chip-unit" aria-hidden="true">SP</span>
+          </button>
           <span class="todo-count" id="todoProgress">0/3</span>
         </div>
         <ul class="todo-list" id="todoList"></ul>
@@ -458,18 +466,52 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         </div>
       </div>
 
-      <!-- The ecosystem loop, at the top of the tab: the Pi a pioneer joins with
-           gathers in one reward pool and comes back with a completion bonus to
-           whoever finishes the daily routine. The three cards are rendered by
+      <!-- 소울포인트 (SP), the app's own activity point: not Pi, and not a
+           payment of any kind. The big number is the balance, the line beside
+           it is what today added, and the three rules are printed in the order
+           app.js credits them, with the amounts painted from SP_RULES so the
+           screen can never promise a number the app does not pay. -->
+      <article class="card sp-card" id="spCard">
+        <div class="sp-head">
+          <div class="sp-head-text">
+            <h3 data-i18n="sp.title">소울포인트 (SP)</h3>
+            <p class="sp-meta"><span class="sp-today" id="spToday"></span></p>
+          </div>
+          <span class="sp-figure" id="spBalanceWrap" role="img" aria-label="보유 소울포인트 0 SP">
+            <span class="sp-spark" aria-hidden="true">✦</span>
+            <b id="spBalance">0</b>
+            <i aria-hidden="true">SP</i>
+          </span>
+        </div>
+        <ul class="sp-rules">
+          <li>
+            <span class="sp-rule-label" data-i18n="sp.ruleAttend">매일 출석</span>
+            <b class="sp-rule-amt" id="spRuleAttend">+10 SP</b>
+          </li>
+          <li>
+            <span class="sp-rule-label" data-i18n="sp.ruleRoutine">작은 루틴 1개</span>
+            <b class="sp-rule-amt" id="spRuleRoutine">+10 SP</b>
+          </li>
+          <li>
+            <span class="sp-rule-label" data-i18n="sp.rulePractice">묵주기도·명상·호흡 완료</span>
+            <b class="sp-rule-amt" id="spRulePractice">+15 SP</b>
+          </li>
+        </ul>
+        <p class="sp-note" data-i18n="sp.note">Pi가 아니라 앱 안에서만 쌓이는 활동 포인트예요. 오늘의 루틴과 기도가 그대로 SP가 됩니다.</p>
+      </article>
+
+      <!-- The ecosystem loop, at the top of the tab: joining a challenge is
+           free, and finishing it hands the pioneer a completion bonus in the
+           app's own 소울포인트 (SP) — not Pi. The three cards are rendered by
            app.js from data.js (window.SS_DATA.challenges). -->
       <article class="card challenge-card">
         <div class="challenge-head">
-          <span class="card-eyebrow" data-i18n="challenge.eyebrow">마음 챌린지 · Pi 리워드</span>
+          <span class="card-eyebrow" data-i18n="challenge.eyebrow">마음 챌린지 · 소울포인트</span>
           <span class="challenge-summary" id="challengeSummary"></span>
         </div>
-        <p class="challenge-pool" data-i18n="challenge.pool">참여 Pi는 챌린지 리워드 풀에 모여, 매일 루틴을 완주한 분들에게 보너스와 함께 돌아갑니다.</p>
+        <p class="challenge-pool" data-i18n="challenge.pool">챌린지는 무료로 참여해요. 매일 루틴을 인증해 완주하면 완주 보너스로 소울포인트(SP)가 쌓입니다.</p>
         <div class="challenge-list" id="challengeList"></div>
-        <p class="challenge-note" data-i18n="challenge.note">청구한 리워드는 앱 지갑에서 A2U로 지급될 예정이에요.</p>
+        <p class="challenge-note" data-i18n="challenge.note">완주 보너스는 Pi가 아니라 앱 안 소울포인트로만 쌓여요.</p>
       </article>
 
       <!-- Two figures, one shelf (2026-12-09): the streak and the best have
@@ -875,6 +917,26 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           </div>
         </li>
       </ol>
+
+      <!-- 소울포인트 (SP), said once where the sheet already explains the app
+           (2026-12-12): the three amounts the routine tab pays, the free
+           challenge's completion bonus, and the one thing a reader must not
+           misread — it is not Pi. It sits under the three steps on the sheet's
+           dashed hairline, a footnote to the guide rather than a fourth step,
+           and app.js paints the amounts from SP_RULES so this sheet can never
+           promise a number the app does not pay. -->
+      <div class="guide-sp" id="guideSp">
+        <p class="guide-sp-head">
+          <span class="guide-sp-mark" aria-hidden="true">✦</span>
+          <b data-i18n="sp.title">소울포인트 (SP)</b>
+        </p>
+        <ul class="guide-sp-rules">
+          <li><span data-i18n="sp.ruleAttend">매일 출석</span><b id="guideSpAttend">+10 SP</b></li>
+          <li><span data-i18n="sp.ruleRoutine">작은 루틴 1개</span><b id="guideSpRoutine">+10 SP</b></li>
+          <li><span data-i18n="sp.rulePractice">묵주기도·명상·호흡 완료</span><b id="guideSpPractice">+15 SP</b></li>
+        </ul>
+        <p class="guide-sp-note" data-i18n="sp.guideNote">무료 챌린지를 완주하면 보너스 SP도 쌓여요. Pi가 아니라 앱 안에서만 쓰는 활동 포인트예요.</p>
+      </div>
     </div>
 
     <div class="welcome-choose">

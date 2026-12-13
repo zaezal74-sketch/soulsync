@@ -11,7 +11,8 @@
 SoulSync is an AI companion that connects how you feel with how you pray. Choose
 your heart for the day and it offers a warm word, a one-minute prayer, and the
 Rosary mystery that fits — then quietly keeps the rhythm going with a streak,
-a weekly record, and small gratitude offerings in Pi.
+a weekly record, Soul Point (SP) for the small habits it keeps, and small
+gratitude offerings in Pi.
 
 ---
 
@@ -43,9 +44,10 @@ mind-care mode (mood check, one-minute breathing, meditation, mind-care coach)
 and offers a Catholic mode (verse of the day, Rosary with recorded voice,
 gratitude offering), switchable any time from the bar on Home. A first visit
 shows both as two cards over the softly dimmed home, with a ten-second,
-three-step guide underneath; the answer — or a dismissal — is remembered in
-localStorage, and the header's `Guide` pill (it reads `안내` in Korean) brings the
-same guide back.
+three-step guide underneath and, under that, a short note on **Soul Point
+(SP)** — the app's own activity point, never Pi. The answer — or a dismissal —
+is remembered in localStorage, and the header's ⓘ (spoken as `Open the guide`,
+`사용 안내` in Korean) brings the same sheet back.
 
 ### 3.1 Home — the emotional entry point
 - Six feeling chips with an immediate, non-judgmental AI response (not a daily
@@ -85,6 +87,15 @@ same guide back.
   the whole conversation.
 
 ### 3.4 Routine & Pi
+- **Soul Point (SP)** at the top of the Routine tab: the app's own activity
+  point — not Pi, and never a payment. A daily check-in pays +10, one small
+  routine +10, a prayed rosary / finished meditation / breathed minute +15, each
+  once a day, so a second tap or a reload cannot pay twice. The `✦ N SP` badge on
+  Home and the card here read the same number.
+- **Heart challenges**: 1 week · 2 weeks · 1 month, **free to join** — no wallet,
+  no payment, no server call. One routine check-in a day fills the bar, and
+  finishing pays a completion bonus in SP (+100 / +250 / +600) that stays in
+  `localStorage`.
 - Streak, best streak, last seven days with three coloured dots per day
   (prayer · rosary · verse), today's checklist, and a flow message that changes
   with behaviour — after a gap it says "start again with one minute", never
@@ -124,8 +135,9 @@ same guide back.
 | Sign in | `Pi.authenticate(["username", "payments", "wallet_address"], onIncompletePaymentFound)` → username is shown as `@handle`; `wallet_address` is the consent Pi needs before it will reveal the pioneer's wallet to an app-to-user payout |
 | Offering | `Pi.createPayment({ amount, memo, metadata }, callbacks)` with `onReadyForServerApproval` → `POST /api/pi/approve`, `onReadyForServerCompletion` → `POST /api/pi/complete` |
 | Cancellation / errors | `onCancel` and `onError` are surfaced in the UI; nothing is recorded as paid |
-| Heart challenges | A 1-week (0.1 π → 0.11), 2-week (0.3 π → 0.35) or 1-month (0.5 π → 0.6) challenge entry is a normal Pi payment with `metadata.kind: "challenge"`; one routine check-in per day fills the bar |
-| Reward claim | A finished challenge records `리워드 청구 완료 · A2U 지급 대기` and posts the claim to `POST /api/pi/reward`. The A2U transfer itself is sent by the app wallet (`PI_WALLET_SEED`); the card only says paid when a transfer actually went out |
+| Heart challenges | Free to join — no wallet and no payment. One routine check-in per day fills the bar; finishing pays a completion bonus in the app's own Soul Point (SP), not Pi |
+| Soul Point (SP) | A tally of the prayer and routine already kept inside the app — check-in +10, one routine +10, a rosary / meditation / breathing +15, each once a day. Kept in `localStorage` and never converted to or paid in Pi |
+| Test-Pi transfer test | In Pi Browser on Testnet, one tap sends 0.01 Test-Pi from the app wallet to the pioneer's own wallet (A2U, signed with `PI_WALLET_SEED`); one per person per day, and the card is hidden on Mainnet |
 | Outside Pi | Demo mode with identical UI flow; every result is labelled `mode: "demo"` and the screen says no real payment occurs |
 
 The approval server is intentionally **not** shipped in this prototype; the
@@ -163,12 +175,15 @@ endpoints and a minimal Node/Express reference implementation are documented in
   padding for notched devices; `prefers-reduced-motion` respected.
 - Accessibility: semantic landmarks, `aria-pressed` toggles, keyboard-operable
   checklist items, visible focus rings, `aria-live` status regions.
-- Local smoke test: 106 checks (engine maths, rendering, mood → mystery mapping,
+- Local smoke test: 115 checks (engine maths, rendering, mood → mystery mapping,
   decade recording, KR/EN, coach — including the family theme and chip — Pi demo,
   1-minute prayer, the selected mood chip's emphasis, the top chip row's order
   and wrapping, the two modes, the first-visit welcome and its guide, the three
-  heart challenges — render, join, daily check-in, no double count, finish,
-  reward claim, A2U pending, KR/EN, reload — persistence, reset).
+  heart challenges — render, free join, daily check-in, no double count, finish,
+  SP completion bonus, KR/EN, reload — persistence, reset).
+- `tests/soulpoint.test.js`: 20 checks for Soul Point (the three rules, one
+  payment a day, the day rolling over, "not Pi", the five languages, and the ⓘ
+  sheet's own paragraph).
 
 ---
 

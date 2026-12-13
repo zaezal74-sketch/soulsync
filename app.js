@@ -95,7 +95,7 @@
       routine: {},
       coach: [],
       // One record per challenge id: { status, startedOn, checkedDays[],
-      // amount, reward, paymentId, txid, mode, claimedAt, payout }.
+      // days, sp, mode, claimedAt }.
       challenges: {},
       pi: { connected: false, username: null, uid: null, offerings: [], mine: 0, rewards: null },
       settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true, mindSound: true },
@@ -107,6 +107,13 @@
       // 1 '호숫가의 물결 처럼', 2 '고요한 물', 3 'Dawn in the clearing'.
       // Its own choice, saved like the switch.
       bgmTrack: 0,
+      // 소울포인트 (SP): the app's own activity point, never Pi. `balance` is
+      // the running total, `todayEarned` the day's slice (kept with the day it
+      // belongs to, so a save opened tomorrow starts the day at zero), and
+      // `earned` remembers which act already paid today — one key per act per
+      // day, which is what stops a second tick from paying twice. `history` is
+      // the short ledger the card can read back.
+      sp: { balance: 0, todayEarned: 0, todayDate: null, earned: {}, history: [] },
       // The rosary opens on the mystery the Church gives this weekday, until
       // today's heart (or a tap on a tab) chooses another.
       rosary: { mystery: D.mysteryForDay(new Date()) },
@@ -163,8 +170,11 @@
       merged.pi.offerings = merged.pi.offerings.filter(function (o) {
         return o && o.mode === "pi" && o.amount > 0;
       });
-      // Challenge records from an older save: drop anything that is not a
-      // usable record, and never let a broken day list break the progress bar.
+      // A challenge record from the Pi-reward era (a stake paid, an A2U claim
+      // pending) is converted rather than kept as money: joining is free now,
+      // the same daily check-ins still stand, and the completion bonus is SP.
+      // The Pi payment fields go, so nothing on screen can promise a payout
+      // that will never be sent.
       merged.challenges = (saved.challenges && typeof saved.challenges === "object") ? saved.challenges : {};
       Object.keys(merged.challenges).forEach(function (id) {
         var rec = merged.challenges[id];
@@ -174,9 +184,13 @@
           return typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k);
         });
         if (rec.status !== "active" && rec.status !== "claimed") rec.status = "active";
-        // A challenge joined in the old demo path was never paid for: it cannot
-        // claim a reward, so it goes rather than sit there as a fake entry.
-        if (rec.mode !== "pi") { delete merged.challenges[id]; return; }
+        rec.mode = "sp";
+        delete rec.amount;
+        delete rec.reward;
+        delete rec.paymentId;
+        delete rec.txid;
+        delete rec.payout;
+        delete rec.payoutTxid;
       });
       if (D.langs.indexOf(merged.lang) === -1) merged.lang = "ko";
       if (merged.mode !== "mind" && merged.mode !== "catholic") merged.mode = base.mode;
@@ -196,6 +210,28 @@
         if (att.total >= m && att.badges.indexOf(m) === -1) att.badges.push(m);
       });
       att.badges.sort(function (a, b) { return a - b; });
+      // Soul Point arrived after the first saves, so an older record simply has
+      // none: it starts at zero instead of breaking the badge. Every field is
+      // checked, because this is a number the reader watches.
+      merged.sp = Object.assign({}, base.sp, (saved.sp && typeof saved.sp === "object") ? saved.sp : {});
+      merged.sp.balance = Math.max(0, Math.floor(Number(merged.sp.balance) || 0));
+      merged.sp.todayEarned = Math.max(0, Math.floor(Number(merged.sp.todayEarned) || 0));
+      if (typeof merged.sp.todayDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(merged.sp.todayDate)) merged.sp.todayDate = null;
+      merged.sp.earned = (merged.sp.earned && typeof merged.sp.earned === "object") ? merged.sp.earned : {};
+      Object.keys(merged.sp.earned).forEach(function (day) {
+        var row = merged.sp.earned[day];
+        if (!row || typeof row !== "object") { delete merged.sp.earned[day]; return; }
+        Object.keys(row).forEach(function (k) {
+          var v = Math.floor(Number(row[k]) || 0);
+          if (v > 0) row[k] = v; else delete row[k];
+        });
+      });
+      merged.sp.history = (Array.isArray(merged.sp.history) ? merged.sp.history : []).filter(function (h) {
+        return h && typeof h === "object" && Number(h.amount) > 0;
+      }).slice(0, 300);
+      // The day's slice belongs to its day. Opened on a new day, the balance
+      // stays and only the day's own number starts over.
+      if (merged.sp.todayDate !== dateKey(new Date())) merged.sp.todayEarned = 0;
       // Voice choices: keep an older save working, and never let a stale value
       // through to the speech profile.
       if (merged.settings.voiceGender !== "female" && merged.settings.voiceGender !== "male") {
@@ -275,6 +311,9 @@
       "coachSend", "streakValue", "streakUnit", "bestValue", "bestUnit", "weekGrid",
       "challengeSummary", "challengeList", "routineFeedback", "routineTodayLink",
       "routineTodayText", "routineTodayDone", "routineTodayDoneText", "homeTodoCard", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn", "piHint", "piRow",
+      "homeSpChip", "spChipNum", "spBalance", "spBalanceWrap", "spToday",
+      "spRuleAttend", "spRuleRoutine", "spRulePractice",
+      "guideSpAttend", "guideSpRoutine", "guideSpPractice",
       "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel", "tabPi", "tabPiLabel",
       "piLoginOverlay", "piLoginCard", "piLoginClose", "piLoginBtn", "piLoginDemoNote",
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentToggle",
@@ -492,6 +531,11 @@
     day[key] = true;
     refreshBest();
     save();
+    // A finished act is what the routine itself is worth, and a prayed decade,
+    // a breathed minute or a finished sit carries the practice bonus on top.
+    // Both are credited once a day under their own key.
+    spAward("routine:" + key, SP_RULES.routine);
+    if (SP_PRACTICE_KEYS.indexOf(key) !== -1) spAward("practice:" + key, SP_RULES.practice);
     renderHeader();
     renderHome();
     renderRoutine();
@@ -505,6 +549,9 @@
     var k = todayKey();
     var day = state.routine[k] || (state.routine[k] = {});
     day[key] = !day[key];
+    // Ticking a row is worth the routine's own SP, once: unticking never takes
+    // SP back, and ticking it again the same day cannot pay twice.
+    if (day[key]) spAward("routine:" + key, SP_RULES.routine);
     refreshBest();
     save();
     renderHeader();
@@ -513,6 +560,96 @@
     flashTodo(key, !!day[key]);
     var card = key === "word" ? el.verseCheckBtn : key === "mindLine" ? el.mindLineCheckBtn : null;
     if (card) flash(card, day[key] ? "is-just-on" : "is-just-off", 640);
+  }
+
+  /* ----------------------------------------------------------- soul points */
+  /* 소울포인트 (SP) is the app's own activity point: it gathers from what is
+     already done inside the app — the day's check-in, a small routine, a
+     prayed decade or a finished sit — and it is never Pi. The three amounts
+     below are the only source of SP, and every credit is filed under a stable
+     key for its day, so a second tick of the same row, a reload, or a decade
+     prayed twice cannot pay twice. */
+  var SP_RULES = { attend: 10, routine: 10, practice: 15 };
+  // A routine key that is also one of the three practice acts carries the
+  // practice bonus on top of its own row: the rosary's decade, the minute's
+  // breath, the finished meditation. Marking a word read or the one-minute
+  // prayer is only its row.
+  var SP_PRACTICE_KEYS = ["rosary", "breath", "meditation"];
+
+  /* The day's ledger of what has already paid. The day rolls over here, on
+     first use: the balance stays and the day's own number starts again. */
+  function spToday() {
+    var sp = state.sp;
+    var today = todayKey();
+    if (!sp.earned || typeof sp.earned !== "object") sp.earned = {};
+    if (!Array.isArray(sp.history)) sp.history = [];
+    if (sp.todayDate !== today) {
+      sp.todayDate = today;
+      sp.todayEarned = 0;
+    }
+    var row = sp.earned[today];
+    if (!row || typeof row !== "object") row = sp.earned[today] = {};
+    return row;
+  }
+
+  /* Old day ledgers are only there to stop a second credit; forty days is
+     plenty, and the file stays small for someone who keeps the app for years. */
+  function spPrune() {
+    var days = Object.keys(state.sp.earned).sort();
+    while (days.length > 40) delete state.sp.earned[days.shift()];
+    if (state.sp.history.length > 300) state.sp.history.length = 300;
+  }
+
+  /* Credit `amount` under `key`, once a day. Returns what was added (0 when
+     the act had already paid), so the caller can stay quiet about a repeat. */
+  function spAward(key, amount) {
+    var n = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!key || !n) return 0;
+    var row = spToday();
+    if (row[key]) return 0;
+    row[key] = n;
+    state.sp.balance = Math.max(0, Math.floor(Number(state.sp.balance) || 0)) + n;
+    state.sp.todayEarned = Math.max(0, Math.floor(Number(state.sp.todayEarned) || 0)) + n;
+    state.sp.history.unshift({
+      date: state.sp.todayDate,
+      key: key,
+      amount: n,
+      at: new Date().toISOString()
+    });
+    spPrune();
+    save();
+    renderSp();
+    return n;
+  }
+
+  /* The home badge and the routine tab's card are two views of one number, so
+     they are painted together whenever the balance or the day moves. */
+  function renderSp() {
+    var sp = state.sp;
+    spToday();
+    var balance = Math.max(0, Math.floor(Number(sp.balance) || 0));
+    var today = Math.max(0, Math.floor(Number(sp.todayEarned) || 0));
+    if (el.spChipNum) el.spChipNum.textContent = String(balance);
+    if (el.homeSpChip) {
+      el.homeSpChip.setAttribute("aria-label", t("sp.homeAria", { n: balance }));
+      el.homeSpChip.setAttribute("title", t("sp.balanceAria", { n: balance }));
+    }
+    if (el.spBalance) el.spBalance.textContent = String(balance);
+    if (el.spBalanceWrap) el.spBalanceWrap.setAttribute("aria-label", t("sp.balanceAria", { n: balance }));
+    if (el.spToday) {
+      el.spToday.textContent = today > 0 ? t("sp.today", { n: today }) : t("sp.todayNone");
+      el.spToday.classList.toggle("is-zero", today <= 0);
+    }
+    // The routine tab's three rules and the ⓘ guide sheet's three chips are
+    // the same three amounts, so both are painted from SP_RULES here.
+    [[el.spRuleAttend, SP_RULES.attend],
+      [el.spRuleRoutine, SP_RULES.routine],
+      [el.spRulePractice, SP_RULES.practice],
+      [el.guideSpAttend, SP_RULES.attend],
+      [el.guideSpRoutine, SP_RULES.routine],
+      [el.guideSpPractice, SP_RULES.practice]].forEach(function (pair) {
+        if (pair[0]) pair[0].textContent = t("sp.ruleAmount", { n: pair[1] });
+      });
   }
 
   /* -------------------------------------------------------- daily attendance */
@@ -559,6 +696,8 @@
     a.streak = a.lastDate === yesterday ? (Number(a.streak) || 0) + 1 : 1;
     a.total = (Number(a.total) || 0) + 1;
     a.lastDate = today;
+    // The day's bead is also the day's first SP: one check-in, ten points.
+    spAward("attend", SP_RULES.attend);
     var unlocked = [];
     ATTEND_MILESTONES.forEach(function (m) {
       if (a.total >= m && a.badges.indexOf(m) === -1) {
@@ -3094,6 +3233,9 @@
     if (el.bestUnit) el.bestUnit.textContent = t(state.best === 1 ? "routine.dayUnitOne" : "routine.dayUnit");
 
     renderChallenges();
+    // The day's SP and the balance belong to this tab's card as much as to the
+    // home badge, so both are painted with the tab's own numbers.
+    renderSp();
 
     // last 7 days
     el.weekGrid.innerHTML = "";
@@ -3148,15 +3290,10 @@
   }
 
   /* --------------------------------------------------------------- CHALLENGE */
-  /* The 1-week / 2-week / 1-month heart challenges. A challenge is joined with
-     a real Pi payment (the same approve/complete pair the gratitude offering
-     uses), then one routine check-in per day fills its bar. Finishing lets the
-     pioneer claim the stake back with its bonus; the claim is recorded here and
-     handed to the server so an A2U transfer can follow once the app wallet is
-     wired (PI_WALLET_SEED). Nothing in this file sends coins. */
-
-  // Payments still in the Pi sheet, per challenge, so a card can say so.
-  var joining = {};
+  /* The 1-week / 2-week / 1-month heart challenges. Joining is free — nothing
+     is paid in and nothing is paid out in Pi — and one routine check-in per day
+     fills its bar. Finishing hands the pioneer the completion bonus in the
+     app's own 소울포인트 (SP), credited by spAward() once per round. */
 
   function challengeById(id) {
     var list = D.challenges || [];
@@ -3174,38 +3311,25 @@
     return challengeDays(rec).length >= def.days;
   }
 
-  /* Pi amounts carry at most two decimals (0.1 stake, 0.11 reward). One
-     decimal would round 0.35 up to 0.4 and 0.11 down to 0.1, so the trailing
-     zero is trimmed instead: 0.6, not 0.60. */
-  function amountText(n) {
-    var v = Number(n);
-    if (!isFinite(v)) v = 0;
-    v = Math.round(v * 100) / 100;
-    return v % 1 === 0 ? String(v) : v.toFixed(2).replace(/0$/, "");
+  function spText(n) {
+    var v = Math.max(0, Math.floor(Number(n) || 0));
+    return v.toLocaleString(locale());
   }
 
-  function rewardText(n) {
-    return amountText(n);
-  }
-
-  function piText(n) {
-    return amountText(n || 0);
-  }
-
-  // How many challenges have been finished, and how much reward is waiting to
-  // be paid out (claimed but not yet sent).
+  // How many challenges have been finished, and how much completion bonus has
+  // already been added to the reader's SP.
   function challengeTotals() {
     var finished = 0;
-    var pending = 0;
+    var sp = 0;
     (D.challenges || []).forEach(function (def) {
       var rec = state.challenges[def.id];
       if (!rec) return;
       if (challengeDone(rec, def)) finished += 1;
-      if (rec.status === "claimed" && rec.payout !== "paid") {
-        pending += Number(rec.reward !== undefined ? rec.reward : def.reward) || 0;
+      if (rec.status === "claimed") {
+        sp += Math.max(0, Math.floor(Number(rec.bonus !== undefined ? rec.bonus : def.sp) || 0));
       }
     });
-    return { finished: finished, pending: pending };
+    return { finished: finished, sp: sp };
   }
 
   function challengeCard(def) {
@@ -3216,7 +3340,7 @@
     var phase = !rec ? "idle" : (rec.status === "claimed" ? "claimed" : (complete ? "ready" : "active"));
     var checkedToday = days.indexOf(todayKey()) !== -1;
     var pct = Math.round((progress / def.days) * 100);
-    var paying = !!joining[def.id];
+    var bonus = Math.max(0, Math.floor(Number(rec && rec.bonus !== undefined ? rec.bonus : def.sp) || 0));
 
     var card = document.createElement("div");
     card.className = "chal is-" + phase;
@@ -3226,7 +3350,7 @@
     var flagKey = "challenge.flag.active";
     if (phase === "ready") flagKey = "challenge.flag.ready";
     else if (phase === "claimed") flagKey = "challenge.flag.claimed";
-    var flag = phase === "idle" ? "+" + def.bonus + "%" : t(flagKey);
+    var flag = phase === "idle" ? "+" + spText(def.sp) + " SP" : t(flagKey);
 
     card.innerHTML =
       '<div class="chal-top">' +
@@ -3243,9 +3367,7 @@
       "</div>" +
       '<div class="chal-meta">' +
         '<span class="chal-progress">' + escapeHtml(t("challenge.progress", { done: progress, days: def.days })) + "</span>" +
-        '<span class="chal-pi">' + escapeHtml(t("challenge.reward", {
-          cost: piText(def.cost), reward: rewardText(def.reward), bonus: def.bonus
-        })) + "</span>" +
+        '<span class="chal-sp">' + escapeHtml(t("challenge.reward", { sp: spText(def.sp) })) + "</span>" +
       "</div>";
 
     var foot = document.createElement("div");
@@ -3253,8 +3375,8 @@
 
     if (phase === "claimed") {
       var note = document.createElement("p");
-      note.className = "chal-note" + (rec.payout === "paid" ? " is-paid" : " is-pending");
-      note.textContent = rec.payout === "paid" ? t("challenge.paid") : t("challenge.claimed");
+      note.className = "chal-note is-paid";
+      note.textContent = t("challenge.claimed", { n: spText(bonus) });
       foot.appendChild(note);
       var again = document.createElement("button");
       again.type = "button";
@@ -3267,9 +3389,7 @@
       claim.type = "button";
       claim.className = "btn btn-gold btn-sm chal-btn";
       claim.setAttribute("data-act", "claim");
-      claim.textContent = t("challenge.claim", {
-        n: rewardText(rec && rec.reward !== undefined ? rec.reward : def.reward)
-      });
+      claim.textContent = t("challenge.claim", { n: spText(bonus) });
       foot.appendChild(claim);
     } else if (phase === "active") {
       var check = document.createElement("button");
@@ -3283,8 +3403,7 @@
       join.type = "button";
       join.className = "btn btn-gold btn-sm chal-btn";
       join.setAttribute("data-act", "join");
-      join.disabled = paying;
-      join.textContent = paying ? t("challenge.joining") : t("challenge.join", { n: piText(def.cost) });
+      join.textContent = t("challenge.join");
       foot.appendChild(join);
     }
 
@@ -3302,71 +3421,36 @@
     var joined = Object.keys(state.challenges).length > 0;
     if (!joined) {
       el.challengeSummary.textContent = t("challenge.summaryNone");
-    } else if (totals.pending > 0) {
-      el.challengeSummary.textContent = t("challenge.summary", { done: totals.finished, pi: piText(totals.pending) });
+    } else if (totals.sp > 0) {
+      el.challengeSummary.textContent = t("challenge.summary", { done: totals.finished, sp: spText(totals.sp) });
     } else {
       el.challengeSummary.textContent = t("challenge.summaryDone", { done: totals.finished });
     }
   }
 
+  /* Joining asks for nothing: no wallet, no payment, no server. The record it
+     writes is the same shape the bar has always read. */
   function joinChallenge(id) {
     var def = challengeById(id);
-    if (!def || joining[id]) return;
-    // An entry is a real Pi payment: without a wallet there is nothing to join
-    // with, and no local record may stand in for the money.
-    if (!state.pi.connected || window.SS_PI.mode !== "pi") {
-      toast(t("pi.walletPrompt"));
-      if (window.SS_PI.mode === "pi" && !piLogin.open) openPiLogin();
-      return;
-    }
+    if (!def) return false;
     var previous = state.challenges[id] || null;
-    joining[id] = true;
+    state.challenges[id] = {
+      id: id,
+      status: "active",
+      round: previous && previous.round ? previous.round + 1 : 1,
+      startedOn: todayKey(),
+      joinedAt: new Date().toISOString(),
+      checkedDays: [],
+      days: def.days,
+      sp: def.sp,
+      mode: "sp",
+      claimedAt: null
+    };
+    save();
     renderChallenges();
-    window.SS_PI.pay({
-      amount: def.cost,
-      memo: L(def.name),
-      prefix: "SoulSync heart challenge",
-      kind: "challenge",
-      metadata: { challengeId: id, days: def.days, reward: def.reward }
-    }).then(function (res) {
-      delete joining[id];
-      state.challenges[id] = {
-        id: id,
-        status: "active",
-        round: previous && previous.round ? previous.round + 1 : 1,
-        startedOn: todayKey(),
-        startedAt: new Date().toISOString(),
-        checkedDays: [],
-        days: def.days,
-        amount: def.cost,
-        reward: def.reward,
-        paymentId: res.identifier || null,
-        txid: res.txid || null,
-        mode: res.mode,
-        claimedAt: null,
-        payout: null
-      };
-      save();
-      renderChallenges();
-      renderPi();
-      chime("finish");
-      toast(t("challenge.joined", { name: L(def.name), days: def.days }));
-    }).catch(function (err) {
-      delete joining[id];
-      renderChallenges();
-      renderPi();
-      var code = err && (err.code || String(err.message || ""));
-      if (code.indexOf("wallet_required") === 0) {
-        toast(t("pi.walletPrompt"));
-        if (window.SS_PI.mode === "pi" && !piLogin.open) openPiLogin();
-        return;
-      }
-      var serverDown = code.indexOf("backend_unavailable") === 0 || code.indexOf("backend_missing") === 0;
-      var cancelled = code.indexOf("cancelled") === 0 || code.indexOf("auth_cancelled") === 0;
-      toast(cancelled ? t("challenge.joinCancelled")
-        : code.indexOf("auth_") === 0 ? t("pi.authFailed")
-          : (serverDown ? t("pi.backendMissing") : t("challenge.joinFailed")));
-    });
+    buzz(8);
+    toast(t("challenge.joined", { name: L(def.name), days: def.days }));
+    return true;
   }
 
   /** One check-in per day. `dayOverride` exists for the tests, which cannot
@@ -3403,42 +3487,32 @@
     var rec = state.challenges[id];
     if (!def || !rec || rec.status === "claimed") return false;
     if (!challengeDone(rec, def)) return false;
+    var bonus = Math.max(0, Math.floor(Number(rec.sp !== undefined ? rec.sp : def.sp) || 0));
     rec.status = "claimed";
     rec.claimedAt = new Date().toISOString();
-    rec.payout = "pending";
+    rec.bonus = bonus;
+    // The bonus is credited here, in the app's own SP, under the round's key:
+    // claiming the same round twice cannot add it twice.
+    var gained = spAward("challenge:" + id + ":" + (rec.round || 1), bonus);
     save();
     renderChallenges();
     chime("finish");
-    toast(t("challenge.claimToast", {
-      n: rewardText(rec.reward !== undefined ? rec.reward : def.reward)
-    }));
-    // Hand the claim to the server. It signs and sends the A2U transfer from
-    // the app wallet and answers paid: true only once Pi accepted the txid;
-    // until then the card keeps saying "지급 대기" rather than pretending the
-    // coins moved.
-    if (window.SS_PI && typeof window.SS_PI.requestReward === "function") {
-      window.SS_PI.requestReward({
-        challengeId: id,
-        amount: rec.reward !== undefined ? rec.reward : def.reward,
-        days: def.days,
-        paymentId: rec.paymentId || null,
-        username: state.pi.username || null
-      }).then(function (res) {
-        if (res && res.paid) {
-          rec.payout = "paid";
-          rec.paidAt = new Date().toISOString();
-          rec.payoutTxid = res.txid || null;
-          save();
-          renderChallenges();
-        }
-      }, function () { /* the claim stays pending; it is kept locally */ });
-    }
+    toast(t("challenge.claimToast", { n: spText(gained || bonus), balance: spText(state.sp.balance) }));
     return true;
   }
 
   /* -------------------------------------------------------------------- PI */
   var piAmount = 1;
   var AMOUNTS = [0.1, 1, 3.14];
+
+  /* Pi amounts carry at most two decimals (1, 3.14, 0.1). One decimal would
+     round 3.14 down, so the trailing zero is trimmed instead: 0.6, not 0.60. */
+  function piText(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    v = Math.round(v * 100) / 100;
+    return v % 1 === 0 ? String(v) : v.toFixed(2).replace(/0$/, "");
+  }
 
   function solidarityBase() {
     return 12847 + (dayOfYear(new Date()) * 37) % 613;
@@ -4174,6 +4248,9 @@
     renderMeditation();
     renderCoach();
     renderRoutine();
+    // The home badge is painted after the routine card, so the two always
+    // agree about the balance they show.
+    renderSp();
     // The Pi card and the header pill both speak in labels (데모 모드, 계정 이름),
     // so they are drawn again with the rest when the language or the mode moves.
     renderPi();
@@ -4392,6 +4469,17 @@
       toggleRoutine("mindLine");
       buzz(6);
     });
+
+    // The home badge is a door, not just a number: it opens the tab that holds
+    // the SP card and the rules behind the number.
+    if (el.homeSpChip) {
+      el.homeSpChip.addEventListener("click", function () {
+        switchTab("routine");
+        if (el.spBalanceWrap && el.spBalanceWrap.scrollIntoView) {
+          try { el.spBalanceWrap.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) { /* older browsers */ }
+        }
+      });
+    }
 
     el.startPrayerBtn.addEventListener("click", openMinute);
     el.homeMinuteLink.addEventListener("click", openMinute);
@@ -4788,9 +4876,18 @@
     // The heart's word for a given day and mode, so a check can move the date
     // without moving the clock.
     moodWordFor: moodWordFor,
-    // The challenge loop: records, the join payment, the daily check-in and
-    // the reward claim.
+    // The challenge loop: records, the free join, the daily check-in and the
+    // SP completion bonus.
     challenges: function () { return state.challenges; },
+    // 소울포인트 (SP): the balance, the day's slice, and the rules that credit
+    // it, so a check can follow a tick all the way to the number on screen.
+    sp: function () { return state.sp; },
+    spRules: function () { return { attend: SP_RULES.attend, routine: SP_RULES.routine, practice: SP_RULES.practice }; },
+    spAward: spAward,
+    spToday: spToday,
+    renderSp: renderSp,
+    recordRoutine: recordRoutine,
+    toggleRoutine: toggleRoutine,
     // The daily attendance bead: the record, the decade it sits in, and the
     // day's card, so a check can move the day without moving the clock.
     attendance: function () { return state.attendance; },

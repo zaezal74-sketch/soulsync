@@ -1003,6 +1003,27 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .todo-count { font-size: 12px; font-weight: 800; color: var(--violet); }
 .legend { font-size: 11.5px; color: var(--muted); font-weight: 600; }
 
+/* -------------------------------------------------- soul points (SP) badge
+   One quiet number on the home plate, beside the day's ticks: the app's own
+   point, in the gold of the eyebrow it sits under, small enough that the
+   routine list still leads. `margin-left: auto` keeps it and the count on the
+   right while the title keeps the left. */
+.sp-chip {
+  display: inline-flex; align-items: baseline; gap: 3px;
+  margin-left: auto;
+  padding: 3px 9px 4px;
+  border: 1px solid rgba(173, 132, 56, .26);
+  border-radius: 999px;
+  background: var(--badge-face);
+  font-size: 11.5px; font-weight: 800; color: #7a5a17;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sp-chip b { font-size: 12.5px; font-weight: 800; }
+.sp-chip-unit { font-size: 10px; font-weight: 800; letter-spacing: .05em; opacity: .72; }
+.sp-chip .sp-spark { font-size: 10.5px; }
+.sp-chip:active { transform: scale(.97); }
+
 .todo-list { margin-top: 6px; }
 .todo-item {
   display: flex; align-items: center; gap: 11px;
@@ -1772,6 +1793,54 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .day-dots i.on.rosary { background: var(--gold); }
 .day-dots i.on.word { background: var(--sage); }
 
+/* --------------------------------------------------------- soul point card
+   The routine tab's own card for 소울포인트 (SP): the balance at the top right,
+   the day's gain under the name, and the three rules as a small ledger on
+   hairlines. Gold is the point's colour throughout — the same satin the
+   challenge cards use for what a finished run earns. */
+.sp-card {
+  background: radial-gradient(120% 90% at 100% 0%, rgba(214, 176, 106, .20), transparent 62%),
+    var(--card-face);
+}
+.sp-card::after { box-shadow: inset 0 0 0 1px var(--message-ring); }
+.sp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sp-head-text { min-width: 0; }
+.sp-head-text h3 {
+  font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--ink);
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.sp-meta { margin-top: 3px; }
+.sp-today { font-size: 12px; font-weight: 700; color: var(--muted); }
+.sp-today.is-zero { opacity: .78; }
+.sp-figure {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  flex: none; padding-top: 1px;
+  color: #7a5a17; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sp-figure .sp-spark { font-size: 15px; color: var(--gold); }
+.sp-figure b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.sp-figure i { font-size: 11px; font-style: normal; font-weight: 800; letter-spacing: .06em; opacity: .75; }
+.sp-rules {
+  margin-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.sp-rules li {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 7px 0 6px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 12.5px; color: var(--ink-2);
+}
+.sp-rule-label { word-break: keep-all; overflow-wrap: break-word; }
+.sp-rule-amt {
+  color: #7a5a17; font-weight: 800; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sp-note {
+  margin-top: 10px; font-size: 12px; line-height: 1.55; color: var(--muted);
+  word-break: keep-all; overflow-wrap: break-word;
+}
+
 /* -------------------------------------------------------------- challenges
    Three lengths of the same daily promise, one under the other. Each card is
    a small plate: the emoji and name, the bar, then the one action it allows
@@ -1866,7 +1935,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   font-variant-numeric: tabular-nums;
 }
 .chal-progress { white-space: nowrap; }
-.chal-pi { color: #7a5a17; font-weight: 800; white-space: nowrap; }
+.chal-sp { color: #7a5a17; font-weight: 800; white-space: nowrap; }
 .chal-foot { margin-top: 9px; display: grid; }
 .chal-btn {
   width: 100%; min-height: 44px; padding: 0 12px;
@@ -1878,7 +1947,6 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   font-size: 12.5px; font-weight: 700; line-height: 1.5;
   word-break: keep-all; overflow-wrap: break-word;
 }
-.chal-note.is-pending { color: #7a5a17; }
 .chal-note.is-paid { color: var(--sage); }
 .chal-again { margin-top: 6px; font-size: 13px; }
 .challenge-note {
@@ -3207,6 +3275,76 @@ body.login-open { overflow: hidden; }
   /* Japanese and Chinese set a closing 。 at the end of a phrase; without
      this the guide's first line ended in a space and the 。 fell alone onto
      the next line. */
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+/* ---- 소울포인트 (SP), the guide's footnote (2026-12-12) ---- */
+/* What the reader earns for the three steps belongs under them, not beside
+   them: the block is closed with the sheet's own dashed hairline and set a
+   step smaller than the steps above, so it reads as a note to the guide rather
+   than as a fourth instruction. The three rules are printed the way the
+   routine tab's card prints them — the act on the left, its amount in gold on
+   the right — so a reader who has seen the card recognises the same three
+   numbers here. The last line carries the two things that must not be misread:
+   a finished free challenge adds a bonus, and none of it is Pi. */
+.guide-sp {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+.guide-sp-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.guide-sp-mark {
+  font-size: 11.5px;
+  line-height: 1;
+  color: #b0832c;
+}
+.guide-sp-rules {
+  display: grid;
+  gap: 1px;
+  margin-top: 5px;
+  padding: 0;
+  list-style: none;
+}
+.guide-sp-rules li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #3b3357;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+.guide-sp-rules li > span { min-width: 0; }
+.guide-sp-rules b {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #7a5a17;
+  font-variant-numeric: tabular-nums;
+}
+.guide-sp-note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
   line-break: strict;
   text-wrap: pretty;
 }

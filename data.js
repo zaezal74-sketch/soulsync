@@ -453,47 +453,59 @@
     "pi.solidTitleMind": { ko: "글로벌 마음 돌봄", en: "Global Mind Care", zh: "全球心灵照护", vi: "Chăm sóc tâm trí toàn cầu", ja: "グローバル・マインドケア" },
     "pi.solidDescMind": { ko: "오늘 함께 마음을 돌본 파이오니어", en: "Pioneers caring for their minds today", zh: "今天一起照护心灵的先锋", vi: "Các pioneer cùng chăm sóc tâm trí hôm nay", ja: "今日一緒に心をケアしたパイオニア" },
 
-    /* The three heart challenges. The loop they describe is the point: the Pi
-       a pioneer joins with gathers in one reward pool, and every pioneer who
-       finishes their daily routine gets their stake back with a completion
-       bonus on top. The percentages are the whole story, so they live in the
-       card's flag rather than in a paragraph. */
-    "challenge.eyebrow": { ko: "마음 챌린지 · Pi 리워드", en: "Heart challenge · Pi reward", zh: "心灵挑战 · Pi 奖励", vi: "Thử thách tâm hồn · Thưởng Pi", ja: "心のチャレンジ・Piリワード" },
+    /* The three heart challenges. The loop they describe is the point: joining
+       is free, and every pioneer who finishes the daily routine through to the
+       end is handed a completion bonus in the app's own Soul Point (SP) — never
+       Pi. The bonus is the whole story, so it lives in the card's flag rather
+       than in a paragraph. */
+    "challenge.eyebrow": { ko: "마음 챌린지 · 소울포인트", en: "Heart challenge · Soul Point", zh: "心灵挑战 · 灵魂积分", vi: "Thử thách tâm hồn · Điểm Tâm Hồn", ja: "心のチャレンジ・ソウルポイント" },
     "challenge.pool": {
-      ko: "참여 Pi는 챌린지 리워드 풀에 모여, 매일 루틴을 완주한 분들에게 보너스와 함께 돌아갑니다.",
-      en: "Joining Pi gathers into the Challenge Reward Pool and comes back — your stake plus a completion bonus — to everyone who finishes their daily routine.", zh: "参与的 Pi 会汇入挑战奖励池，带着完成奖金回到每天坚持完成习惯的人身边。", vi: "Pi tham gia được gom vào quỹ thưởng thử thách và quay lại — cùng tiền thưởng hoàn thành — cho những ai hoàn thành thói quen mỗi ngày.", ja: "参加したPiはチャレンジ・リワードプールに集まり、毎日の習慣をやり遂げた人へボーナスとともに戻ります。"
+      ko: "챌린지는 무료로 참여해요. 매일 루틴을 인증해 완주하면 완주 보너스로 소울포인트(SP)가 쌓입니다.",
+      en: "Joining is free. Check in a small routine every day and finish the run, and the completion bonus gathers as Soul Point (SP).", zh: "挑战可以免费参加。每天为习惯打卡，坚持到完成，完成奖金就会化为灵魂积分（SP）。", vi: "Tham gia miễn phí. Điểm danh thói quen mỗi ngày và hoàn thành trọn vẹn, phần thưởng hoàn thành sẽ thành Điểm Tâm Hồn (SP).", ja: "チャレンジは無料で参加できます。毎日習慣をチェックインして完走すると、完走ボーナスがソウルポイント（SP）として貯まります。"
     },
     "challenge.note": {
-      ko: "청구한 리워드는 앱 지갑에서 A2U로 바로 지급돼요.",
-      en: "A claimed reward is paid to your Pi wallet via A2U.", zh: "领取的奖励会通过 A2U 直接发放到你的 Pi 钱包。", vi: "Phần thưởng đã nhận được trả thẳng vào ví Pi qua A2U.", ja: "受け取ったリワードはアプリウォレットからA2Uで支払われます。"
+      ko: "완주 보너스는 Pi가 아니라 앱 안 소울포인트로만 쌓여요.",
+      en: "The completion bonus gathers as Soul Point inside the app — never as Pi.", zh: "完成奖金只以应用内的灵魂积分累积，不涉及 Pi。", vi: "Phần thưởng hoàn thành chỉ tích lũy bằng Điểm Tâm Hồn trong ứng dụng, không phải Pi.", ja: "完走ボーナスはPiではなく、アプリ内のソウルポイントとしてだけ貯まります。"
     },
-    "challenge.summary": { ko: "완주 {done}회 · 지급 대기 {pi} Pi", en: "{done} finished · {pi} Pi pending", zh: "完成 {done}次 · 待发放 {pi} Pi", vi: "Hoàn thành {done} lần · Chờ trả {pi} Pi", ja: "完走 {done}回・支払い待ち {pi} Pi" },
+    "challenge.summary": { ko: "완주 {done}회 · 적립 {sp} SP", en: "{done} finished · {sp} SP earned", zh: "完成 {done}次 · 已得 {sp} SP", vi: "Hoàn thành {done} lần · Đã nhận {sp} SP", ja: "完走 {done}回・獲得 {sp} SP" },
     "challenge.summaryDone": { ko: "완주 {done}회", en: "{done} finished", zh: "完成 {done}次", vi: "Hoàn thành {done} lần", ja: "完走 {done}回" },
     "challenge.summaryNone": { ko: "아직 참여한 챌린지가 없어요", en: "No challenge joined yet", zh: "还没有参加的挑战", vi: "Chưa tham gia thử thách nào", ja: "まだ参加したチャレンジがありません" },
-    "challenge.reward": { ko: "{cost} Pi → {reward} Pi (+{bonus}%)", en: "{cost} Pi → {reward} Pi (+{bonus}%)", zh: "{cost} Pi → {reward} Pi (+{bonus}%)", vi: "{cost} Pi → {reward} Pi (+{bonus}%)", ja: "{cost} Pi → {reward} Pi (+{bonus}%)" },
+    "challenge.reward": { ko: "무료 참여 · 완주 +{sp} SP", en: "Free to join · +{sp} SP on finish", zh: "免费参加 · 完成 +{sp} SP", vi: "Tham gia miễn phí · Hoàn thành +{sp} SP", ja: "参加無料・完走で +{sp} SP" },
     "challenge.progress": { ko: "{done} / {days}일", en: "{done} / {days} days", zh: "{done} / {days}天", vi: "{done} / {days} ngày", ja: "{done} / {days}日" },
     "challenge.flag.active": { ko: "진행 중", en: "Active", zh: "进行中", vi: "Đang diễn ra", ja: "進行中" },
     "challenge.flag.ready": { ko: "완주", en: "Complete", zh: "完成", vi: "Hoàn thành", ja: "完走" },
     "challenge.flag.claimed": { ko: "청구 완료", en: "Claimed", zh: "已领取", vi: "Đã nhận", ja: "受け取り済み" },
-    "challenge.join": { ko: "{n} Pi로 참여하기", en: "Join with {n} Pi", zh: "用 {n} Pi 参加", vi: "Tham gia với {n} Pi", ja: "{n} Piで参加する" },
-    "challenge.joining": { ko: "결제 확인 중…", en: "Confirming payment…", zh: "确认支付中…", vi: "Đang xác nhận thanh toán…", ja: "支払いを確認中…" },
+    "challenge.join": { ko: "무료로 참여하기", en: "Join for free", zh: "免费参加", vi: "Tham gia miễn phí", ja: "無料で参加する" },
     "challenge.joined": { ko: "{name}에 참여했어요. 오늘부터 {days}일이에요.", en: "You've joined {name}. Your {days} days begin today.", zh: "已参加{name}。从今天起 {days} 天。", vi: "Bạn đã tham gia {name}. {days} ngày của bạn bắt đầu từ hôm nay.", ja: "{name}に参加しました。今日から{days}日間です。" },
-    "challenge.joinCancelled": { ko: "참여 결제가 취소되었어요", en: "Join payment cancelled", zh: "参加支付已取消", vi: "Đã hủy thanh toán tham gia", ja: "参加の支払いが取り消されました" },
-    "challenge.joinFailed": { ko: "참여 결제를 마치지 못했어요. 잠시 후 다시 시도해 주세요.", en: "The join payment did not complete. Please try again shortly.", zh: "没能完成参加支付。请稍后再试。", vi: "Chưa hoàn tất thanh toán tham gia. Vui lòng thử lại sau một lát.", ja: "参加の支払いを完了できませんでした。しばらくしてからもう一度お試しください。" },
-    "challenge.needConnect": {
-      ko: "먼저 Pi로 로그인해 주세요. 아래 'Pi 지갑 연결'에서 한 번이면 돼요.",
-      en: "Sign in with Pi first — the Pi wallet card below takes one tap.", zh: "请先用 Pi 登录。下面的「Pi 钱包连接」卡片点一次就好。", vi: "Hãy đăng nhập bằng Pi trước — thẻ 「Kết nối ví Pi」 bên dưới chỉ cần một lần chạm.", ja: "まずPiでログインしてください。下の「Piウォレット接続」カードなら一度で済みます。"
-    },
     "challenge.checkIn": { ko: "오늘 루틴 인증하기", en: "Check in today's routine", zh: "为今天的习惯打卡", vi: "Điểm danh thói quen hôm nay", ja: "今日の習慣をチェックイン" },
     "challenge.checkInDone": { ko: "오늘 인증 완료 ✓", en: "Checked in today ✓", zh: "今天已打卡 ✓", vi: "Đã điểm danh hôm nay ✓", ja: "今日のチェックイン完了 ✓" },
     "challenge.checkInAgain": { ko: "오늘은 이미 인증했어요. 내일 또 만나요.", en: "You're checked in for today. See you tomorrow.", zh: "今天已经打卡了。明天再见。", vi: "Hôm nay bạn đã điểm danh rồi. Hẹn gặp lại ngày mai.", ja: "今日はもうチェックイン済みです。また明日。" },
     "challenge.checkInToast": { ko: "오늘 인증을 남겼어요 ({done}/{days})", en: "Checked in for today ({done}/{days})", zh: "今天的打卡已留下（{done}/{days}）", vi: "Đã ghi điểm danh hôm nay ({done}/{days})", ja: "今日のチェックインを残しました（{done}/{days}）" },
-    "challenge.completeToast": { ko: "{name} 완주! 리워드를 청구할 수 있어요.", en: "{name} is complete. Your reward is ready to claim.", zh: "{name} 完成！可以领取奖励了。", vi: "{name} đã hoàn thành! Bạn có thể nhận thưởng.", ja: "{name} 完走！リワードを受け取れます。" },
-    "challenge.claim": { ko: "리워드 청구하기 ({n} Pi)", en: "Claim reward ({n} Pi)", zh: "领取奖励（{n} Pi）", vi: "Nhận thưởng ({n} Pi)", ja: "リワードを受け取る（{n} Pi）" },
-    "challenge.claimToast": { ko: "리워드 {n} Pi를 청구했어요. A2U 지급을 기다립니다.", en: "Claimed {n} Pi. Your A2U payout is pending.", zh: "已领取 {n} Pi 奖励。正在等待 A2U 发放。", vi: "Đã nhận {n} Pi. Đang chờ thanh toán A2U.", ja: "リワード {n} Piを受け取りました。A2Uでの支払いを待っています。" },
-    "challenge.claimed": { ko: "리워드 청구 완료 · A2U 지급 대기", en: "Reward claimed · A2U payout pending", zh: "奖励已领取 · 等待 A2U 发放", vi: "Đã nhận thưởng · Chờ thanh toán A2U", ja: "リワード受け取り済み・A2U支払い待ち" },
-    "challenge.paid": { ko: "리워드가 지갑으로 지급되었어요", en: "Reward paid to your wallet", zh: "奖励已发放到钱包", vi: "Phần thưởng đã được trả vào ví", ja: "リワードがウォレットに支払われました" },
+    "challenge.completeToast": { ko: "{name} 완주! 완주 보너스 SP를 받을 수 있어요.", en: "{name} is complete. Your SP completion bonus is ready.", zh: "{name} 完成！可以领取完成奖金 SP 了。", vi: "{name} đã hoàn thành! Bạn có thể nhận SP thưởng hoàn thành.", ja: "{name} 完走！完走ボーナスのSPを受け取れます。" },
+    "challenge.claim": { ko: "완주 보너스 {n} SP 받기", en: "Get the {n} SP bonus", zh: "领取完成奖金 {n} SP", vi: "Nhận {n} SP thưởng hoàn thành", ja: "完走ボーナス {n} SPを受け取る" },
+    "challenge.claimToast": { ko: "{n} SP를 받았어요 · 보유 {balance} SP", en: "{n} SP added · {balance} SP in all", zh: "获得 {n} SP · 现有 {balance} SP", vi: "Đã nhận {n} SP · Tổng {balance} SP", ja: "{n} SPを受け取りました・所持 {balance} SP" },
+    "challenge.claimed": { ko: "완주 보너스 +{n} SP 적립 완료", en: "Completion bonus +{n} SP added", zh: "完成奖金 +{n} SP 已入账", vi: "Đã cộng thưởng hoàn thành +{n} SP", ja: "完走ボーナス +{n} SP 加算済み" },
     "challenge.again": { ko: "다시 참여하기", en: "Join again", zh: "再次参加", vi: "Tham gia lại", ja: "もう一度参加する" },
+
+    /* 소울포인트 (SP) — the app's own activity point. Not Pi: a quiet tally of
+       the prayer and routine already kept inside the app, so the reader can see
+       the habit itself grow. Every rule below is the amount app.js actually
+       credits, and the routine tab prints them in this same order. */
+    "sp.title": { ko: "소울포인트 (SP)", en: "Soul Point (SP)", zh: "灵魂积分 (SP)", vi: "Điểm Tâm Hồn (SP)", ja: "ソウルポイント（SP）" },
+    "sp.balanceAria": { ko: "보유 소울포인트 {n} SP", en: "{n} Soul Point in hand", zh: "现有灵魂积分 {n} SP", vi: "Đang có {n} Điểm Tâm Hồn", ja: "所持ソウルポイント {n} SP" },
+    "sp.today": { ko: "오늘 +{n} SP", en: "+{n} SP today", zh: "今天 +{n} SP", vi: "Hôm nay +{n} SP", ja: "今日 +{n} SP" },
+    "sp.todayNone": { ko: "오늘은 아직 적립 전이에요", en: "Nothing gathered yet today", zh: "今天还没有累积", vi: "Hôm nay chưa tích lũy", ja: "今日はまだ加算なし" },
+    "sp.ruleAttend": { ko: "매일 출석", en: "Daily check-in", zh: "每日签到", vi: "Điểm danh mỗi ngày", ja: "毎日の出席" },
+    "sp.ruleRoutine": { ko: "작은 루틴 1개", en: "One small routine", zh: "一个小习惯", vi: "Một thói quen nhỏ", ja: "小さな習慣を一つ" },
+    "sp.rulePractice": { ko: "묵주기도·명상·호흡 완료", en: "A rosary, meditation or breathing", zh: "完成玫瑰经·冥想·呼吸", vi: "Xong một chuỗi, thiền hoặc thở", ja: "ロザリオ・瞑想・呼吸の完了" },
+    "sp.ruleAmount": { ko: "+{n} SP", en: "+{n} SP", zh: "+{n} SP", vi: "+{n} SP", ja: "+{n} SP" },
+    "sp.note": { ko: "Pi가 아니라 앱 안에서만 쌓이는 활동 포인트예요. 오늘의 루틴과 기도가 그대로 SP가 됩니다.", en: "Not Pi — an activity point kept only inside the app. Today's routine and prayer simply become SP.", zh: "这不是 Pi，而是只在应用内累积的活动积分。今天的习惯和祈祷会原样化为 SP。", vi: "Không phải Pi — điểm hoạt động chỉ tích lũy trong ứng dụng. Thói quen và lời nguyện hôm nay hóa thành SP.", ja: "Piではなく、アプリの中だけで貯まる活動ポイントです。今日の習慣と祈りがそのままSPになります。" },
+    "sp.homeAria": { ko: "소울포인트 {n} SP · 루틴 탭에서 보기", en: "{n} Soul Point · open the Routine tab", zh: "灵魂积分 {n} SP · 在习惯页查看", vi: "{n} Điểm Tâm Hồn · xem ở tab Thói quen", ja: "ソウルポイント {n} SP・習慣タブで見る" },
+    /* The ⓘ guide sheet's own paragraph on SP (2026-12-12). The three amounts
+       stand beside their acts in the sheet, so this line carries only the two
+       things a first-time reader must not misread: a finished free challenge
+       adds a bonus, and none of it is Pi. */
+    "sp.guideNote": { ko: "무료 챌린지를 완주하면 보너스 SP도 쌓여요. Pi가 아니라 앱 안에서만 쓰는 활동 포인트예요.", en: "Finishing a free challenge adds a bonus too. It is not Pi — an activity point used only inside the app.", zh: "免费挑战完赛后也会加上奖励。这不是 Pi，而是只在应用内使用的活动积分。", vi: "Hoàn thành thử thách miễn phí cũng được cộng thêm. Đây không phải Pi — điểm hoạt động chỉ dùng trong ứng dụng.", ja: "無料チャレンジを完走するとボーナスも加わります。Piではなく、アプリの中だけで使う活動ポイントです。" },
 
     "minute.title": { ko: "1분 기도", en: "One-minute prayer", zh: "1分钟祈祷", vi: "Cầu nguyện 1 phút", ja: "1分の祈り" },
     "minute.start": { ko: "1분 시작하기", en: "Begin one minute", zh: "开始一分钟", vi: "Bắt đầu một phút", ja: "1分を始める" },
@@ -1904,25 +1916,26 @@
   };
 
   /* -------------------------------------------------------- Heart challenges
-     Three lengths of the same daily promise. The stake and the reward are
-     fixed here so the screen, the payment sheet and the reward claim can never
-     disagree about a number: one week of 0.1 Pi returns 0.11 (+10%), two weeks
-     of 0.3 Pi returns 0.35 (+17%), one month of 0.5 Pi returns 0.6 (+20%). */
+     Three lengths of the same daily promise. Joining costs nothing, so there is
+     no stake and no payment: the only number that matters is the completion
+     bonus, paid in the app's own Soul Point. It is fixed here so the card, the
+     claim and the SP wallet can never disagree about it — one week of daily
+     check-ins finishes at +100 SP, two weeks at +250, one month at +600. */
   var CHALLENGES = [
     {
-      id: "week", days: 7, emoji: "🌱", cost: 0.1, reward: 0.11, bonus: 10,
+      id: "week", days: 7, emoji: "🌱", sp: 100,
       name: { ko: "1주 작은 마음 챌린지", en: "1-Week Small Heart", zh: "1周小小心灵挑战", vi: "Thử thách tâm hồn nhỏ 1 tuần", ja: "1週間の小さな心チャレンジ" },
       desc: { ko: "일주일 동안 하루 한 번, 작은 루틴 하나.",
         en: "One small routine a day for a week.", zh: "一周里，每天一次，一个小小的习惯。", vi: "Một thói quen nhỏ mỗi ngày, trong một tuần.", ja: "一週間、一日一回、小さな習慣を一つ。" }
     },
     {
-      id: "fortnight", days: 14, emoji: "🌿", cost: 0.3, reward: 0.35, bonus: 17,
+      id: "fortnight", days: 14, emoji: "🌿", sp: 250,
       name: { ko: "2주 깊은 호흡 챌린지", en: "2-Week Deep Breath", zh: "2周深呼吸挑战", vi: "Thử thách hơi thở sâu 2 tuần", ja: "2週間の深い呼吸チャレンジ" },
       desc: { ko: "보름 동안 호흡을 깊게, 하루를 천천히.",
         en: "Two weeks of deeper breath and slower days.", zh: "半个月里，呼吸更深，日子更慢。", vi: "Nửa tháng thở sâu hơn, ngày chậm hơn.", ja: "半月のあいだ、呼吸を深く、一日をゆっくり。" }
     },
     {
-      id: "month", days: 30, emoji: "🌳", cost: 0.5, reward: 0.6, bonus: 20,
+      id: "month", days: 30, emoji: "🌳", sp: 600,
       name: { ko: "한 달 라이프 케어 챌린지", en: "One-Month Life Care", zh: "一个月生活照护挑战", vi: "Thử thách chăm sóc đời sống một tháng", ja: "1か月のライフケアチャレンジ" },
       desc: { ko: "한 달 동안 삶의 리듬을 함께 돌봐요.",
         en: "A whole month of caring for the rhythm of your life.", zh: "一个月里，一起照护生活的节奏。", vi: "Cả một tháng cùng chăm sóc nhịp sống của bạn.", ja: "一か月間、暮らしのリズムを一緒にケアします。" }
