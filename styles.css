@@ -2949,8 +2949,14 @@ body[data-mode="mind"][data-hero="evening"] { --hero-photo: url("assets/hero-min
 
 .welcome-overlay {
   position: fixed; inset: 0; z-index: 60;
-  display: flex; align-items: center; justify-content: center;
-  padding: 14px;
+  /* The sheet sits high rather than dead centre (2026-12-13): in a phone
+     browser the address bar above and the system navigation bar below already
+     take their share of the screen, so a centred sheet pushed its closing
+     lines under the navigation bar. Anchored 8px under the visible top, the
+     sheet starts where the eye starts and the bottom keeps the gesture area
+     and the home bar clear. */
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: max(8px, env(safe-area-inset-top, 0px)) 14px calc(8px + env(safe-area-inset-bottom, 0px));
   /* The room behind a print: deeper, more neutral, a touch more blurred, so
      the sheet reads as the one lit object on the screen. */
   background: rgba(26, 16, 44, .38);
@@ -3082,11 +3088,19 @@ body.login-open { overflow: hidden; }
   position: relative;
   width: 100%;
   max-width: 402px;
-  max-height: calc(100dvh - 28px);
+  /* svh is the viewport with the browser's own bars showing, which is the
+     height the reader can always count on; dvh (and the vh fallback) stay for
+     engines without it. */
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  max-height: calc(100svh - 16px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 20px 18px 14px;
+  /* A step tighter at the top and the foot than the rest of the sheet: the
+     title row already carries its own air, and the closing pair needs to end
+     above the phone's bottom bar, not under it. */
+  padding: 12px 18px 10px;
   border-radius: 26px;
   color: var(--ink);
   /* The sheet is the largest print on the screen: warm ivory running to a
@@ -3212,8 +3226,8 @@ body.login-open { overflow: hidden; }
    rather than as small print under the mode choice. Its type is a step larger
    and its ink a step darker than the rest of the dialog. */
 .welcome-guide {
-  margin-top: 9px;
-  padding: 11px 12px 12px;
+  margin-top: 7px;
+  padding: 8px 12px 9px;
   border-radius: 17px;
   background: linear-gradient(170deg, #fffefa 0%, #fdf8f8 58%, #f8f0f6 100%);
   border: 1px solid rgba(255, 255, 255, .96);
@@ -3224,14 +3238,14 @@ body.login-open { overflow: hidden; }
 }
 .guide-head {
   display: flex; align-items: center; gap: 7px;
-  margin-bottom: 9px;
+  margin-bottom: 6px;
 }
 /* The guide's heading and the mode question below are the sheet's two section
    titles, so they share one size, weight, leading and ink: 16.5px / 900 / ink.
    A change to either one has to be made to both, or the pair stops reading as
    a pair. */
 .guide-title { font-size: 16.5px; font-weight: 900; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
-.guide-steps { display: grid; gap: 9px; }
+.guide-steps { display: grid; gap: 7px; }
 .guide-step {
   display: grid;
   grid-template-columns: 26px 1fr;
@@ -3263,14 +3277,14 @@ body.login-open { overflow: hidden; }
   display: block;
   font-size: 15px;
   font-weight: 800;
-  line-height: 1.35;
+  line-height: 1.3;
   letter-spacing: -.01em;
   color: var(--ink);
 }
 .guide-body p {
   margin-top: 2px;
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.42;
   color: #3b3357;
   /* Japanese and Chinese set a closing 。 at the end of a phrase; without
      this the guide's first line ended in a space and the 。 fell alone onto
@@ -3289,8 +3303,8 @@ body.login-open { overflow: hidden; }
    numbers here. The last line carries the two things that must not be misread:
    a finished free challenge adds a bonus, and none of it is Pi. */
 .guide-sp {
-  margin-top: 10px;
-  padding-top: 9px;
+  margin-top: 8px;
+  padding-top: 7px;
   border-top: 1px dashed var(--line);
 }
 .guide-sp-head {
@@ -3312,7 +3326,7 @@ body.login-open { overflow: hidden; }
 .guide-sp-rules {
   display: grid;
   gap: 1px;
-  margin-top: 5px;
+  margin-top: 4px;
   padding: 0;
   list-style: none;
 }
@@ -3339,9 +3353,9 @@ body.login-open { overflow: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .guide-sp-note {
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 11.5px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--muted);
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -3351,8 +3365,8 @@ body.login-open { overflow: hidden; }
 
 /* ---- and then the question the cards answer ---- */
 .welcome-choose {
-  margin-top: 11px;
-  padding-top: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px dashed var(--line);
 }
 /* Same type as .guide-title, on purpose — see the note there. */
@@ -3365,9 +3379,9 @@ body.login-open { overflow: hidden; }
   padding-right: 24px;
 }
 .welcome-sub {
-  margin-top: 4px;
+  margin-top: 3px;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--muted);
   line-break: strict;
   text-wrap: pretty;
@@ -3380,7 +3394,7 @@ body.login-open { overflow: hidden; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 9px;
-  margin-top: 6px;
+  margin-top: 5px;
 }
 /* No square any more: the pair only needs the room its icon, its name and two
    lines of description take, so a phone shows them as two low, wide-ish cards
@@ -3391,8 +3405,8 @@ body.login-open { overflow: hidden; }
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 102px;
-  padding: 6px 7px;
+  min-height: 96px;
+  padding: 4px 7px;
   text-align: center;
   color: var(--ink);
   background: var(--card-face);
@@ -3427,7 +3441,7 @@ body.login-open { overflow: hidden; }
   background: var(--gold-tint-face);
   border-color: rgba(150, 112, 42, .22);
 }
-.mode-card-text { display: block; margin-top: 4px; min-width: 0; }
+.mode-card-text { display: block; margin-top: 3px; min-width: 0; }
 .mode-card-title {
   display: block;
   /* Two lines of room for every card, so a one-line name still puts its
@@ -3472,7 +3486,7 @@ body.login-open { overflow: hidden; }
   line-break: strict;
 }
 .welcome-tap {
-  margin-top: 5px;
+  margin-top: 4px;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: .01em;
@@ -3480,8 +3494,8 @@ body.login-open { overflow: hidden; }
   text-align: center;
 }
 .welcome-foot {
-  margin-top: 9px;
-  padding-top: 8px;
+  margin-top: 7px;
+  padding-top: 6px;
   /* The hairline above the pointers closes 12px short of the block's borrowed
      right margin, so it ends level with the dashed rule above the guide. */
   background: linear-gradient(var(--line-soft), var(--line-soft)) no-repeat 0 0 / calc(100% - 12px) 1px;
@@ -3497,7 +3511,7 @@ body.login-open { overflow: hidden; }
    Both closing lines wear the same fuller ink, and the mark itself is set in
    violet so the eye finds it without reading the sentence twice. */
 .welcome-hint {
-  margin-top: 4px;
+  margin-top: 3px;
   font-size: 14px;
   font-weight: 700;
   line-height: 1.5;
@@ -3536,6 +3550,9 @@ body.login-open { overflow: hidden; }
    pair stays 420px wide and centred, so a desktop dialog shows two cards the
    way a phone does rather than two wide panels. */
 @media (min-width: 700px) {
+  /* A desktop window has room to spare, so the sheet goes back to the middle
+     of the screen where a wide window expects a dialog. */
+  .welcome-overlay { align-items: center; }
   .welcome-panel { max-width: 560px; padding: 24px 24px 18px; }
   .mode-cards { gap: 10px; max-width: 420px; margin: 10px auto 0; }
   .mode-card { padding: 12px; }
@@ -3548,7 +3565,7 @@ body.login-open { overflow: hidden; }
 /* A short window (a phone lying on its side) scrolls the panel rather than
    clipping the second card or the guide. */
 @media (max-height: 620px) {
-  .welcome-panel { max-height: calc(100dvh - 16px); padding-top: 16px; }
+  .welcome-panel { max-height: calc(100dvh - 16px); max-height: calc(100svh - 16px); padding-top: 12px; }
   .mode-card { aspect-ratio: auto; min-height: 64px; }
 }
 
