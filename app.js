@@ -354,6 +354,7 @@
       "giftModes", "giftModeDirect", "giftModeRandom", "giftHint",
       "giftPreview", "themeGrid", "giftMintBtn", "giftRedraw", "giftMore", "cardviewOverlay",
       "cardviewModal", "cardviewClose", "cardviewTitle", "cardviewSheet", "cardviewDone",
+      "spToggle", "spDetail", "gemToggle", "gemDetail", "collectionToggle", "collectionCard",
       "spRuleAttend", "spRuleRoutine", "spRulePractice",
       "guideSpAttend", "guideSpRoutine", "guideSpPractice",
       "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel", "tabPi", "tabPiLabel",
@@ -695,6 +696,7 @@
       [el.guideSpPractice, SP_RULES.practice]].forEach(function (pair) {
         if (pair[0]) pair[0].textContent = t("sp.ruleAmount", { n: pair[1] });
       });
+    applyFold("sp");
   }
 
   /* -------------------------------------------------------- daily attendance */
@@ -3644,6 +3646,52 @@
     return total;
   }
 
+  /* --------------------------------------------- the three cards that open */
+  /* (2026-12-14, fifth pass) The routine tab had grown to four screens of
+     card, so the three that head it — 소울포인트, 보석 핀, 내 소장 카드 — now
+     stand closed as one slim row each and open on a tap: the three rules, the
+     ladder, and the shelf. The state lives here, one flag per card, because a
+     repaint a second later (a point earned, a card minted) must not slam shut
+     a card the reader has just opened. The panels stay in the DOM behind
+     [hidden], so every word of them is still there to read aloud or to test. */
+  var folds = { sp: false, gem: false, shelf: false };
+
+  function foldPair(key) {
+    if (key === "sp") return [el.spToggle, el.spDetail];
+    if (key === "gem") return [el.gemToggle, el.gemDetail];
+    return [el.collectionToggle, el.collectionStrip];
+  }
+  function shelfCards() { return (state.nft && state.nft.cards) || []; }
+
+  function applyFold(key) {
+    var pair = foldPair(key);
+    var toggle = pair[0];
+    var panel = pair[1];
+    var open = !!folds[key];
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!panel) return;
+    if (key === "shelf") {
+      // The shelf is also empty sometimes, and an empty row of nothing would
+      // be a lie: the card's own line says so instead.
+      var n = shelfCards().length;
+      panel.hidden = !open || n === 0;
+      if (el.collectionCard) el.collectionCard.classList.toggle("is-empty", n === 0);
+    } else {
+      panel.hidden = !open;
+    }
+  }
+
+  function setFold(key, open) {
+    folds[key] = !!open;
+    applyFold(key);
+  }
+
+  function toggleFold(key) {
+    if (key === "shelf" && shelfCards().length === 0) return;
+    buzz(6);
+    setFold(key, !folds[key]);
+  }
+
   /* The pin chip in the home header, the ladder and the shelf in the routine
      tab are three views of one record, so they are painted together. */
   function renderGem() {
@@ -3674,6 +3722,7 @@
     }
     renderPinLadder();
     renderCollection();
+    applyFold("gem");
   }
 
   function renderPinLadder() {
@@ -3701,7 +3750,6 @@
     var cards = (state.nft && state.nft.cards) || [];
     if (el.collectionCount) el.collectionCount.textContent = cards.length ? t("card.count", { n: cards.length }) : "";
     el.collectionStrip.innerHTML = "";
-    el.collectionStrip.hidden = cards.length === 0;
     cards.forEach(function (card) {
       var theme = themeByKey(card.theme);
       var pin = pinByKey(card.tier);
@@ -3722,6 +3770,7 @@
       el.collectionStrip.appendChild(btn);
     });
     if (el.collectionEmpty) el.collectionEmpty.hidden = cards.length > 0;
+    applyFold("shelf");
     if (el.gemGiftBtn) {
       var n = (state.nft && state.nft.pending) ? state.nft.pending.length : 0;
       el.gemGiftBtn.hidden = n === 0;
@@ -4185,6 +4234,9 @@
     closeGift();
     buzz(10);
     chime("finish");
+    // The shelf is closed by default now, so the card just kept is opened for
+    // the reader rather than minted into a drawer they cannot see.
+    setFold("shelf", true);
     toast(t("gift.minted", { serial: card.serial }));
     return card;
   }
@@ -5141,6 +5193,10 @@
         openCardView(btn.getAttribute("data-card"));
       });
     }
+    // The three heads that fold their card open (2026-12-14, fifth pass).
+    if (el.spToggle) el.spToggle.addEventListener("click", function () { toggleFold("sp"); });
+    if (el.gemToggle) el.gemToggle.addEventListener("click", function () { toggleFold("gem"); });
+    if (el.collectionToggle) el.collectionToggle.addEventListener("click", function () { toggleFold("shelf"); });
     if (el.giftClose) el.giftClose.addEventListener("click", function () { buzz(6); closeGift(); });
     if (el.giftOverlay) {
       el.giftOverlay.addEventListener("click", function (e) {

@@ -1811,13 +1811,53 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
     var(--card-face);
 }
 .sp-card::after { box-shadow: inset 0 0 0 1px var(--message-ring); }
-.sp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.sp-head-text { min-width: 0; }
-.sp-head-text h3 {
+
+/* ============================================ the three cards that open
+   (2026-12-14, fifth pass) 루틴 had grown to four screens: 소울포인트, 보석 핀
+   and 내 소장 카드 each stood at full height whether or not the reader was
+   reading them, and pushed the challenges they exist for off the screen. Now
+   each head *is* the card while it is closed — one slim row that says what the
+   card holds — and its detail rises under it on a tap. The head is a button,
+   so the whole row is the target and a keyboard reaches it; the caret turns to
+   say which way it will go. Closed is the resting state; nothing is remembered
+   across a reload, because a tab that reopens half-unfolded is a tab the
+   reader has to tidy before reading it. */
+.card-fold {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.card-fold:active { opacity: .78; }
+.card-fold-caret {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: 3px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--muted);
+  transition: transform .22s ease;
+}
+.card-fold[aria-expanded="true"] .card-fold-caret { transform: rotate(180deg); }
+/* The same face, the same shadows — only the air is trimmed, so the three of
+   them stack into the first screen and 마음 챌린지 follows straight after. */
+.sp-card, .gem-card, .collection-card { padding: 12px 15px 11px; }
+.sp-detail[hidden], .gem-detail[hidden] { display: none; }
+
+.sp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sp-head-text { min-width: 0; display: block; }
+.sp-title {
+  display: block;
   font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--ink);
   word-break: keep-all; overflow-wrap: break-word;
 }
-.sp-meta { margin-top: 3px; }
+.sp-meta { display: block; margin-top: 3px; }
 .sp-today { font-size: 12px; font-weight: 700; color: var(--muted); }
 .sp-today.is-zero { opacity: .78; }
 .sp-figure {
@@ -2174,11 +2214,19 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .solidarity-card {
   text-align: center;
   background: var(--solidarity-face);
+  padding: 10px 14px 9px;
 }
 .solidarity-card::after { box-shadow: inset 0 0 0 1px var(--message-ring); }
-.solid-count { font-family: var(--font-serif); font-size: 40px; font-weight: 700; letter-spacing: -.04em; color: var(--violet-strong); line-height: 1.05; font-variant-numeric: tabular-nums lining-nums; }
-.solid-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.solid-mine { font-size: 13px; font-weight: 700; color: var(--gold); margin-top: 8px; }
+.solidarity-card .card-eyebrow { margin-bottom: 3px; }
+/* The gathering is a glance, not a destination (2026-12-14, fifth pass): the
+   number was printed at 40px with a 15px pillar of padding above and below it,
+   which made the last card of 루틴 as tall as the one that holds the day's work.
+   It is set at 25px now, the label and the reader's own count sit right under
+   it, and the whole card closes in — the same four facts, one breath. */
+.solid-count { font-family: var(--font-serif); font-size: 25px; font-weight: 700; letter-spacing: -.03em; color: var(--violet-strong); line-height: 1.1; font-variant-numeric: tabular-nums lining-nums; }
+.solid-desc { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+.solid-mine { font-size: 12.5px; font-weight: 700; color: var(--gold); margin-top: 3px; }
+.solidarity-card .card-note { margin-top: 6px; }
 .danger-card { background: var(--card-face-soft); }
 .danger-card::after { box-shadow: inset 0 0 0 1px rgba(118, 86, 176, .07); }
 
@@ -4467,17 +4515,20 @@ body.attend-open { overflow: hidden; }
 .gem-card::after { box-shadow: inset 0 0 0 1px var(--done-ring); }
 .gem-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 11px;
 }
-.gem-head-text { min-width: 0; }
-.gem-head-text .card-eyebrow { margin-bottom: 5px; }
-.gem-head-text h3 {
+.gem-head-text { min-width: 0; display: block; }
+.gem-head-text .card-eyebrow { margin-bottom: 4px; }
+.gem-title {
+  display: block;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -.01em;
   color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .gem-sub {
   margin-top: 4px;
@@ -4539,6 +4590,21 @@ body.attend-open { overflow: hidden; }
   padding-top: 10px;
   border-top: 1px solid var(--line-soft);
 }
+/* In the folded head the record is one line under the name, not a ruled strip:
+   the grade alone while the card is closed, the whole record once it is open. */
+.gem-head .gem-current {
+  margin-top: 5px;
+  padding-top: 0;
+  border-top: 0;
+  gap: 2px 6px;
+}
+.gem-head .gem-current b { font-size: 13.5px; }
+.gem-head .gem-current-date { font-size: 11px; }
+.gem-head[aria-expanded="false"] .gem-current-label,
+.gem-head[aria-expanded="false"] .gem-current-date { display: none; }
+/* The stone in the folded head is a chip, not the coin it is in the record. */
+.gem-head .gem-medallion { width: 42px; height: 42px; }
+.gem-head .gem-medallion-core { width: 16px; height: 16px; border-radius: 3px; }
 .gem-current b { font-size: 14px; font-weight: 800; color: var(--violet-strong); }
 .gem-current-label {
   font-size: 10px;
@@ -4606,7 +4672,7 @@ body.attend-open { overflow: hidden; }
   overflow-wrap: break-word;
 }
 .gem-gift-btn {
-  margin-top: 10px;
+  margin-top: 8px;
   width: 100%;
   min-height: 42px;
   padding: 0 14px;
@@ -4627,14 +4693,20 @@ body.attend-open { overflow: hidden; }
 .gem-gift-btn:active { transform: scale(.985); }
 
 /* ------------------------------------------------------------- the shelf */
+/* The head of this card is a button like the two above it (2026-12-14, fifth
+   pass): the name and how many are kept, and the shelf itself only when the
+   reader asks for it. */
 .collection-card { padding-bottom: 12px; }
 .collection-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
+  min-height: 26px;
 }
 .collection-head .card-eyebrow { margin-bottom: 0; }
+.collection-side { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+.collection-card.is-empty .card-fold-caret { display: none; }
 .collection-count {
   font-size: 11.5px;
   font-weight: 800;
@@ -6416,19 +6488,19 @@ body.gift-open { overflow: hidden; }
   font-weight: 400;
   letter-spacing: .42em;
   margin-right: -.42em;
-  color: rgba(56, 42, 88, .44);
+  color: rgba(38, 26, 62, .80);
 }
 .verse-head .nft-brand::before {
   width: 7px;
   height: 7px;
-  opacity: .7;
+  opacity: .8;
 }
 .verse-head .nft-serial {
   font-family: var(--card-serif);
   font-size: 8.2px;
   font-weight: 400;
   letter-spacing: .14em;
-  color: rgba(56, 42, 88, .46);
+  color: rgba(38, 26, 62, .82);
 }
 
 /* ------------------------------------------------------- the poem itself */
@@ -6442,7 +6514,7 @@ body.gift-open { overflow: hidden; }
      the name sits on the card's centre line, not half a letter left of it. */
   text-indent: .18em;
   line-height: 1.2;
-  color: color-mix(in srgb, var(--theme-ink, #3f2d63) 84%, #241c38);
+  color: color-mix(in srgb, var(--theme-ink, #3f2d63) 90%, #171029);
 }
 .nft-face.nft-verse-face .nft-subtitle {
   margin-top: 7px;
@@ -6451,7 +6523,7 @@ body.gift-open { overflow: hidden; }
   font-weight: 400;
   letter-spacing: .22em;
   text-indent: .22em;
-  color: rgba(56, 44, 84, .50);
+  color: rgba(40, 28, 66, .86);
 }
 /* The ornament between the name and the word: one hairline with the grade's
    stone set in its middle, drawn rather than typed so it is never a character
@@ -6494,7 +6566,7 @@ body.gift-open { overflow: hidden; }
   font-weight: 400;
   letter-spacing: .015em;
   line-height: 1.75;
-  color: #241c38;
+  color: #1b1430;
 }
 .nft-face.nft-verse-face .nft-line {
   margin-top: 13px;
@@ -6502,7 +6574,7 @@ body.gift-open { overflow: hidden; }
   font-size: 10px;
   font-weight: 400;
   letter-spacing: .16em;
-  color: rgba(56, 44, 84, .58);
+  color: rgba(40, 28, 66, .88);
 }
 /* The reference stands on its own under the verse; the ornament above the
    verse already carries the one hairline this page needs. */
@@ -6577,7 +6649,7 @@ body.gift-open { overflow: hidden; }
   font-weight: 400;
   letter-spacing: .12em;
   line-height: 1;
-  color: rgba(56, 44, 84, .46);
+  color: rgba(38, 26, 62, .82);
 }
 .nft-face.nft-verse-face .nft-foot-meta .nft-date {
   font-size: inherit;
@@ -6619,21 +6691,23 @@ body.gift-open { overflow: hidden; }
   font-size: 8.6px;
   font-weight: 400;
   letter-spacing: .16em;
-  color: rgba(56, 44, 84, .44);
+  color: rgba(38, 26, 62, .80);
   text-shadow: none;
 }
 .nft-face.nft-verse-face .nft-flip-hint .nft-flip-icon { font-size: 9px; }
 
 /* The grade's metal, on ivory: a step deeper than the ring's, because thin
-   letters cut from a pale gold vanish on a pale sheet. */
+   letters cut from a pale gold vanish on a pale sheet — and the fifth pass
+   (2026-12-14) cut them deeper again, since at 8px on a phone the hallmark was
+   the faintest thing on the card. */
 .nft-face.nft-verse-face.is-tier-gp {
-  --verse-metal: linear-gradient(96deg, #8f6a1f 0%, #d9b869 24%, #a9822a 46%, #e8d094 62%, #9c7620 82%, #c8a04a 100%);
+  --verse-metal: linear-gradient(96deg, #6f4d10 0%, #b98d32 24%, #7f5b14 46%, #cfa85c 62%, #714e11 82%, #a37c26 100%);
 }
 .nft-face.nft-verse-face.is-tier-ruby {
-  --verse-metal: linear-gradient(96deg, #8b2340 0%, #d07887 26%, #a3344d 48%, #e0a4aa 64%, #962a45 84%, #c46275 100%);
+  --verse-metal: linear-gradient(96deg, #6c1129 0%, #a8485b 26%, #7c1b31 48%, #bb7883 64%, #6f1429 84%, #943b4f 100%);
 }
 .nft-face.nft-verse-face.is-tier-diamond {
-  --verse-metal: linear-gradient(96deg, #3f4f66 0%, #72859e 26%, #4c5d75 48%, #8a9eb6 64%, #42536a 84%, #65788f 100%);
+  --verse-metal: linear-gradient(96deg, #28344a 0%, #4f6178 26%, #33445b 48%, #617691 64%, #2a3852 84%, #445a74 100%);
 }
 
 /* A long verse keeps its whole self on the card, a step smaller. */

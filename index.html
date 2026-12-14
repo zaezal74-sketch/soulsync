@@ -478,33 +478,42 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
            it is what today added, and the three rules are printed in the order
            app.js credits them, with the amounts painted from SP_RULES so the
            screen can never promise a number the app does not pay. -->
+      <!-- Folded to its balance (2026-12-14, fifth pass). The reader said the
+           routine tab had grown to four screens, so the three cards that head
+           it now open on a tap: closed, this one is the name, what today added
+           and the balance on one row; open, the three rules rise under it. The
+           head is a real button with aria-expanded, and the rules stay in the
+           DOM behind [hidden] so nothing is lost to a screen reader or a test. -->
       <article class="card sp-card" id="spCard">
-        <div class="sp-head">
-          <div class="sp-head-text">
-            <h3 data-i18n="sp.title">소울포인트 (SP)</h3>
-            <p class="sp-meta"><span class="sp-today" id="spToday"></span></p>
-          </div>
+        <button class="sp-head card-fold" id="spToggle" type="button" aria-expanded="false" aria-controls="spDetail">
+          <span class="sp-head-text">
+            <span class="sp-title" role="heading" aria-level="3" data-i18n="sp.title">소울포인트 (SP)</span>
+            <span class="sp-meta"><span class="sp-today" id="spToday"></span></span>
+          </span>
           <span class="sp-figure" id="spBalanceWrap" role="img" aria-label="보유 소울포인트 0 SP">
             <span class="sp-spark" aria-hidden="true">✦</span>
             <b id="spBalance">0</b>
             <i aria-hidden="true">SP</i>
           </span>
+          <span class="card-fold-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="sp-detail" id="spDetail" hidden>
+          <ul class="sp-rules">
+            <li>
+              <span class="sp-rule-label" data-i18n="sp.ruleAttend">매일 출석</span>
+              <b class="sp-rule-amt" id="spRuleAttend">+10 SP</b>
+            </li>
+            <li>
+              <span class="sp-rule-label" data-i18n="sp.ruleRoutine">작은 루틴 1개</span>
+              <b class="sp-rule-amt" id="spRuleRoutine">+10 SP</b>
+            </li>
+            <li>
+              <span class="sp-rule-label" data-i18n="sp.rulePractice">묵주기도·명상·호흡 완료</span>
+              <b class="sp-rule-amt" id="spRulePractice">+15 SP</b>
+            </li>
+          </ul>
+          <p class="sp-note" data-i18n="sp.note">Pi가 아니라 앱 안에서만 쌓이는 활동 포인트예요. 오늘의 루틴과 기도가 그대로 SP가 됩니다.</p>
         </div>
-        <ul class="sp-rules">
-          <li>
-            <span class="sp-rule-label" data-i18n="sp.ruleAttend">매일 출석</span>
-            <b class="sp-rule-amt" id="spRuleAttend">+10 SP</b>
-          </li>
-          <li>
-            <span class="sp-rule-label" data-i18n="sp.ruleRoutine">작은 루틴 1개</span>
-            <b class="sp-rule-amt" id="spRuleRoutine">+10 SP</b>
-          </li>
-          <li>
-            <span class="sp-rule-label" data-i18n="sp.rulePractice">묵주기도·명상·호흡 완료</span>
-            <b class="sp-rule-amt" id="spRulePractice">+15 SP</b>
-          </li>
-        </ul>
-        <p class="sp-note" data-i18n="sp.note">Pi가 아니라 앱 안에서만 쌓이는 활동 포인트예요. 오늘의 루틴과 기도가 그대로 SP가 됩니다.</p>
       </article>
 
       <!-- 보석 핀 (2026-12-13): the stone the reader wears now, and the three
@@ -512,19 +521,22 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
            ladder prints every tier's condition and the date the earned one
            arrived, so the card is a record rather than a badge wall. -->
       <article class="card gem-card" id="gemCard">
-        <div class="gem-head">
-          <div class="gem-head-text">
+        <button class="gem-head card-fold" id="gemToggle" type="button" aria-expanded="false" aria-controls="gemDetail">
+          <span class="gem-head-text">
             <span class="card-eyebrow" data-i18n="gem.eyebrow">보석 핀 · 완주 인증</span>
-            <h3 data-i18n="gem.title">내 보석 핀</h3>
-            <p class="gem-sub" data-i18n="gem.sub">챌린지를 완주할 때마다 핀 등급이 올라가요.</p>
-          </div>
+            <span class="gem-title" role="heading" aria-level="3" data-i18n="gem.title">내 보석 핀</span>
+            <span class="gem-current" id="gemCurrent"></span>
+          </span>
           <span class="gem-medallion" id="gemMedallion" aria-hidden="true">
             <span class="gem-medallion-core" id="gemMedallionCore"></span>
           </span>
+          <span class="card-fold-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="gem-detail" id="gemDetail" hidden>
+          <p class="gem-sub" data-i18n="gem.sub">챌린지를 완주할 때마다 핀 등급이 올라가요.</p>
+          <ul class="pin-ladder" id="pinLadder"></ul>
+          <p class="gem-note" data-i18n="gem.note">완주할 때마다 테마 카드 한 장을 골라 소장할 수 있어요.</p>
         </div>
-        <p class="gem-current" id="gemCurrent"></p>
-        <ul class="pin-ladder" id="pinLadder"></ul>
-        <p class="gem-note" data-i18n="gem.note">완주할 때마다 테마 카드 한 장을 골라 소장할 수 있어요.</p>
         <button class="gem-gift-btn" id="gemGiftBtn" type="button" hidden></button>
       </article>
 
@@ -534,11 +546,14 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
            carries its own painting, serial, theme seal and pin, and a tap opens
            the full card with its issue record and holder booster. -->
       <article class="card collection-card" id="collectionCard">
-        <div class="collection-head">
+        <button class="collection-head card-fold" id="collectionToggle" type="button" aria-expanded="false" aria-controls="collectionStrip">
           <span class="card-eyebrow" data-i18n="card.eyebrow">내 소장 카드</span>
-          <span class="collection-count" id="collectionCount"></span>
-        </div>
-        <div class="collection-strip" id="collectionStrip"></div>
+          <span class="collection-side">
+            <span class="collection-count" id="collectionCount"></span>
+            <span class="card-fold-caret" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <div class="collection-strip" id="collectionStrip" hidden></div>
         <p class="collection-empty" id="collectionEmpty">
           <b data-i18n="card.empty">아직 소장한 카드가 없어요</b>
           <span data-i18n="card.emptyHint">보석 핀을 완주하면 테마 카드 한 장을 골라 소장할 수 있어요.</span>
