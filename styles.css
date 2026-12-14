@@ -2198,6 +2198,175 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .recent-list { margin-top: 8px; display: grid; gap: 6px; }
 /* display:grid above outruns the [hidden] attribute's UA rule, so say it here. */
 .recent-list[hidden], .recent-summary[hidden], .recent-count[hidden] { display: none; }
+
+/* 함께 만드는 선순환 (월 10% 나눔) — 2026-12-14
+   One card under the offering, read in three beats: who receives the two 5%
+   halves, the six linked apps with this month's count, and one line saying
+   what the count is. It borrows the Pi room's champagne ink for the numbers
+   and keeps every row inside 390px: the two halves share one line, the apps
+   sit two by two in three even rows, and long names ellipsize instead of
+   pushing sideways. The music half is a button into the BGM room. */
+.share-card { padding: 14px 15px 13px; }
+.share-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 11px;
+}
+/* 함께 만드는 선순환 was the card's eyebrow until 2026-12-15 (10px/11px gold,
+   .17em/.15em tracking, uppercase). The reader boxed it in red beside the two
+   headings under it and asked for exactly their size and ink: this is the
+   card's title, so it wears the pair's type to the letter — the same four
+   values as .a2u-title ("Test-Pi 송금 테스트") and .pi-head h3 ("Pi 지갑 연결"):
+   16px / 800 / normal leading and tracking / var(--ink). Change them together. */
+.share-title {
+  margin: 0;
+  min-width: 0;
+  font-size: 16px; font-weight: 800; line-height: normal; letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.share-total {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--badge-face);
+  border: 1px solid rgba(173, 132, 56, .30);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .85) inset;
+  color: #6f4f10;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
+  white-space: nowrap;
+}
+.share-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.share-half {
+  min-width: 0;
+  padding: 9px 10px 10px;
+  border-radius: 14px;
+  background: var(--card-face-soft);
+  border: 1px solid var(--card-edge);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 0 0 1px rgba(118, 86, 176, .07);
+}
+/* The music half is a door, not a label (2026-12-15): a tap on it opens the
+   BGM room, where the songs this 5% pays for are kept. It is a real button, so
+   a keyboard reaches it and a screen reader reads the aria label; the arrow in
+   its corner, and the tint under the thumb, are the whole of the invitation. */
+.share-half-go {
+  position: relative;
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.share-half-go::after {
+  content: "\2192";
+  position: absolute;
+  top: 7px; right: 9px;
+  font-size: 11px; font-weight: 800; line-height: 1;
+  color: #8a6320;
+  opacity: .5;
+  transition: transform .16s ease, opacity .16s ease;
+}
+.share-half-go:hover {
+  border-color: rgba(173, 132, 56, .40);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 0 0 1px rgba(184, 138, 54, .14), 0 8px 14px -12px rgba(120, 84, 20, .85);
+}
+.share-half-go:hover::after { transform: translateX(2px); opacity: .95; }
+.share-half-go:active { background: rgba(139, 111, 208, .10); }
+.share-half-go:focus-visible { outline: 2px solid rgba(139, 111, 208, .55); outline-offset: 2px; }
+.share-pct {
+  display: block;
+  font-size: 17px; font-weight: 800; line-height: 1.1;
+  letter-spacing: -.01em;
+  color: #8a6320;
+  font-variant-numeric: tabular-nums;
+}
+.share-name {
+  display: flex; align-items: center; gap: 4px;
+  margin-top: 4px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.01em;
+  color: var(--ink);
+  min-width: 0;
+  word-break: keep-all;
+}
+.share-name > span:last-child { min-width: 0; overflow-wrap: break-word; }
+.share-ico { flex: 0 0 auto; font-size: 11.5px; line-height: 1; }
+.share-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px; font-weight: 650; line-height: 1.35;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.share-apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 9px;
+}
+/* Six apps, two by two (2026-12-15): three full rows of the same cell, so every
+   name — 마망 included — is the same size as the four before it. The old rule
+   that stretched an odd last app across the row is gone: the sixth cell filled
+   the hole it was written for, and the brief asks for one uniform square. */
+.share-app {
+  min-width: 0;
+  min-height: 50px;
+  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  background: var(--card-face-soft);
+  border: 1px solid var(--card-edge);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 0 0 1px rgba(118, 86, 176, .07);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.share-app:active { background: rgba(139, 111, 208, .10); }
+.share-app.is-leader {
+  border-color: rgba(184, 138, 54, .42);
+  background: var(--gold-tint-face);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 0 0 1px rgba(184, 138, 54, .16), 0 8px 14px -12px rgba(120, 84, 20, .8);
+}
+.share-app-head {
+  display: flex; align-items: center; gap: 5px;
+  min-width: 0;
+}
+.share-app-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.share-app-badge {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(172deg, #fbeed1, #f0d9a8);
+  border: 1px solid rgba(173, 132, 56, .34);
+  color: #6f4f10;
+  font-size: 9.5px; font-weight: 800; letter-spacing: .01em;
+  white-space: nowrap;
+}
+.share-app-count {
+  display: block;
+  font-size: 10.5px; font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.share-app.is-leader .share-app-count { color: #7a5a17; }
+.share-note {
+  margin-top: 10px;
+  font-size: 10.5px; font-weight: 650; line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
 .recent-list li {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 8px 11px;
@@ -2615,6 +2784,20 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   font-variant-numeric: tabular-nums;
 }
 
+/* The credit under the playlist (2026-12-14): one quiet paragraph on the page
+   itself, not another card — it is a note about the songs above it, and the
+   playlist should stay the last thing that looks like a sheet. Thin champagne
+   rule above it, 11.5px ink: readable on a phone, never louder than the songs. */
+.music-credit {
+  position: relative;
+  margin: 2px 4px 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--champagne-line);
+  font-size: 11.5px; font-weight: 650; line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
 @media (prefers-reduced-motion: reduce) {
   .music-stage.is-playing .music-art-halo { animation: none; }
   .music-list.is-playing .music-item.is-active .music-item-bars i { animation: none; transform: scaleY(.7); }

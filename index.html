@@ -710,6 +710,47 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         <ul class="recent-list" id="piRecentList" hidden></ul>
       </article>
 
+      <!-- 함께 만드는 선순환 (2026-12-14): right under the offering, because it
+           is what the offering becomes — 5% to the music that carries this app
+           and 5% to whichever linked app was opened most this month. Two halves
+           and six app buttons; app.js paints the counts and the leader's badge
+           from this browser's own taps. -->
+      <article class="card share-card" id="piShareCard">
+        <div class="share-head">
+          <!-- 2026-12-15, the reader's red box: 함께 만드는 선순환 was a gold 11px
+               eyebrow above the card, one step quieter than the two titles under
+               it. It is this card's title, so it is an h3 wearing their type
+               (16px / 800 / ink, normal leading and tracking — the same type as
+               "Test-Pi 송금 테스트" and "Pi 지갑 연결"). -->
+          <h3 class="share-title" data-i18n="share.eyebrow">함께 만드는 선순환</h3>
+          <span class="share-total" data-i18n="share.total">월 10% 나눔</span>
+        </div>
+
+        <div class="share-split">
+          <!-- The music half is a button (2026-12-15): it opens the BGM room in
+               this app, so it is a button rather than a link out. The arrow in
+               its corner is drawn by the stylesheet. -->
+          <button class="share-half share-half-go" id="shareMusicGo" type="button"
+                  data-i18n-aria="share.musicGoAria" aria-label="므나의 뮤직 — BGM 탭 열기">
+            <b class="share-pct">5%</b>
+            <span class="share-name"><span class="share-ico" aria-hidden="true">🎵</span><span data-i18n="share.musicTitle">므나의 뮤직</span></span>
+            <span class="share-sub" data-i18n="share.musicSub">힐링 음원 제작</span>
+          </button>
+          <div class="share-half">
+            <b class="share-pct">5%</b>
+            <span class="share-name"><span class="share-ico" aria-hidden="true">🌱</span><span data-i18n="share.appsTitle">연계 앱 나눔</span></span>
+            <span class="share-sub" data-i18n="share.appsSub">이달 최다 접속 앱</span>
+          </div>
+        </div>
+
+        <!-- Six real links in three rows of two, an even grid with no empty
+             corner. A tap opens the app in a new window and adds one to this
+             month's count for it; the leader wears a gold badge. app.js paints
+             names, counts and the badge. -->
+        <div class="share-apps" id="shareApps" role="group" data-i18n-aria="share.appsTitle" aria-label="연계 앱"></div>
+        <p class="share-note" data-i18n="share.note">이 브라우저에서 누른 만큼 이달 순위가 정해지고, 월말 정산과 Pi 송금 내역은 그대로 공개해요.</p>
+      </article>
+
       <!-- The one coin that comes back (2026-12-10): a real 0.01 Test-Pi
            A2U transfer from the app wallet into this pioneer's own wallet.
            It is the Testnet cheer five friends can claim in one tap. It stood
@@ -867,6 +908,12 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           <span class="music-item-dur">2:59</span>
         </button>
       </div>
+
+      <!-- The credit under the playlist (2026-12-14): every track is 므나 님's
+           own, and a fifth of what the app receives goes back into new music.
+           The two modes say it in their own words, so the paragraph carries
+           both keys and applyI18n picks the one the mode is in. -->
+      <p class="music-credit" id="musicCredit" data-i18n="music.credit" data-i18n-mind="music.creditMind">SoulSync의 모든 배경음악은 므나 님의 창작곡입니다. 매월 봉헌금의 5%는 새로운 힐링 음원 제작 지원비로 전달됩니다.</p>
     </section>
   </main>
 

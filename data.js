@@ -231,6 +231,24 @@
     "music.pause": { ko: "BGM 일시정지", en: "Pause the music", zh: "暂停音乐", vi: "Tạm dừng nhạc", ja: "音楽を一時停止" },
     "music.seek": { ko: "곡 진행 위치", en: "Song position", zh: "歌曲进度位置", vi: "Vị trí bài hát", ja: "曲の再生位置" },
     "music.hint": { ko: "네 곡을 차례로 들어요. 한 곡이 끝나면 다음 곡이 이어지고, 기도하거나 명상할 때는 잠시 멈춰요.", en: "Four songs, one after the other — the next follows on its own. It pauses while you pray or meditate.", zh: "四首歌，依次播放——一首结束就接下一首。祈祷或冥想时会暂停。", vi: "Bốn bài nối tiếp nhau — hết bài này sẽ sang bài kia. Nhạc tạm dừng khi bạn cầu nguyện hoặc thiền.", ja: "4曲を続けて。1曲が終わると次の曲へ。祈りや瞑想のあいだは止まります。" },
+    /* The credit under the playlist (2026-12-14): every track here is 므나's own,
+       and a fifth of what the app receives goes back into new music. The two
+       modes say it in their own words — offerings in the Catholic mode, the
+       hearts gathered in the mind-care mode. */
+    "music.credit": {
+      ko: "SoulSync의 모든 배경음악은 므나 님의 창작곡입니다. 매월 봉헌금의 5%는 새로운 힐링 음원 제작 지원비로 전달됩니다.",
+      en: "Every background track in SoulSync is Muna's own composition. 5% of each month's offerings goes to new healing music.",
+      zh: "SoulSync 的所有背景音乐都是姆纳的原创作品。每月奉献的 5% 将用于支持新的疗愈音乐制作。",
+      vi: "Mọi bản nhạc nền trong SoulSync đều do Muna sáng tác. 5% lễ vật mỗi tháng được dành để hỗ trợ sản xuất nhạc chữa lành mới.",
+      ja: "SoulSyncのBGMはすべてムナの書き下ろしです。毎月のささげものの5%は、新しいヒーリング音楽の制作費として届けられます。"
+    },
+    "music.creditMind": {
+      ko: "SoulSync의 모든 배경음악은 므나 님의 창작곡입니다. 매월 모아진 마음의 5%는 새로운 힐링 음원 제작 지원비로 전달됩니다.",
+      en: "Every background track in SoulSync is Muna's own composition. 5% of the hearts gathered each month goes to new healing music.",
+      zh: "SoulSync 的所有背景音乐都是姆纳的原创作品。每月汇聚的心意的 5% 将用于支持新的疗愈音乐制作。",
+      vi: "Mọi bản nhạc nền trong SoulSync đều do Muna sáng tác. 5% những tấm lòng gom lại mỗi tháng được dành để hỗ trợ sản xuất nhạc chữa lành mới.",
+      ja: "SoulSyncのBGMはすべてムナの書き下ろしです。毎月集まった心の5%は、新しいヒーリング音楽の制作費として届けられます。"
+    },
     "rosary.prevStep": { ko: "이전 기도", en: "Previous prayer", zh: "上一段祈祷", vi: "Lời nguyện trước", ja: "前の祈り" },
     "rosary.nextStep": { ko: "다음 기도", en: "Next prayer", zh: "下一段祈祷", vi: "Lời nguyện tiếp", ja: "次の祈り" },
     "rosary.seek": { ko: "기도 진행 위치", en: "Prayer position", zh: "祈祷进度位置", vi: "Vị trí trong lời nguyện", ja: "祈りの進行位置" },
@@ -452,6 +470,29 @@
     "pi.successMind": { ko: "응원이 기록되었어요", en: "Your support is recorded", zh: "应援已记录", vi: "Sự ủng hộ của bạn đã được ghi lại", ja: "応援が記録されました" },
     "pi.solidTitleMind": { ko: "글로벌 마음 돌봄", en: "Global Mind Care", zh: "全球心灵照护", vi: "Chăm sóc tâm trí toàn cầu", ja: "グローバル・マインドケア" },
     "pi.solidDescMind": { ko: "오늘 함께 마음을 돌본 파이오니어", en: "Pioneers caring for their minds today", zh: "今天一起照护心灵的先锋", vi: "Các pioneer cùng chăm sóc tâm trí hôm nay", ja: "今日一緒に心をケアしたパイオニア" },
+
+    /* 함께 만드는 선순환 (2026-12-14): the Pi tab's 10% sharing card — 5% to
+       the music that carries this app (므나) and 5% to whichever linked app was
+       opened most this month. Two halves and six app buttons, nothing more: the
+       card is read at a glance, between the offering above it and the wallet
+       below. */
+    "share.eyebrow": { ko: "함께 만드는 선순환", en: "A circle we make", zh: "一起缔造的善循环", vi: "Vòng tuần hoàn chung", ja: "ともにめぐらす好循環" },
+    "share.total": { ko: "월 10% 나눔", en: "10% each month", zh: "每月分享 10%", vi: "Chia sẻ 10% mỗi tháng", ja: "毎月10%を分かち合い" },
+    "share.musicTitle": { ko: "므나의 뮤직", en: "Muna's music", zh: "姆纳的音乐", vi: "Âm nhạc của Muna", ja: "ムナの音楽" },
+    "share.musicSub": { ko: "힐링 음원 제작", en: "New healing tracks", zh: "疗愈音乐制作", vi: "Sản xuất nhạc chữa lành", ja: "ヒーリング音楽の制作" },
+    "share.appsTitle": { ko: "연계 앱 나눔", en: "Linked-app gift", zh: "联动应用分享", vi: "Chia sẻ ứng dụng", ja: "連携アプリ" },
+    "share.appsSub": { ko: "이달 최다 접속 앱", en: "Most opened this month", zh: "本月访问最多的应用", vi: "Mở nhiều nhất tháng", ja: "今月の最多アクセス" },
+    "share.count": { ko: "이달 {n}회", en: "{n} this month", zh: "本月 {n} 次", vi: "{n} lần tháng này", ja: "今月{n}回" },
+    "share.top": { ko: "1위", en: "TOP", zh: "第一", vi: "TOP", ja: "1位" },
+    "share.openAria": { ko: "{name} 새 창에서 열기", en: "Open {name} in a new window", zh: "在新窗口打开 {name}", vi: "Mở {name} trong cửa sổ mới", ja: "{name} を新しいウィンドウで開く" },
+    "share.musicGoAria": { ko: "므나의 뮤직 — BGM 탭 열기", en: "Muna's music — open the BGM tab", zh: "姆纳的音乐 — 打开 BGM 标签", vi: "Âm nhạc của Muna — mở thẻ BGM", ja: "ムナの音楽 — BGMタブを開く" },
+    "share.note": {
+      ko: "이 브라우저에서 누른 만큼 이달 순위가 정해지고, 월말 정산과 Pi 송금 내역은 그대로 공개해요.",
+      en: "Taps in this browser set this month's order; the month-end gift and its Pi transfer are shown openly.",
+      zh: "本浏览器中的点击决定本月排名，月末结算与 Pi 转账明细都会公开。",
+      vi: "Số lần chạm trong trình duyệt này quyết định thứ hạng tháng; việc trao tặng cuối tháng và giao dịch Pi được công khai.",
+      ja: "このブラウザのタップで今月の順位が決まり、月末の贈り先とPi送金の記録は公開します。"
+    },
 
     /* The three heart challenges. The loop they describe is the point: joining
        is free, and every pioneer who finishes the daily routine through to the
@@ -2410,6 +2451,23 @@
     }
   };
 
+  /* -------------------------------------------------- the six linked apps
+     함께 만드는 선순환 (2026-12-14): the apps the Pi tab links to, with the
+     sign-up month's open count deciding which one receives the month's 5%.
+     `id` is what localStorage counts, `name` is what the button says (a proper
+     name in every language, so only 디부타데스 and 마망 are written in Korean
+     letters), and `url` is exactly the address 혀니 님 gave.
+     Pets (2026-12-15) is 수민 님's app and the sixth cell: six names in a
+     two-column grid fill three rows, so the card leaves no empty corner. */
+  var SHARE_APPS = [
+    { id: "dropbydrop", name: { ko: "Drop by Drop", en: "Drop by Drop", zh: "Drop by Drop", vi: "Drop by Drop", ja: "Drop by Drop" }, url: "https://dropbydropwsh3438.pinet.com/" },
+    { id: "voupi", name: { ko: "VouPi", en: "VouPi", zh: "VouPi", vi: "VouPi", ja: "VouPi" }, url: "https://voupi-main.vercel.app/" },
+    { id: "dibutades", name: { ko: "디부타데스", en: "Dibutades", zh: "Dibutades", vi: "Dibutades", ja: "ディブタデス" }, url: "https://ecosystem.pinet.com/apps/6aa94dd44fc636e1c6d24c26" },
+    { id: "bnpi", name: { ko: "BNPi", en: "BNPi", zh: "BNPi", vi: "BNPi", ja: "BNPi" }, url: "https://bnpi.ch/" },
+    { id: "maman", name: { ko: "마망", en: "Maman", zh: "Maman", vi: "Maman", ja: "ママン" }, url: "https://pi-app-server.vercel.app/" },
+    { id: "pets", name: { ko: "Pets", en: "Pets", zh: "Pets", vi: "Pets", ja: "ペッツ" }, url: "https://pets5569.pinet.com/" }
+  ];
+
   var DATA = {
     ui: UI,
     moods: MOODS,
@@ -2429,6 +2487,7 @@
     challenges: CHALLENGES,
     gemPins: GEM_PINS,
     themeCards: THEME_CARDS,
+    shareApps: SHARE_APPS,
     boosterSp: 5,
     attendance: ATTENDANCE,
     langs: ["ko", "en", "zh", "vi", "ja"],

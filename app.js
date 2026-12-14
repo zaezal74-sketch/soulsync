@@ -362,6 +362,7 @@
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentToggle",
       "piA2uCard", "piA2uRow", "piA2uBtn", "piA2uStatus", "piA2uNote",
       "piRecentLabel", "piRecentCount", "piRecentSummary", "piRecentList",
+      "piShareCard", "shareApps", "shareMusicGo", "musicCredit",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
       "minuteStartBtn", "minuteDoneBtn", "toast", "tabbar",
@@ -4372,10 +4373,127 @@
 
     renderOfferings();
     renderA2u();
+    renderShare();
 
     var mine = state.pi.mine || 0;
     el.solidCount.textContent = (solidarityBase() + mine).toLocaleString(locale());
     el.solidMine.textContent = t("pi.solidMine", { n: mine });
+  }
+
+  /* ------------------------------------- 함께 만드는 선순환 (월 10% 나눔)
+     The promise the Pi tab makes in the words above the wallet (2026-12-14):
+     of what this app receives each month, 5% goes to the quiet music that
+     carries it (므나) and 5% to whichever linked app was opened most from here.
+
+     The month's order is counted in this browser alone — one key holding
+     `{ month, counts }`, reset when the calendar turns — because the app has no
+     server to ask. That is also why the card says so in its last line: the
+     count is a local tally, and the month-end gift and its Pi transfer are what
+     gets published. No number on this card is invented. */
+  var SHARE_KEY = "soulsync_share_clicks";
+
+  function shareMonthKey(d) {
+    var now = d || new Date();
+    return now.getFullYear() + "-" + pad2(now.getMonth() + 1);
+  }
+
+  /* Every app the card lists, at zero, then whatever this month's record holds.
+     A save from another month is simply not read: the month starts even. */
+  function readShareClicks() {
+    var counts = {};
+    (D.shareApps || []).forEach(function (a) { counts[a.id] = 0; });
+    try {
+      var raw = window.localStorage.getItem(SHARE_KEY);
+      var saved = raw ? JSON.parse(raw) : null;
+      if (saved && saved.month === shareMonthKey() && saved.counts && typeof saved.counts === "object") {
+        (D.shareApps || []).forEach(function (a) {
+          counts[a.id] = Math.max(0, Math.floor(Number(saved.counts[a.id]) || 0));
+        });
+      }
+    } catch (err) { /* private mode: the card still draws, at zero */ }
+    return counts;
+  }
+
+  function bumpShareClick(id) {
+    var counts = readShareClicks();
+    if (!Object.prototype.hasOwnProperty.call(counts, id)) return counts;
+    counts[id] += 1;
+    try {
+      window.localStorage.setItem(SHARE_KEY,
+        JSON.stringify({ month: shareMonthKey(), counts: counts }));
+    } catch (err) { /* private mode: the tap still opens the app */ }
+    return counts;
+  }
+
+  /* The one app in front this month, or nobody: an even top is not a leader,
+     and a month with no taps has none either. */
+  function shareLeader(counts) {
+    var best = null, top = 0, tie = false;
+    (D.shareApps || []).forEach(function (a) {
+      var n = counts[a.id] || 0;
+      if (n > top) { top = n; best = a.id; tie = false; }
+      else if (n === top && n > 0) tie = true;
+    });
+    return top > 0 && !tie ? best : null;
+  }
+
+  /* The grid is built once per paint, because every name is copy in the
+     reader's language. Each cell is a real link: without JavaScript, or before
+     it runs, the six addresses still go where they say they go. */
+  function renderShare() {
+    if (!el.shareApps) return;
+    el.shareApps.innerHTML = "";
+    (D.shareApps || []).forEach(function (a) {
+      var name = L(a.name);
+      var link = document.createElement("a");
+      link.className = "share-app";
+      link.href = a.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.setAttribute("data-share-app", a.id);
+      link.setAttribute("aria-label", t("share.openAria", { name: name }));
+      var head = document.createElement("span");
+      head.className = "share-app-head";
+      var label = document.createElement("span");
+      label.className = "share-app-name";
+      label.textContent = name;
+      head.appendChild(label);
+      var count = document.createElement("span");
+      count.className = "share-app-count";
+      link.appendChild(head);
+      link.appendChild(count);
+      el.shareApps.appendChild(link);
+    });
+    paintShare();
+  }
+
+  /* The counts and the leader's badge, painted in place: a tap must not take
+     the link out from under the browser a moment before it opens it. */
+  function paintShare() {
+    if (!el.shareApps) return;
+    var counts = readShareClicks();
+    var leader = shareLeader(counts);
+    var links = el.shareApps.querySelectorAll("[data-share-app]");
+    for (var i = 0; i < links.length; i++) {
+      var link = links[i];
+      var id = link.getAttribute("data-share-app");
+      var isLeader = leader === id;
+      link.classList.toggle("is-leader", isLeader);
+      var count = link.querySelector(".share-app-count");
+      if (count) count.textContent = t("share.count", { n: counts[id] || 0 });
+      var head = link.querySelector(".share-app-head");
+      var badge = link.querySelector(".share-app-badge");
+      if (isLeader && head && !badge) {
+        badge = document.createElement("span");
+        badge.className = "share-app-badge";
+        badge.textContent = t("share.top");
+        head.appendChild(badge);
+      } else if (!isLeader && badge && badge.parentNode) {
+        badge.parentNode.removeChild(badge);
+      } else if (isLeader && badge) {
+        badge.textContent = t("share.top");
+      }
+    }
   }
 
   /* ------------------------------------------------- my own offerings
@@ -5328,6 +5446,29 @@
       });
     }
 
+    // 함께 만드는 선순환: the music half is a door into this app, not out of it.
+    // A tap opens the BGM room, where the songs that 5% pays for are kept.
+    if (el.shareMusicGo) {
+      el.shareMusicGo.addEventListener("click", function () {
+        buzz(6);
+        switchTab("music");
+      });
+    }
+
+    // 함께 만드는 선순환: a tap on one of the six apps opens it in a new window
+    // and adds one to this month's tally for it. The link is left in place —
+    // paintShare() only refreshes the counts and the badge — so the browser's
+    // own default action still carries the reader to the app.
+    if (el.shareApps) {
+      el.shareApps.addEventListener("click", function (e) {
+        var link = e.target && e.target.closest ? e.target.closest("[data-share-app]") : null;
+        if (!link) return;
+        buzz(8);
+        bumpShareClick(link.getAttribute("data-share-app"));
+        paintShare();
+      });
+    }
+
     // 오늘 N/3 완료 · 홈에서 채우기 →: the count is the door to the list that
     // fills it, so the tap lands on home with 오늘의 작은 루틴 in view instead of
     // at the top of a screen the reader would have to scroll again.
@@ -5722,6 +5863,9 @@
     openPiLogin: openPiLogin,
     closePiLogin: closePiLogin,
     connectPi: connectPi,
+    // The month's own tally behind 함께 만드는 선순환, for a check or a debugger.
+    shareClicks: readShareClicks,
+    shareLeader: function () { return shareLeader(readShareClicks()); },
     // The welcome dialog, its remembered answer, and the way back into it.
     welcome: function () {
       return {
