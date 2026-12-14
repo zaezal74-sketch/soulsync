@@ -507,6 +507,79 @@
        adds a bonus, and none of it is Pi. */
     "sp.guideNote": { ko: "무료 챌린지를 완주하면 보너스 SP도 쌓여요. Pi가 아니라 앱 안에서만 쓰는 활동 포인트예요.", en: "Finishing a free challenge adds a bonus too. It is not Pi — an activity point used only inside the app.", zh: "免费挑战完赛后也会加上奖励。这不是 Pi，而是只在应用内使用的活动积分。", vi: "Hoàn thành thử thách miễn phí cũng được cộng thêm. Đây không phải Pi — điểm hoạt động chỉ dùng trong ứng dụng.", ja: "無料チャレンジを完走するとボーナスも加わります。Piではなく、アプリの中だけで使う活動ポイントです。" },
 
+    /* 보석 핀 (gem pins) and the theme cards they open (2026-12-13). A finished
+       free challenge raises the pin a tier — GP at a week, Ruby at two weeks,
+       Diamond at a month — and each tier hands the reader one theme card of
+       their choosing. The card is a digital collectible, never Pi, and its
+       serial is what a Pi NFT would carry if the ecosystem opens that door. */
+    "gem.eyebrow": { ko: "보석 핀 · 완주 인증", en: "GEM PIN · COMPLETION", zh: "宝石徽章 · 完赛认证", vi: "HUY HIỆU ĐÁ QUÝ · CHỨNG NHẬN HOÀN THÀNH", ja: "ジュエルピン・完走認定" },
+    "gem.title": { ko: "내 보석 핀", en: "My gem pin", zh: "我的宝石徽章", vi: "Huy hiệu đá quý của tôi", ja: "わたしのジュエルピン" },
+    "gem.sub": { ko: "챌린지를 완주할 때마다 핀 등급이 올라가요.", en: "Each challenge you finish raises your pin a tier.", zh: "每完成一次挑战，徽章等级就会提升。", vi: "Mỗi thử thách hoàn thành, huy hiệu của bạn lên một bậc.", ja: "チャレンジを完走するたびに、ピンの等級が上がります。" },
+    "gem.current": { ko: "지금 등급", en: "Current tier", zh: "当前等级", vi: "Cấp hiện tại", ja: "現在の等級" },
+    "gem.earnedOn": { ko: "{date} 획득", en: "Earned {date}", zh: "{date} 获得", vi: "Nhận ngày {date}", ja: "{date} 獲得" },
+    "gem.none": { ko: "아직 보석 핀이 없어요", en: "No gem pin yet", zh: "还没有宝石徽章", vi: "Chưa có huy hiệu đá quý", ja: "まだジュエルピンはありません" },
+    "gem.noneHint": { ko: "7일 챌린지를 완주하면 첫 핀이 열려요.", en: "Finish the 7-day challenge and your first pin opens.", zh: "完成 7 天挑战，第一枚徽章就会开启。", vi: "Hoàn thành thử thách 7 ngày, huy hiệu đầu tiên sẽ mở.", ja: "7日間チャレンジを完走すると、最初のピンが開きます。" },
+    "gem.ladder": { ko: "보석 핀 등급", en: "Pin tiers", zh: "徽章等级", vi: "Các cấp huy hiệu", ja: "ピンの等級" },
+    "gem.cond": { ko: "{days}일 챌린지 완주", en: "Finish the {days}-day challenge", zh: "完成 {days} 天挑战", vi: "Hoàn thành thử thách {days} ngày", ja: "{days}日間チャレンジを完走" },
+    "gem.state.next": { ko: "다음 목표", en: "Next", zh: "下一目标", vi: "Mục tiêu kế", ja: "次の目標" },
+    "gem.state.locked": { ko: "잠김", en: "Locked", zh: "未开启", vi: "Chưa mở", ja: "ロック中" },
+    "gem.chipAria": { ko: "현재 보석 핀 {name} · 루틴 탭에서 보기", en: "Gem pin {name} · open the Routine tab", zh: "当前宝石徽章 {name} · 在习惯页查看", vi: "Huy hiệu {name} · xem ở tab Thói quen", ja: "現在のジュエルピン {name}・習慣タブで見る" },
+    "gem.note": { ko: "완주할 때마다 테마 카드 한 장을 골라 소장할 수 있어요.", en: "Every finish lets you collect one theme card of your choice.", zh: "每次完赛，都可以挑选并收藏一张主题卡片。", vi: "Mỗi lần hoàn thành, bạn chọn và sở hữu một thẻ chủ đề.", ja: "完走のたびに、テーマカードを一枚選んで所蔵できます。" },
+    "gem.giftReady": { ko: "카드 {n}장을 고를 수 있어요", en: "Cards waiting: {n}", zh: "可挑选 {n} 张卡片", vi: "Có {n} thẻ để chọn", ja: "カードを {n} 枚選べます" },
+    "gem.giftBtn": { ko: "카드 고르기", en: "Choose a card", zh: "挑选卡片", vi: "Chọn thẻ", ja: "カードを選ぶ" },
+    "card.eyebrow": { ko: "내 소장 카드", en: "MY COLLECTIBLE CARDS", zh: "我的收藏卡片", vi: "THẺ SƯU TẦM CỦA TÔI", ja: "わたしの所蔵カード" },
+    "card.count": { ko: "{n}장 소장", en: "{n} collected", zh: "已收藏 {n} 张", vi: "Đã sở hữu {n} thẻ", ja: "{n}枚 所蔵" },
+    "card.empty": { ko: "아직 소장한 카드가 없어요", en: "No card collected yet", zh: "还没有收藏的卡片", vi: "Chưa sở hữu thẻ nào", ja: "まだ所蔵カードはありません" },
+    "card.emptyHint": { ko: "보석 핀을 완주하면 테마 카드 한 장을 골라 소장할 수 있어요.", en: "Finish a gem pin to choose one theme card and keep it.", zh: "完成宝石徽章后，可以挑选一张主题卡片收藏。", vi: "Hoàn thành huy hiệu đá quý để chọn và sở hữu một thẻ chủ đề.", ja: "ジュエルピンを完走すると、テーマカードを一枚選んで所蔵できます。" },
+    "card.serial": { ko: "일련번호", en: "Serial", zh: "编号", vi: "Số sê-ri", ja: "シリアル" },
+    "card.owner": { ko: "소유자", en: "Owner", zh: "持有者", vi: "Chủ sở hữu", ja: "所有者" },
+    "card.issued": { ko: "발급일", en: "Issued", zh: "发行日", vi: "Ngày phát hành", ja: "発行日" },
+    "card.tier": { ko: "등급", en: "Tier", zh: "等级", vi: "Cấp", ja: "等級" },
+    "card.theme": { ko: "테마", en: "Theme", zh: "主题", vi: "Chủ đề", ja: "テーマ" },
+    "card.version": { ko: "버전", en: "Version", zh: "版本", vi: "Phiên bản", ja: "バージョン" },
+    "card.nftBadge": { ko: "디지털 소장품 · Pi NFT 연동 준비", en: "Digital collectible · ready for Pi NFT", zh: "数字收藏品 · 已为 Pi NFT 做好准备", vi: "Vật phẩm sưu tầm số · sẵn sàng cho Pi NFT", ja: "デジタル所蔵品・Pi NFT 連携準備" },
+    "card.nftNote": { ko: "발행 정보(일련번호·테마·등급·발급일)는 Pi NFT 연동 때 그대로 올라가요.", en: "This record — serial, theme, tier and date — is what will go on-chain with Pi NFT.", zh: "发行信息（编号、主题、等级、发行日）将在 Pi NFT 联动时原样上链。", vi: "Thông tin phát hành (số sê-ri, chủ đề, cấp, ngày) sẽ được đưa lên chuỗi cùng Pi NFT.", ja: "発行情報（シリアル・テーマ・等級・発行日）はPi NFT連携の際にそのまま記録されます。" },
+    "card.booster": { ko: "🚀 부스터 혜택 (Active)", en: "🚀 Holder booster (Active)", zh: "🚀 加成福利（生效中）", vi: "🚀 Ưu đãi booster (Đang hoạt động)", ja: "🚀 ブースター特典（有効）" },
+    "card.boosterNote": { ko: "소장 카드가 있는 동안, 하루 한 번 적용돼요.", en: "While you hold the card, once a day.", zh: "持有卡片期间，每天生效一次。", vi: "Khi còn giữ thẻ, mỗi ngày một lần.", ja: "カードを所蔵しているあいだ、一日一回だけ適用されます。" },
+    "card.metaTitle": { ko: "발행 내역", en: "Issue record", zh: "发行记录", vi: "Hồ sơ phát hành", ja: "発行記録" },
+    "card.mindTag": { ko: "마음 카드", en: "Mind card", zh: "心灵卡", vi: "Thẻ tâm trí", ja: "心のカード" },
+    "card.faithTag": { ko: "말씀 카드", en: "Scripture card", zh: "圣言卡", vi: "Thẻ Lời Chúa", ja: "みことばカード" },
+    "card.viewAria": { ko: "{theme} 소장 카드 상세 보기", en: "Open the {theme} card", zh: "查看{theme}收藏卡详情", vi: "Xem chi tiết thẻ {theme}", ja: "{theme}カードの詳細を見る" },
+    /* The flip (2026-12-14): one card, two faces — the painting the reader
+       meets first and the word a tap turns up. The hint rides the face it
+       leads away from, and the button under the card says the same thing in
+       fewer letters. Catholic cards speak of 말씀, mind-care cards of 마음 글. */
+    "card.tapVerse": { ko: "탭하여 말씀 보기", en: "Tap to read the verse", zh: "点按阅读圣言", vi: "Chạm để đọc Lời Chúa", ja: "タップしてみことばを見る" },
+    "card.tapMind": { ko: "탭하여 마음 글 보기", en: "Tap to read the line", zh: "点按阅读心灵文字", vi: "Chạm để đọc lời tâm trí", ja: "タップして心の言葉を見る" },
+    "card.tapArt": { ko: "탭하여 그림 보기", en: "Tap for the art", zh: "点按查看图画", vi: "Chạm để xem hình", ja: "タップして絵を見る" },
+    "card.flipVerse": { ko: "말씀 보기", en: "Read the verse", zh: "阅读圣言", vi: "Đọc Lời Chúa", ja: "みことばを見る" },
+    "card.flipMind": { ko: "마음 글 보기", en: "Read the line", zh: "阅读心灵文字", vi: "Đọc lời tâm trí", ja: "心の言葉を見る" },
+    "card.flipArt": { ko: "그림 보기", en: "See the art", zh: "查看图画", vi: "Xem hình", ja: "絵を見る" },
+    "card.flipCardAria": { ko: "카드 뒤집기: {face}", en: "Flip the card: {face}", zh: "翻转卡片：{face}", vi: "Lật thẻ: {face}", ja: "カードを裏返す：{face}" },
+    "card.ownerGuest": { ko: "게스트", en: "Guest", zh: "访客", vi: "Khách", ja: "ゲスト" },
+    "gift.eyebrow": { ko: "완주 기념 · 테마 카드", en: "COMPLETION GIFT · THEME CARD", zh: "完赛纪念 · 主题卡片", vi: "KỶ NIỆM HOÀN THÀNH · THẺ CHỦ ĐỀ", ja: "完走記念・テーマカード" },
+    "gift.title": { ko: "어떤 카드를 소장할까요?", en: "Which card will you keep?", zh: "想收藏哪一张卡片？", vi: "Bạn muốn sở hữu thẻ nào?", ja: "どのカードを所蔵しますか？" },
+    "gift.sub": { ko: "지금 내 마음에 필요한 한 장을 골라 보세요.", en: "Choose the one your heart needs today.", zh: "挑选一张此刻心里需要的卡片。", vi: "Hãy chọn một thẻ mà lòng bạn đang cần.", ja: "今の心に必要な一枚を選んでください。" },
+    "gift.pick": { ko: "이 카드로 소장하기", en: "Keep this card", zh: "收藏这张卡", vi: "Sở hữu thẻ này", ja: "このカードを所蔵する" },
+    "gift.minted": { ko: "{serial} 카드를 소장했어요", en: "{serial} is now yours", zh: "已收藏 {serial}", vi: "Bạn đã sở hữu {serial}", ja: "{serial} を所蔵しました" },
+    "gift.tierPin": { ko: "{name} 완주 기념", en: "{name} completion", zh: "{name} 完赛纪念", vi: "Kỷ niệm hoàn thành {name}", ja: "{name} 完走記念" },
+    "gift.pending": { ko: "발급 대기", en: "Awaiting issue", zh: "等待发行", vi: "Chờ phát hành", ja: "発行待ち" },
+    "gift.chooseHint": { ko: "테마를 누르면 카드가 미리 보여요.", en: "Tap a theme to preview the card.", zh: "点按主题即可预览卡片。", vi: "Chạm vào chủ đề để xem trước thẻ.", ja: "テーマを押すとカードがプレビューされます。" },
+    "gift.booster": { ko: "소장 부스터", en: "Holder booster", zh: "收藏加成", vi: "Booster sở hữu", ja: "所蔵ブースター" },
+    "gift.more": { ko: "남은 선물 {n}장", en: "{n} more waiting", zh: "还有 {n} 张待选", vi: "Còn {n} thẻ đang chờ", ja: "あと {n} 枚あります" },
+    /* Choosing or drawing (2026-12-14): the reader says whether the card is
+       picked by mood or dealt to them, so the dialog has one switch on top of
+       the preview and everything under it follows that choice. */
+    "gift.modeAria": { ko: "카드를 고르는 방법", en: "How to choose the card", zh: "选择卡片的方式", vi: "Cách chọn thẻ", ja: "カードの選び方" },
+    "gift.modeDirect": { ko: "직접 고르기", en: "Choose my mood", zh: "亲自挑选", vi: "Tự chọn", ja: "自分で選ぶ" },
+    "gift.modeRandom": { ko: "랜덤 뽑기", en: "Draw a card", zh: "随机抽取", vi: "Rút ngẫu nhiên", ja: "ランダムに引く" },
+    "gift.sealedLabel": { ko: "오늘 나에게 온 한 장", en: "The card meant for today", zh: "今天来到你面前的一张", vi: "Một tấm thẻ dành cho hôm nay", ja: "今日のあなたへの一枚" },
+    "gift.sealedHint": { ko: "아래 버튼을 눌러 뽑아 보세요", en: "Press the button below to draw", zh: "按下下方按钮抽取", vi: "Nhấn nút bên dưới để rút", ja: "下のボタンを押して引いてみましょう" },
+    "gift.draw": { ko: "랜덤으로 뽑기", en: "Draw a card", zh: "随机抽取一张", vi: "Rút một thẻ", ja: "ランダムに引く" },
+    "gift.redraw": { ko: "다시 뽑기", en: "Draw again", zh: "再抽一次", vi: "Rút lại", ja: "もう一度引く" },
+    "gift.drawn": { ko: "{theme} 카드를 뽑았어요", en: "You drew the {theme} card", zh: "抽到了{theme}卡片", vi: "Bạn đã rút được thẻ {theme}", ja: "{theme}のカードを引きました" },
+    "gift.drawnHint": { ko: "카드를 눌러 글을 읽어 보세요.", en: "Tap the card to read its line.", zh: "点按卡片阅读其中的文字。", vi: "Chạm vào thẻ để đọc lời trên đó.", ja: "カードをタップして言葉を読んでみましょう。" },
+
     "minute.title": { ko: "1분 기도", en: "One-minute prayer", zh: "1分钟祈祷", vi: "Cầu nguyện 1 phút", ja: "1分の祈り" },
     "minute.start": { ko: "1분 시작하기", en: "Begin one minute", zh: "开始一分钟", vi: "Bắt đầu một phút", ja: "1分を始める" },
     "minute.step": { ko: "{n} / {total}", en: "{n} / {total}", zh: "{n} / {total}", vi: "{n} / {total}", ja: "{n} / {total}" },
@@ -1295,6 +1368,39 @@
         ko: "“멈추어라, 그리고 내가 하느님임을 알아라.”",
         en: "“Be still, and know that I am God.”", zh: "「你们要停手，要知道我是天主。」", vi: "“Hãy ở yên và hãy biết rằng Ta là Thiên Chúa.”", ja: "「立ち止まって、わたしが神であることを知れ。」"
       }
+    },
+    /* The three moods the card shelf added on the reader's word (2026-12-14):
+       joy, love and the patience that waits. Same rule as every verse here —
+       the Catholic wording, with its own reference in each language. */
+    joy: {
+      ref: { ko: "필리피 4,4", en: "Philippians 4:4", zh: "斐理伯书 4:4", vi: "Thư gửi tín hữu Philípphê 4,4", ja: "フィリピの信徒への手紙 4:4" },
+      text: {
+        ko: "“주님 안에서 늘 기뻐하십시오. 거듭 말합니다. 기뻐하십시오.”",
+        en: "“Rejoice in the Lord always; again I will say, rejoice.”",
+        zh: "「你们在主内应当常常喜乐，我再说：你们应当喜乐！」",
+        vi: "“Anh em hãy vui mừng trong Chúa luôn mãi. Tôi nhắc lại: anh em hãy vui mừng!”",
+        ja: "「主において常に喜びなさい。重ねて言います。喜びなさい。」"
+      }
+    },
+    love: {
+      ref: { ko: "1요한 4,16", en: "1 John 4:16", zh: "若望一书 4:16", vi: "Thư thứ nhất của Thánh Gioan 4,16", ja: "ヨハネの手紙一 4:16" },
+      text: {
+        ko: "“하느님은 사랑이십니다. 사랑 안에 머무르는 사람은 하느님 안에 머무르고 하느님께서도 그 사람 안에 머무르십니다.”",
+        en: "“God is love. Whoever lives in love lives in God, and God in them.”",
+        zh: "「天主是爱，那存留在爱内的，就存留在天主内，天主也存留在他内。」",
+        vi: "“Thiên Chúa là tình yêu. Ai ở trong tình yêu thì ở trong Thiên Chúa, và Thiên Chúa ở trong người ấy.”",
+        ja: "「神は愛です。愛にとどまる人は、神の内にとどまり、神もその人の内にとどまってくださいます。」"
+      }
+    },
+    patience: {
+      ref: { ko: "로마 12,12", en: "Romans 12:12", zh: "罗马书 12:12", vi: "Thư gửi tín hữu Rôma 12,12", ja: "ローマの信徒への手紙 12:12" },
+      text: {
+        ko: "“희망 속에 기뻐하고 환난 중에 인내하며 기도에 전념하십시오.”",
+        en: "“Be joyful in hope, patient in affliction, faithful in prayer.”",
+        zh: "「在希望中喜乐，在患难中忍耐，在祈祷上恒心。」",
+        vi: "“Hãy vui mừng trong niềm hy vọng, kiên nhẫn trong gian nan, và chuyên cần trong việc cầu nguyện.”",
+        ja: "「希望をもって喜び、苦難を耐え忍び、たゆまず祈りなさい。」"
+      }
     }
   };
 
@@ -1942,6 +2048,314 @@
     }
   ];
 
+  /* ------------------------------------------------------ Gem pins & cards
+     Three tiers of the same promise: finish a free challenge and the pin you
+     wear moves up one stone. GP comes with the week, Ruby with the fortnight,
+     Diamond with the month; each one also hands over one theme card of the
+     reader's choosing. `code` is the prefix of a card's serial (#GP-001), and
+     `sp` is the completion bonus the challenge itself already pays — printed
+     here too so the pin card and the challenge card can never disagree. */
+  var GEM_PINS = [
+    {
+      key: "gp", code: "GP", challenge: "week", days: 7, sp: 100,
+      name: { ko: "GP (골드 핀)", en: "GP (Gold Pin)", zh: "GP（金徽章）", vi: "GP (Huy hiệu Vàng)", ja: "GP（ゴールドピン）" },
+      short: { ko: "골드", en: "Gold", zh: "金", vi: "Vàng", ja: "ゴールド" }
+    },
+    {
+      key: "ruby", code: "RUBY", challenge: "fortnight", days: 14, sp: 250,
+      name: { ko: "루비 핀", en: "Ruby Pin", zh: "红宝石徽章", vi: "Huy hiệu Hồng ngọc", ja: "ルビーピン" },
+      short: { ko: "루비", en: "Ruby", zh: "红宝石", vi: "Hồng ngọc", ja: "ルビー" }
+    },
+    {
+      key: "diamond", code: "DIA", challenge: "month", days: 30, sp: 600,
+      name: { ko: "다이아 핀", en: "Diamond Pin", zh: "钻石徽章", vi: "Huy hiệu Kim cương", ja: "ダイヤモンドピン" },
+      short: { ko: "다이아", en: "Diamond", zh: "钻石", vi: "Kim cương", ja: "ダイヤ" }
+    }
+  ];
+
+  /* The themes a gem pin opens — eight of them (2026-12-14). Both modes read
+     the same set: the Catholic card carries a verse already verified in VERSES
+     plus one line of meditation, while the mind-care card carries an original
+     warm line and a breathing line. `boosterAct` is the act a held card tops up (+5 SP, once a
+     day, see app.js); `booster` is the sentence printed on the card. */
+  var THEME_CARDS = [
+    {
+      key: "peace", verse: "peace", boosterAct: "practice",
+      img: "assets/cards/peace.jpg",
+      name: { ko: "평안", en: "Peace", zh: "平安", vi: "Bình an", ja: "平和" },
+      subtitle: { ko: "숨을 고르는 마음", en: "A heart that breathes", zh: "让呼吸平定的心", vi: "Một trái tim biết thở", ja: "息を整える心" },
+      meditation: {
+        ko: "오늘의 염려를 잠시 내려놓아요. 숨을 쉬는 이 순간에도 평화는 이미 가까이 있어요.",
+        en: "Set today's worries down for a moment. Even in this one breath, peace is already near.",
+        zh: "把今天的忧虑暂时放下。就在这一口呼吸里，平安已经靠近。",
+        vi: "Hãy tạm đặt những lo lắng hôm nay xuống. Ngay trong hơi thở này, bình an đã ở rất gần.",
+        ja: "今日の思い煩いを、しばらく置いてみましょう。この一呼吸の中にも、平和はもう近くにあります。"
+      },
+      mindLine: {
+        ko: "지금 이 호흡 한 번이면 충분해요. 마음의 소란은 잠시 쉬어 갈 수 있어요.",
+        en: "One breath, right now, is enough. The noise in your mind can rest a while.",
+        zh: "此刻这一次呼吸就够了。心里的喧闹可以暂时休息。",
+        vi: "Chỉ một hơi thở ngay lúc này là đủ. Sự ồn ào trong tâm trí có thể nghỉ một lát.",
+        ja: "いまのこの一呼吸で十分です。心のざわめきは、少し休んでいい。"
+      },
+      breath: {
+        ko: "들이쉬며 4초 · 멈추며 2초 · 내쉬며 6초",
+        en: "In 4 · hold 2 · out 6",
+        zh: "吸气 4 秒 · 停留 2 秒 · 呼气 6 秒",
+        vi: "Hít 4 giây · giữ 2 giây · thở ra 6 giây",
+        ja: "吸う4秒・止める2秒・吐く6秒"
+      },
+      booster: {
+        ko: "기도·명상·호흡을 마치면 +5 SP",
+        en: "Finish a prayer, sit or breath: +5 SP",
+        zh: "完成祈祷、冥想或呼吸 +5 SP",
+        vi: "Hoàn thành cầu nguyện, thiền hoặc thở: +5 SP",
+        ja: "祈り・瞑想・呼吸を終えると +5 SP"
+      }
+    },
+    {
+      key: "gratitude", verse: "thanks", boosterAct: "journal",
+      img: "assets/cards/gratitude.jpg",
+      name: { ko: "감사", en: "Gratitude", zh: "感恩", vi: "Biết ơn", ja: "感謝" },
+      subtitle: { ko: "받은 것을 세는 마음", en: "A heart that counts gifts", zh: "细数所获的心", vi: "Một trái tim biết đếm ơn", ja: "いただいたものを数える心" },
+      meditation: {
+        ko: "오늘 주어진 작은 것들을 하나씩 세어 봐요. 감사는 없는 것을 채우는 대신, 있는 것을 보게 해요.",
+        en: "Count the small things today gave you, one by one. Gratitude doesn't fill what is missing — it lets you see what is here.",
+        zh: "把今天得到的小事一一数一数。感恩不是填补缺少的，而是让你看见已有的。",
+        vi: "Hãy đếm từng điều nhỏ bé hôm nay mang đến. Biết ơn không lấp đầy điều thiếu, mà giúp bạn thấy điều đang có.",
+        ja: "今日与えられた小さなものを、ひとつずつ数えてみましょう。感謝は足りないものを埋めるのではなく、あるものを見せてくれます。"
+      },
+      mindLine: {
+        ko: "오늘 하루에도 내게 남은 다정한 것들이 있어요. 그중 하나만 떠올려 봐요.",
+        en: "Even today, something kind was left with you. Think of just one.",
+        zh: "今天也留下了温柔的片刻。只想其中的一个就好。",
+        vi: "Ngay hôm nay cũng có điều dịu dàng còn lại bên bạn. Chỉ cần nhớ một điều thôi.",
+        ja: "今日にも、やさしいものが残っています。そのうちのひとつだけ思い出してみましょう。"
+      },
+      breath: {
+        ko: "들이쉬며 '받았습니다' · 내쉬며 '감사합니다'",
+        en: "In: “I received.” Out: “Thank you.”",
+        zh: "吸气时说「我领受了」· 呼气时说「谢谢」",
+        vi: "Hít vào: “Con đã nhận.” Thở ra: “Con biết ơn.”",
+        ja: "吸って「いただきました」・吐いて「ありがとうございます」"
+      },
+      booster: {
+        ko: "감사 기록을 남기면 +5 SP",
+        en: "Write a gratitude note: +5 SP",
+        zh: "写下感恩记录 +5 SP",
+        vi: "Ghi lại lòng biết ơn: +5 SP",
+        ja: "感謝の記録を残すと +5 SP"
+      }
+    },
+    {
+      key: "comfort", verse: "lonely", boosterAct: "word",
+      img: "assets/cards/comfort.jpg",
+      name: { ko: "위로", en: "Comfort", zh: "安慰", vi: "An ủi", ja: "慰め" },
+      subtitle: { ko: "상한 마음을 안는 마음", en: "A heart that holds the wounded", zh: "拥抱受伤的心", vi: "Một trái tim ôm lấy nỗi đau", ja: "傷ついた心を抱く心" },
+      meditation: {
+        ko: "지금 힘든 마음 그대로도 괜찮아요. 상한 마음 곁에 주님은 더 가까이 계세요.",
+        en: "It's all right to feel exactly what you feel now. The Lord is closest to the brokenhearted.",
+        zh: "此刻的心情原样就好。上主最亲近心灵破碎的人。",
+        vi: "Cứ để lòng mình như hiện tại cũng được. Chúa ở gần nhất bên những tâm hồn tan vỡ.",
+        ja: "いまの苦しい気持ちのままで大丈夫。砕かれた心のそばに、主はもっとも近くおられます。"
+      },
+      mindLine: {
+        ko: "잘하고 있어요. 오늘은 스스로에게 조금 더 다정해도 괜찮은 날이에요.",
+        en: "You're doing well. Today is a day you may be a little kinder to yourself.",
+        zh: "你已经做得很好。今天也可以对自己再温柔一点。",
+        vi: "Bạn đang làm tốt rồi. Hôm nay, hãy dịu dàng với chính mình hơn một chút.",
+        ja: "よくやっています。今日は自分にもう少しやさしくていい日です。"
+      },
+      breath: {
+        ko: "내쉬는 숨마다 어깨의 힘을 조금씩 내려놓아요",
+        en: "With each exhale, let your shoulders drop a little",
+        zh: "每一次呼气，让肩膀的力量松开一点",
+        vi: "Mỗi lần thở ra, hãy buông lỏng vai một chút",
+        ja: "吐くたびに、肩の力を少しずつゆるめましょう"
+      },
+      booster: {
+        ko: "오늘의 말씀·한 줄을 읽으면 +5 SP",
+        en: "Read today's word or line: +5 SP",
+        zh: "读今日圣言或一句话 +5 SP",
+        vi: "Đọc lời hôm nay hoặc một câu: +5 SP",
+        ja: "今日のみことば・一行を読むと +5 SP"
+      }
+    },
+    {
+      key: "hope", verse: "hope", boosterAct: "attend",
+      img: "assets/cards/hope.jpg",
+      name: { ko: "희망", en: "Hope", zh: "希望", vi: "Hy vọng", ja: "希望" },
+      subtitle: { ko: "내일을 기다리는 마음", en: "A heart that waits for tomorrow", zh: "等待明天的心", vi: "Một trái tim chờ ngày mai", ja: "明日を待つ心" },
+      meditation: {
+        ko: "지금의 수고가 헛되지 않아요. 때가 되면 반드시 거둘 날이 와요.",
+        en: "What you do now is not wasted. When the time comes, you will surely reap.",
+        zh: "现在的辛劳不会白费。时候到了，必有收获的一天。",
+        vi: "Công sức bây giờ không uổng đâu. Đến mùa, chắc chắn sẽ có ngày gặt hái.",
+        ja: "いまの労苦はむだになりません。時が来れば、必ず刈り取る日が来ます。"
+      },
+      mindLine: {
+        ko: "오늘 심은 작은 씨앗 하나가 내일의 나를 조금 다르게 만들어요.",
+        en: "One small seed planted today changes tomorrow's you a little.",
+        zh: "今天种下的一颗小种子，会让明天的你有些不同。",
+        vi: "Một hạt nhỏ gieo hôm nay sẽ khiến bạn của ngày mai khác đi một chút.",
+        ja: "今日まいた小さな種ひとつが、明日のあなたを少し変えます。"
+      },
+      breath: {
+        ko: "천천히 마시고, 길게 내쉬어요 — 심장이 쉬어 가도록",
+        en: "Breathe in slowly, out long — let your heart rest",
+        zh: "慢慢吸气，长长呼气——让心休息一下",
+        vi: "Hít chậm, thở ra dài — để trái tim được nghỉ",
+        ja: "ゆっくり吸って、長く吐く——心が休めるように"
+      },
+      booster: {
+        ko: "매일 출석하면 +5 SP",
+        en: "Daily check-in: +5 SP",
+        zh: "每日签到 +5 SP",
+        vi: "Điểm danh mỗi ngày: +5 SP",
+        ja: "毎日の出席で +5 SP"
+      }
+    },
+    {
+      key: "courage", verse: "courage", boosterAct: "challenge",
+      img: "assets/cards/courage.jpg",
+      name: { ko: "용기", en: "Courage", zh: "勇气", vi: "Can đảm", ja: "勇気" },
+      subtitle: { ko: "한 걸음 내딛는 마음", en: "A heart that takes one step", zh: "迈出一步的心", vi: "Một trái tim bước tới", ja: "一歩を踏み出す心" },
+      meditation: {
+        ko: "두려움은 사라지지 않아도 괜찮아요. 두려운 마음으로도 한 걸음은 내딛을 수 있어요.",
+        en: "Fear doesn't have to disappear. You can still take one step while you feel it.",
+        zh: "害怕不必消失。即使心里害怕，也能迈出一步。",
+        vi: "Không cần nỗi sợ phải biến mất. Vẫn có thể bước một bước dù đang sợ.",
+        ja: "恐れが消えなくても大丈夫。怖いままでも、一歩は踏み出せます。"
+      },
+      mindLine: {
+        ko: "한 걸음만 떼어 봐요. 여기까지 온 내가 오늘의 증거예요.",
+        en: "Just one step. That you came this far is proof enough for today.",
+        zh: "只迈一步就好。走到这里的你，就是今天的证明。",
+        vi: "Chỉ một bước thôi. Việc bạn đã đến đây là bằng chứng của hôm nay.",
+        ja: "一歩だけでいい。ここまで来たことが、今日の証です。"
+      },
+      breath: {
+        ko: "들이쉬며 '나는 할 수 있어요' · 내쉬며 '한 걸음이면 충분해요'",
+        en: "In: “I can.” Out: “One step is enough.”",
+        zh: "吸气时说「我可以」· 呼气时说「一步就够」",
+        vi: "Hít vào: “Con có thể.” Thở ra: “Một bước là đủ.”",
+        ja: "吸って「できる」・吐いて「一歩で十分」"
+      },
+      booster: {
+        ko: "챌린지 하루 인증 시 +5 SP",
+        en: "Each challenge check-in: +5 SP",
+        zh: "挑战每日打卡 +5 SP",
+        vi: "Điểm danh thử thách mỗi ngày: +5 SP",
+        ja: "チャレンジの毎日チェックインで +5 SP"
+      }
+    },
+    /* 기쁨 · 사랑 · 인내 (2026-12-14): the reader asked the cards to hold more
+       of a person's states than five, so the shelf carries eight — the five it
+       had and these three, each with its own painting, verse and warm line. */
+    {
+      key: "joy", verse: "joy", boosterAct: "attend",
+      img: "assets/cards/joy.jpg",
+      name: { ko: "기쁨", en: "Joy", zh: "喜乐", vi: "Vui mừng", ja: "喜び" },
+      subtitle: { ko: "웃음이 피어나는 마음", en: "A heart in bloom", zh: "绽放笑容的心", vi: "Một trái tim nở nụ cười", ja: "笑みが花ひらく心" },
+      meditation: {
+        ko: "오늘의 작은 기쁨을 하나 찾아봐요. 기쁨은 크지 않아도 마음에 오래 남아요.",
+        en: "Find one small joy today. It doesn't have to be big to stay with you for a long time.",
+        zh: "今天找一件小小的喜乐吧。喜乐不必很大，也能在心里留很久。",
+        vi: "Hãy tìm một niềm vui nhỏ hôm nay. Niềm vui không cần lớn cũng ở lại rất lâu.",
+        ja: "今日の小さな喜びをひとつ見つけてみましょう。大きくなくても、長く心に残ります。"
+      },
+      mindLine: {
+        ko: "오늘 웃음이 났던 순간을 하나 떠올려 봐요. 그 작은 빛이 하루를 데워 줘요.",
+        en: "Think of one moment today that made you smile. That small light warms the whole day.",
+        zh: "想一想今天让你笑的一刻。那点小小的光，会暖一整天。",
+        vi: "Hãy nhớ một khoảnh khắc hôm nay khiến bạn mỉm cười. Chút sáng nhỏ ấy sưởi ấm cả ngày.",
+        ja: "今日、笑った瞬間をひとつ思い出してみましょう。その小さな光が一日をあたためます。"
+      },
+      breath: {
+        ko: "들이쉬며 '기쁨을' · 내쉬며 '나누어요'",
+        en: "In: “Joy.” Out: “I share it.”",
+        zh: "吸气时说「喜乐」· 呼气时说「分享」",
+        vi: "Hít vào: “Niềm vui.” Thở ra: “Con chia sẻ.”",
+        ja: "吸って「喜び」・吐いて「分かち合う」"
+      },
+      booster: {
+        ko: "매일 출석하면 +5 SP",
+        en: "Show up each day: +5 SP",
+        zh: "每天出席 +5 SP",
+        vi: "Điểm danh mỗi ngày: +5 SP",
+        ja: "毎日出席すると +5 SP"
+      }
+    },
+    {
+      key: "love", verse: "love", boosterAct: "journal",
+      img: "assets/cards/love.jpg",
+      name: { ko: "사랑", en: "Love", zh: "爱", vi: "Yêu thương", ja: "愛" },
+      subtitle: { ko: "마음을 건네는 마음", en: "A heart that hands itself over", zh: "把心交出去的心", vi: "Một trái tim trao đi", ja: "心を手わたす心" },
+      meditation: {
+        ko: "오늘 마음이 머무는 곳을 하나 적어 봐요. 사랑은 적어 두면 더 또렷해져요.",
+        en: "Write down one place your heart rested today. Love grows clearer when you name it.",
+        zh: "写下今天心停留的一处。爱写下来，会更清楚。",
+        vi: "Hãy viết ra một nơi lòng bạn dừng lại hôm nay. Tình yêu rõ hơn khi được gọi tên.",
+        ja: "今日、心がとどまった場所をひとつ書いてみましょう。愛は書きとめると、もっとはっきりします。"
+      },
+      mindLine: {
+        ko: "고마운 사람 하나를 떠올려 봐요. 그 마음이 내 안에서도 자라고 있어요.",
+        en: "Think of one person you're grateful for. That love is growing in you too.",
+        zh: "想一个你感谢的人。那份爱也在你心里生长。",
+        vi: "Hãy nghĩ đến một người bạn biết ơn. Tình yêu ấy cũng đang lớn lên trong bạn.",
+        ja: "ありがとうを伝えたい人をひとり思い出しましょう。その愛は、あなたの中でも育っています。"
+      },
+      breath: {
+        ko: "들이쉬며 '사랑받고 있어요' · 내쉬며 '사랑하고 있어요'",
+        en: "In: “I am loved.” Out: “I love.”",
+        zh: "吸气时说「我被爱着」· 呼气时说「我在爱着」",
+        vi: "Hít vào: “Con được yêu.” Thở ra: “Con yêu thương.”",
+        ja: "吸って「愛されています」・吐いて「愛しています」"
+      },
+      booster: {
+        ko: "감사 기록을 남기면 +5 SP",
+        en: "Write a gratitude note: +5 SP",
+        zh: "写下感恩记录 +5 SP",
+        vi: "Viết một lời biết ơn: +5 SP",
+        ja: "感謝の記録を残すと +5 SP"
+      }
+    },
+    {
+      key: "patience", verse: "patience", boosterAct: "practice",
+      img: "assets/cards/patience.jpg",
+      name: { ko: "인내", en: "Patience", zh: "忍耐", vi: "Kiên nhẫn", ja: "忍耐" },
+      subtitle: { ko: "기다림을 견디는 마음", en: "A heart that waits well", zh: "守候等待的心", vi: "Một trái tim biết chờ", ja: "待つことを耐える心" },
+      meditation: {
+        ko: "아직 오지 않은 것을 재촉하지 않아요. 기다리는 동안에도 마음은 자라고 있어요.",
+        en: "Don't hurry what hasn't come yet. Your heart is growing while you wait.",
+        zh: "不必催促还没到来的事。等待的时候，心也在生长。",
+        vi: "Đừng thúc giục điều chưa đến. Trong lúc chờ, lòng bạn vẫn đang lớn lên.",
+        ja: "まだ来ないものを急がせなくて大丈夫。待つあいだにも、心は育っています。"
+      },
+      mindLine: {
+        ko: "오늘은 여기까지 해도 충분해요. 천천히 가는 것도 가는 거예요.",
+        en: "Getting this far today is enough. Going slowly is still going.",
+        zh: "今天做到这里就够了。慢慢走，也是在走。",
+        vi: "Hôm nay đi được đến đây là đủ. Đi chậm vẫn là đi.",
+        ja: "今日はここまでで十分です。ゆっくり行くのも、行くことです。"
+      },
+      breath: {
+        ko: "들이쉬며 4초 · 멈추며 2초 · 내쉬며 6초를 세 번",
+        en: "In 4 · hold 2 · out 6, three times",
+        zh: "吸气 4 秒 · 停留 2 秒 · 呼气 6 秒，重复三次",
+        vi: "Hít 4 giây · giữ 2 giây · thở ra 6 giây, ba lần",
+        ja: "吸う4秒・止める2秒・吐く6秒を三回"
+      },
+      booster: {
+        ko: "기도·명상·호흡을 마치면 +5 SP",
+        en: "Finish a prayer, sit or breath: +5 SP",
+        zh: "完成祈祷、冥想或呼吸 +5 SP",
+        vi: "Hoàn thành cầu nguyện, thiền hoặc thở: +5 SP",
+        ja: "祈り・瞑想・呼吸を終えると +5 SP"
+      }
+    }
+  ];
+
   /* The four steps for a given heart; the generic set when none is chosen. */
   function minuteStepsFor(moodKey) {
     var set = moodKey ? MINUTE_PRAYER.byMood[moodKey] : null;
@@ -2013,6 +2427,9 @@
     mindLines: MIND_LINES,
     meditation: MEDITATION,
     challenges: CHALLENGES,
+    gemPins: GEM_PINS,
+    themeCards: THEME_CARDS,
+    boosterSp: 5,
     attendance: ATTENDANCE,
     langs: ["ko", "en", "zh", "vi", "ja"],
     // How each language names itself in the header menu, and the tag the

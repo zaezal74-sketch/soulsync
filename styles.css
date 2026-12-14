@@ -146,6 +146,14 @@
     "Noto Sans KR", "Malgun Gothic", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Iowan Old Style", "Apple Garamond", "Noto Serif KR", "Nanum Myeongjo",
     Georgia, "Times New Roman", serif;
+  /* The face a card's word side is set in (2026-12-14). A phone in Korea pairs
+     its own serif with Latin only, so Korean set in --font-serif fell through
+     to the gothic; this family leads with the myeongjo the app carries
+     (card-serif.woff2 beside the sealed sentence's face, cut to the glyphs
+     the cards can show), and
+     falls back to whatever serif the handset has for anything outside it. */
+  --card-serif: "SoulSync Card Serif", "Iowan Old Style", "Apple Garamond",
+    "Noto Serif CJK KR", "Noto Serif KR", "Nanum Myeongjo", Georgia, "Times New Roman", serif;
 
   --tab-h: 72px;
   --header-h: 64px;
@@ -4390,3 +4398,2284 @@ body.attend-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* =========================================================================
+   보석 핀 & 소장 카드 (2026-12-13)
+   The three stones a finished free challenge leaves in the hand, the shelf of
+   photo-print cards they open, and the two dialogs that issue one. Everything
+   here is built from the print room's own materials — ivory faces, champagne
+   hairlines, one specular along each lit edge — so a collectible reads as
+   another sheet of the same paper, not as a separate product.
+   ========================================================================= */
+
+/* ------------------------------------------------------------ the stone */
+/* One gem, drawn small: a rotated square with a lit corner and a stone's own
+   gradient. Every place a pin appears (header chip, ladder, card, thumb) uses
+   this one mark at its own size. */
+.pin-gem {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  transform: rotate(45deg);
+  background: linear-gradient(148deg, #fff7e0 0%, #f0d9a0 42%, #cfa963 72%, #a67c39 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 1px 2px rgba(90, 64, 18, .38);
+  flex: 0 0 auto;
+}
+.pin-gem.is-ruby {
+  background: radial-gradient(circle at 30% 24%, #ffc4c8 0%, #dc596e 38%, #a52a41 72%, #7a1729 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 1px 2px rgba(80, 10, 24, .5);
+}
+.pin-gem.is-diamond {
+  background: conic-gradient(from 205deg, #a9cdf5, #ffb9dd, #c9b6ff, #a8f0dc, #a9cdf5);
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(90, 110, 150, .25), 0 1px 2px rgba(56, 54, 92, .45);
+}
+
+/* ------------------------------------------------- the home header's chip */
+/* The chip sits before the ✦ SP badge, so the day's point and the stone the
+   reader wears share one right-aligned cluster. The wrapper owns the auto
+   margin, which keeps the layout when no pin has been earned yet. */
+.head-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.head-badges .sp-chip { margin-left: 0; }
+.pin-chip {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(173, 132, 56, .30);
+  background: linear-gradient(172deg, #fdf3dc, #f4e3be 60%, #ecd6a4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 2px 4px -3px rgba(110, 78, 20, .7);
+  flex: 0 0 auto;
+}
+.pin-chip .pin-gem { width: 9px; height: 9px; }
+.pin-chip:active { transform: scale(.94); }
+
+/* -------------------------------------------------------- the routine card */
+.gem-card {
+  background: radial-gradient(120% 90% at 100% 0%, rgba(206, 164, 96, .10), transparent 58%),
+    var(--card-face);
+}
+.gem-card::after { box-shadow: inset 0 0 0 1px var(--done-ring); }
+.gem-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gem-head-text { min-width: 0; }
+.gem-head-text .card-eyebrow { margin-bottom: 5px; }
+.gem-head-text h3 {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.gem-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+/* The stone in its bezel: a 54px ivory coin, a champagne hairline, and the
+   gem's own light in the middle. Empty it reads as a setting waiting for one. */
+.gem-medallion {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(165deg, #fffdf7 0%, #f8f0e0 58%, #efe3cc 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(176, 136, 68, .34),
+    inset 0 0 0 4px rgba(255, 255, 255, .75),
+    0 1px 1px rgba(40, 24, 10, .18),
+    0 8px 16px -12px rgba(90, 64, 20, .8);
+}
+.gem-medallion.is-empty { opacity: .58; }
+.gem-medallion.is-empty .gem-medallion-core {
+  width: 16px;
+  height: 16px;
+  transform: rotate(45deg);
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(122, 87, 20, .38);
+}
+.gem-medallion-core {
+  width: 20px;
+  height: 20px;
+  transform: rotate(45deg);
+  border-radius: 4px;
+  background: linear-gradient(148deg, #fff7e0 0%, #f0d9a0 42%, #cfa963 72%, #a67c39 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 0 10px rgba(206, 164, 96, .55);
+}
+.gem-medallion-core.is-ruby {
+  background: radial-gradient(circle at 30% 24%, #ffc4c8 0%, #dc596e 38%, #a52a41 72%, #7a1729 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 0 12px rgba(214, 70, 96, .45);
+}
+.gem-medallion-core.is-diamond {
+  background: conic-gradient(from 205deg, #a9cdf5, #ffb9dd, #c9b6ff, #a8f0dc, #a9cdf5);
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(90, 110, 150, .3), 0 0 12px rgba(180, 200, 255, .7);
+}
+.gem-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.gem-current b { font-size: 14px; font-weight: 800; color: var(--violet-strong); }
+.gem-current-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.gem-current-date { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+
+/* The ladder: three rows on hairlines, each row's stone dimmed until it is
+   earned. The next row keeps the eye by wearing the violet, the earned ones
+   keep their date. */
+.pin-ladder {
+  margin-top: 8px;
+  display: grid;
+}
+.pin-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 7px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.pin-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.pin-row-stone {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .7);
+  box-shadow: inset 0 0 0 1px rgba(122, 87, 20, .16);
+}
+.pin-row-stone .pin-gem { width: 10px; height: 10px; opacity: .38; filter: saturate(.4); }
+.pin-row.is-earned .pin-row-stone .pin-gem { opacity: 1; filter: none; }
+.pin-row.is-next .pin-row-stone .pin-gem { opacity: .78; filter: none; }
+.pin-row-text { min-width: 0; flex: 1 1 auto; display: grid; gap: 1px; }
+.pin-row-text b { font-size: 13px; font-weight: 800; color: var(--ink); word-break: keep-all; }
+.pin-row-text span { font-size: 11.5px; color: var(--muted); }
+.pin-row-state {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pin-row.is-earned .pin-row-state { color: var(--sage); }
+.pin-row.is-next .pin-row-state {
+  color: var(--violet-strong);
+  background: var(--chip-on-face);
+  border: 1px solid color-mix(in srgb, var(--violet) 26%, transparent);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.pin-row.is-next .pin-row-text b { color: var(--violet-strong); }
+.gem-note {
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.gem-gift-btn {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 12px;
+  background: var(--satin-gold);
+  color: #4a3308;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  box-shadow:
+    inset 0 1px 0 var(--satin-gold-line),
+    inset 0 -1px 0 rgba(120, 84, 20, .28),
+    0 8px 16px -12px rgba(90, 64, 20, .9);
+  word-break: keep-all;
+}
+.gem-gift-btn:active { transform: scale(.985); }
+
+/* ------------------------------------------------------------- the shelf */
+.collection-card { padding-bottom: 12px; }
+.collection-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.collection-head .card-eyebrow { margin-bottom: 0; }
+.collection-count {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #7a5a17;
+  font-variant-numeric: tabular-nums;
+}
+.collection-strip {
+  display: flex;
+  gap: 9px;
+  margin-top: 11px;
+  padding: 2px 2px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.collection-strip::-webkit-scrollbar { display: none; }
+.collection-strip[hidden] { display: none; }
+
+/* A thumb is the card itself at shelf scale (2026-12-14): the painting drawn
+   full-bleed inside the grade's metal, the serial at its top-right and the
+   theme along its foot. The card's other side is one tap away in the detail
+   view, so the thumb keeps nothing of the verse — a shelf should read as a row
+   of pictures, not as a row of tiny documents. */
+.mini-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 104px;
+  aspect-ratio: 2 / 3;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: #241c3a;
+  color: #fff;
+  font-family: inherit;
+  box-shadow:
+    0 0 0 1px rgba(22, 20, 44, .09),
+    0 8px 14px -12px rgba(22, 20, 44, .55);
+  transition: transform .16s ease;
+}
+.mini-card:active { transform: translateY(1px) scale(.985); }
+.mini-card::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 10px;
+  padding: 2px;
+  background:
+    conic-gradient(from var(--tier-glint, 0deg), rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, .88) 13deg, rgba(255, 255, 255, 0) 42deg, rgba(255, 255, 255, 0) 360deg),
+    var(--tier-ring, linear-gradient(150deg, #f7eed8 0%, #d9be86 34%, #f4e8c9 58%, #c3a466 100%));
+  animation: tierGlint 7.5s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+/* The thumb holds no travelling light and no corner studs: at this size a
+   glint reads as dust. The metal ring drawn in ::after and the grade's own
+   colour are what say which stone minted the card. */
+.mini-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  border-radius: inherit;
+  display: block;
+}
+.mini-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(180deg,
+    rgba(10, 8, 24, .50) 0%, rgba(10, 8, 24, 0) 26%,
+    rgba(10, 8, 24, 0) 54%, rgba(10, 8, 24, .78) 100%);
+  pointer-events: none;
+}
+.mini-serial {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  z-index: 2;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  color: rgba(255, 255, 255, .95);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .66);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mini-theme {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 7px;
+  z-index: 2;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
+}
+
+.collection-empty {
+  display: grid;
+  gap: 3px;
+  margin-top: 10px;
+  padding: 12px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .58);
+  box-shadow: inset 0 0 0 1px rgba(118, 86, 176, .10);
+}
+.collection-empty[hidden] { display: none; }
+.collection-empty b { font-size: 13px; font-weight: 800; color: var(--ink-2); }
+.collection-empty span { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
+/* Theme colours: one ink per theme, used by the stone on the tile, the theme's
+   name on the card and the line that separates the print's caption from its
+   record. Chosen at the saturation of the paintings themselves (v3) so they
+   read as colour on white and never as the muddy gold of the old paper. */
+.nft-face.is-peace, .theme-tile.is-peace, .mini-card.is-peace { --theme-ink: #3f6ea8; }
+.nft-face.is-gratitude, .theme-tile.is-gratitude, .mini-card.is-gratitude { --theme-ink: #b3761a; }
+.nft-face.is-comfort, .theme-tile.is-comfort, .mini-card.is-comfort { --theme-ink: #b8402f; }
+.nft-face.is-hope, .theme-tile.is-hope, .mini-card.is-hope { --theme-ink: #c0548a; }
+.nft-face.is-courage, .theme-tile.is-courage, .mini-card.is-courage { --theme-ink: #7a56b4; }
+
+/* ======================================================= the gift dialog */
+.gift-overlay,
+.cardview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: rgba(26, 16, 44, .46);
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  backdrop-filter: blur(10px) saturate(118%);
+  animation: fade .2s ease both;
+}
+.gift-overlay[hidden],
+.cardview-overlay[hidden] { display: none; }
+body.gift-open { overflow: hidden; }
+
+.gift-modal,
+.cardview-modal {
+  position: relative;
+  width: min(372px, 100%);
+  max-height: calc(100dvh - 30px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 16px 16px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, .96);
+  color: var(--ink);
+  background:
+    radial-gradient(120% 62% at 50% -8%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(172deg, #ffffff 0%, #fcfdff 54%, #f3f6fc 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    0 0 0 1px rgba(176, 136, 68, .10),
+    0 36px 74px -32px rgba(20, 10, 36, .62);
+  animation: attendIn .26s cubic-bezier(.22, .68, .28, 1) both;
+  scrollbar-width: none;
+}
+.gift-modal::-webkit-scrollbar,
+.cardview-modal::-webkit-scrollbar { display: none; }
+.gift-modal:focus, .gift-modal:focus-visible,
+.cardview-modal:focus, .cardview-modal:focus-visible { outline: none; }
+.gift-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--violet) 24%, #ffffff);
+  background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  backdrop-filter: blur(8px) saturate(150%);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 4px 10px -6px rgba(34, 20, 56, .45);
+}
+.gift-close:active { transform: scale(.92); }
+
+.gift-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 9px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid rgba(206, 166, 96, .32);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 3px 10px -8px rgba(120, 84, 20, .8);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  color: #7c5518;
+  white-space: nowrap;
+}
+.gift-eyebrow {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.gift-title {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.3;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.gift-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+/* 고르기 / 뽑기 (2026-12-14): two sizes of the same promise in one quiet
+   segmented control. The chosen half lifts onto white; the other stays ink on
+   the tray, so the reader can see at a glance which way the card is coming. */
+.gift-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 3px;
+  border-radius: 13px;
+  background: rgba(24, 20, 48, .055);
+  box-shadow: inset 0 0 0 1px rgba(24, 20, 48, .05);
+}
+.gift-mode {
+  min-height: 33px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  word-break: keep-all;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.gift-mode.is-active {
+  background: #ffffff;
+  color: var(--violet-strong);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .96) inset,
+    0 0 0 1px rgba(118, 86, 176, .14),
+    0 6px 12px -10px rgba(34, 20, 56, .55);
+}
+.gift-mode:focus-visible { outline: 2px solid rgba(118, 86, 176, .5); outline-offset: 1px; }
+.gift-redraw {
+  display: block;
+  margin: 6px auto 0;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gift-redraw[hidden] { display: none; }
+.gift-redraw:focus-visible { outline: 2px solid rgba(118, 86, 176, .5); outline-offset: 1px; }
+/* The primary button while the card is still sealed deals rather than keeps;
+   it takes the violet of the card's own cloth instead of the brighter mint, so
+   the two acts never look like the same press (2026-12-14, third pass: the
+   ink-black panel became the deep royal violet the sealed cloth is cut from,
+   with a lavender hairline — the box now closes in the same colour it opens in). */
+.gift-mint.is-draw {
+  background:
+    linear-gradient(180deg, rgba(255, 246, 224, .10) 0%, rgba(255, 246, 224, 0) 46%),
+    linear-gradient(168deg, #3f2b6d 0%, #362460 56%, #2d1e52 100%);
+  color: #f6eefc;
+  box-shadow:
+    inset 0 0 0 1px rgba(210, 192, 255, .42),
+    inset 0 1px 0 rgba(255, 246, 228, .16),
+    0 14px 26px -20px rgba(44, 26, 84, .80);
+}
+.gift-mint.is-draw:active {
+  box-shadow:
+    inset 0 0 0 1px rgba(216, 200, 255, .52),
+    0 8px 18px -16px rgba(44, 26, 84, .75);
+}
+
+/* The preview well is a cool pearl, not lavender, so the white card sits in it
+   as a card on a table rather than as a print on tinted paper (v3). */
+.gift-preview {
+  margin-top: 10px;
+  padding: 4px 6px 8px;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #ffffff 0%, rgba(244, 247, 255, .94) 58%, rgba(234, 239, 250, .94) 100%);
+  box-shadow: inset 0 0 0 1px rgba(24, 20, 48, .055);
+}
+.gift-pending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: #7c5518;
+  font-variant-numeric: tabular-nums;
+}
+.gift-pending span { color: var(--champagne); }
+.gift-boost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 7px;
+  margin-top: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .86);
+  box-shadow: inset 0 0 0 1px rgba(206, 166, 96, .26);
+}
+.gift-boost b { font-size: 12px; font-weight: 800; color: #6f4f10; }
+.gift-boost-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.gift-boost-label::before { content: "🚀 "; }
+.gift-hint {
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+/* Eight themes in a four-by-two block (2026-12-14): the shelf carries the five
+   it began with and three more of a person's states, and four across is what
+   keeps all eight — and the mint button under them — on a 390×844 phone. */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+.theme-grid[hidden] { display: none; }
+.theme-tile {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 5px 2px 5px;
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(118, 86, 176, .14);
+  background: rgba(255, 255, 255, .72);
+  color: var(--ink-2);
+  font-family: inherit;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset;
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+}
+/* The mark a theme tile wears in place of its old Hanja seal (2026-12-13):
+   one small stone in the theme's own ink, the same rotated square the gem pins
+   are drawn from, on a breath of white so it sits light on the tile. */
+.theme-motif {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .92), rgba(255, 255, 255, .34) 66%, rgba(255, 255, 255, 0) 100%);
+}
+.theme-motif-gem {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: linear-gradient(148deg, #ffffff 0%, color-mix(in srgb, var(--theme-ink, #64449f) 74%, #ffffff) 58%, var(--theme-ink, #64449f) 100%);
+  box-shadow:
+    inset 0 .5px 0 rgba(255, 255, 255, .9),
+    0 .5px 1.5px color-mix(in srgb, var(--theme-ink, #64449f) 42%, transparent);
+}
+.theme-name {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--theme-ink, var(--ink-2));
+  white-space: nowrap;
+}
+/* The chosen theme takes a ring in its own ink on plain white — no cream
+   fill, so the five tiles stay as clean as the card they preview (v3). */
+.theme-tile.is-selected {
+  background: #ffffff;
+  border-color: color-mix(in srgb, var(--theme-ink, #64449f) 46%, #ffffff);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .95) inset,
+    0 0 0 1px color-mix(in srgb, var(--theme-ink, #64449f) 30%, transparent),
+    0 8px 14px -12px color-mix(in srgb, var(--theme-ink, #64449f) 60%, transparent);
+  transform: translateY(-1px);
+}
+/* The one press under the card (2026-12-14, second pass): a slim ink panel
+   bound with a hairline of the card's own metal — the way a jeweller's box
+   closes — instead of the old satin gradient whose bevelled highlight read as
+   a game's "play" button. Quiet, flat, and cut rather than moulded. */
+.gift-mint {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 11px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(168deg, #4a3378 0%, #3a2769 56%, #2e1f52 100%);
+  color: #f8f4ff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 194, 255, .30),
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    0 12px 24px -18px rgba(40, 24, 78, .80);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.gift-mint:active { transform: scale(.99); box-shadow: inset 0 0 0 1px rgba(202, 186, 255, .30), 0 8px 18px -16px rgba(18, 12, 40, .8); }
+.gift-more {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+.gift-more[hidden] { display: none; }
+
+/* ========================================== one card, two faces (v4)
+   (2026-12-14) A collected card is turned over rather than scrolled through.
+   The side the reader meets is the painting, full-bleed inside the grade's
+   metal; the other side is the same pearl sheet the card used to be, kept for
+   the word. Both faces share one grid cell, so the card is exactly as tall as
+   the taller of them — a long Vietnamese verse makes the card a little taller
+   instead of clipping a line of it — and the flipper rotates in 3D between
+   them while the hidden face is kept from showing through (backface-visibility). */
+.nft-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.nft-flip {
+  position: relative;
+  width: 100%;
+  perspective: 1400px;
+  outline: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 18px;
+}
+.nft-flip:focus-visible {
+  outline: 2px solid rgba(118, 86, 176, .55);
+  outline-offset: 4px;
+}
+.nft-flipper {
+  display: grid;
+  /* One column, pinned to the stage's width: an `auto` column would size itself
+     to the longest line of the verse and let the card grow wider than its own
+     frame on a long Vietnamese sentence. */
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform .62s cubic-bezier(.3, .74, .22, 1);
+}
+.nft-stage.is-flipped .nft-flipper { transform: rotateY(180deg); }
+.nft-flipper > .nft-face {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* A hair of depth apart, so the two faces never share a plane and flicker
+   through each other while the card is turning. */
+.nft-flipper > .nft-art-face { transform: translateZ(0.5px); }
+.nft-verse-face { transform: rotateY(180deg) translateZ(0.5px); }
+
+/* The button under the card: the same turn for a reader who never thinks to
+   tap a picture, and for a keyboard. The card itself carries role="button"
+   with the same aria-pressed, so both ways speak the same state. */
+.nft-flip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  min-height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(118, 86, 176, .20);
+  background: rgba(255, 255, 255, .94);
+  color: var(--violet-strong);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .95) inset,
+    0 6px 12px -10px rgba(34, 20, 56, .6);
+  transition: transform .15s ease;
+}
+.nft-flip-btn:active { transform: scale(.97); }
+.nft-flip-btn:focus-visible { outline: 2px solid rgba(118, 86, 176, .5); outline-offset: 2px; }
+.nft-flip-icon { font-size: 12px; line-height: 1; }
+
+/* ============================================ the moonlit tarot card
+   (2026-12-13, v3) A collected card is a tarot card now, not a photo print
+   glued to a paper sheet. The sheet is pure white — a pearl that carries a
+   breath of sky-blue at one corner and a breath of rose at the other, and a
+   ghost of iridescence across it — never the ivory that went yellow in the
+   reader's hand ("저 노란계열바탕이 문제인가"). The painting stands tall at 4:5
+   over roughly three fifths of the face, held in the grade's metal; the verse
+   sits under it on clean white in a modern serif; and the grade owns the
+   metal: champagne gold for GP, rose gold over crimson for Ruby, ice-crystal
+   prism for Diamond, each as a fine ring, four corner filigrees, a halo that
+   spills outside the sheet and a glint that crosses it slowly. */
+.nft-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* The stage owns the width now (2026-12-14): the sheet fills it and the
+     browser's default figure margin is gone, so a card can run edge to edge. */
+  margin: 0;
+  padding: 13px 13px 11px;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #17152b;
+  background:
+    radial-gradient(88% 54% at 6% -10%, rgba(210, 226, 255, .40) 0%, rgba(255, 255, 255, 0) 64%),
+    radial-gradient(76% 48% at 98% 0%, rgba(255, 218, 240, .30) 0%, rgba(255, 255, 255, 0) 60%),
+    conic-gradient(from 212deg at 72% -16%,
+      rgba(255, 224, 244, .14), rgba(212, 234, 255, .17) 22%,
+      rgba(224, 255, 246, .13) 46%, rgba(255, 248, 224, .14) 70%,
+      rgba(255, 224, 244, .14)),
+    linear-gradient(168deg, #ffffff 0%, #fdfdff 50%, #f8f9fe 100%);
+  box-shadow:
+    0 0 0 1px rgba(22, 20, 44, .085),
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 2px 6px rgba(22, 20, 44, .07),
+    0 26px 44px -30px rgba(22, 20, 44, .58);
+}
+/* The grade's ring, drawn just inside the edge: a hairline of metal around the
+   whole sheet, the way a jeweller sets a stone's table against its girdle. The
+   gradient is painted across the box and masked back to its rim so the corners
+   stay square, and a narrow arc of specular white rides it once every eight
+   seconds (see @keyframes tierGlint). */
+.nft-face::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 14px;
+  padding: 2.5px;
+  background:
+    conic-gradient(from var(--tier-glint, 0deg), rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, .92) 13deg, rgba(255, 255, 255, 0) 42deg, rgba(255, 255, 255, 0) 360deg),
+    var(--tier-ring, linear-gradient(150deg, #f7eed8 0%, #d9be86 34%, #f4e8c9 58%, #c3a466 100%));
+  animation: tierGlint 8s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 4;
+}
+/* The bevel: one hairline of the grade's own light just inside the metal, kept
+   pale so the white margin still reads as porcelain and not as a tinted band. */
+.nft-face::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--tier-spark-core, #d9b25f) 26%, #ffffff);
+  opacity: .55;
+  pointer-events: none;
+  z-index: 3;
+}
+/* The four corners: a rounded bracket of the grade's metal with a small finial
+   at its end — filigree drawn in CSS so it stays crisp at any density and
+   takes the metal's colour per grade. One shape, rotated four ways. */
+.nft-face > .tier-corner {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--tier-spark-core, #d9b25f);
+  opacity: .8;
+}
+.tier-corner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-top: 1.3px solid currentColor;
+  border-left: 1.3px solid currentColor;
+  border-top-left-radius: 8px;
+}
+.tier-corner::after {
+  content: "";
+  position: absolute;
+  top: -1.3px;
+  left: 8.6px;
+  width: 3.4px;
+  height: 3.4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px color-mix(in srgb, currentColor 70%, transparent);
+}
+.tier-corner.is-tl { top: 7px; left: 7px; }
+.tier-corner.is-tr { top: 7px; right: 7px; transform: rotate(90deg); }
+.tier-corner.is-br { bottom: 7px; right: 7px; transform: rotate(180deg); }
+.tier-corner.is-bl { bottom: 7px; left: 7px; transform: rotate(270deg); }
+
+/* The paper's tooth, the same 120px noise the hero photograph wears, at a
+   whisper so the white stays clean and the verse crisp. */
+.nft-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  opacity: .07;
+  mix-blend-mode: multiply;
+}
+/* Everything the sheet carries sits above the paper's tooth, except the tooth
+   and the corner filigrees. `:where()` keeps this a floor rather than a rule,
+   so a child that has to be placed absolutely — the painting and its scrims on
+   the card's other side — can say so and still be heard. */
+:where(.nft-face) > :where(:not(.nft-grain):not(.tier-corner)) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The card's head: the house's mark with a small crescent beside it, and the
+   serial this card will never share. */
+.nft-face-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 3px;
+}
+.nft-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .3em;
+  color: rgba(40, 36, 70, .5);
+}
+.nft-brand::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.6 1.5A4.7 4.7 0 1 0 7.6 8.5A5.7 5.7 0 0 1 7.6 1.5Z' fill='%23c9a45c'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.nft-serial {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: rgba(24, 22, 48, .74);
+  font-variant-numeric: tabular-nums;
+}
+/* The painting's face (2026-12-14): the artwork itself, edge to edge inside
+   the grade's metal — no sheet margin, no caption block, nothing hung over the
+   picture but the house mark and the serial, the theme's name and the hint
+   that the card turns. Tarot, not a document. */
+.nft-art-face {
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #241c3a;
+  box-shadow:
+    0 0 0 1px rgba(22, 20, 44, .10),
+    0 2px 6px rgba(22, 20, 44, .10),
+    0 22px 38px -28px rgba(22, 20, 44, .62),
+    0 0 26px -12px var(--tier-glow);
+}
+/* The metal is a little heavier here than on the pearl side: it is the only
+   thing between the picture and the world, and it is what says the grade. */
+.nft-art-face::before { inset: 3px; border-radius: 15px; padding: 3px; }
+.nft-art-face::after {
+  inset: 10px;
+  border-radius: 9px;
+  opacity: .22;
+  border-color: color-mix(in srgb, var(--tier-spark, #fff5d6) 55%, #ffffff);
+}
+.nft-art-face > .tier-corner { color: var(--tier-spark, #fff5d6); opacity: .92; }
+.nft-art-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  border-radius: inherit;
+}
+.nft-art-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.nft-art-scrim.is-top {
+  top: 0;
+  height: 26%;
+  background: linear-gradient(180deg, rgba(9, 7, 22, .56) 0%, rgba(9, 7, 22, .20) 48%, rgba(9, 7, 22, 0) 100%);
+}
+.nft-art-scrim.is-bottom {
+  bottom: 0;
+  height: 42%;
+  background: linear-gradient(0deg, rgba(9, 7, 22, .84) 0%, rgba(9, 7, 22, .44) 44%, rgba(9, 7, 22, 0) 100%);
+}
+.nft-art-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 13px 0;
+}
+.nft-art-head .nft-brand {
+  font-size: 7.5px;
+  letter-spacing: .28em;
+  color: rgba(255, 255, 255, .92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .7);
+}
+/* On the picture the house's crescent is the moon's own white, not gold. */
+.nft-art-head .nft-brand::before {
+  width: 7px;
+  height: 7px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.6 1.5A4.7 4.7 0 1 0 7.6 8.5A5.7 5.7 0 0 1 7.6 1.5Z' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E");
+}
+.nft-art-serial {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: rgba(255, 255, 255, .95);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .72);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nft-art-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 12px 15px;
+  text-align: center;
+}
+.nft-art-theme {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .72);
+}
+/* The pill that says the card turns. It rides the face it leads away from:
+   on the picture it is glass over the scrim, on the word it is quiet ink. */
+.nft-flip-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .38);
+  background: rgba(255, 255, 255, .16);
+  -webkit-backdrop-filter: blur(6px) saturate(130%);
+  backdrop-filter: blur(6px) saturate(130%);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  color: rgba(255, 255, 255, .96);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.nft-flip-hint .nft-flip-icon { font-size: 10px; line-height: 1; }
+.nft-flip-hint.is-quiet {
+  align-self: center;
+  margin: 8px auto 0;
+  border-color: rgba(24, 20, 48, .12);
+  background: rgba(24, 20, 48, .045);
+  color: rgba(40, 36, 66, .66);
+  text-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The word's side: the pearl sheet the card used to be, now kept for what the
+   card has to say. Its padding gives the verse the room the painting has. */
+.nft-verse-face {
+  border-radius: 18px;
+  padding: 12px 13px 11px;
+}
+.nft-verse-face .nft-face-body { padding-top: 5px; }
+/* A breath of the theme's own colour behind the word, so the pearl side has a
+   centre to rest on instead of an empty upper half. It is the lightest thing on
+   the card: no reader should be able to point at it. */
+.nft-verse-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 40% at 50% 45%, color-mix(in srgb, var(--theme-ink, #64449f) 11%, transparent) 0%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(34% 24% at 50% 45%, color-mix(in srgb, var(--theme-ink, #64449f) 8%, transparent) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.nft-face-body { padding-top: 10px; }
+/* A long verse trades some of the painting for its own lines, so the chooser's
+   mint button stays on screen (see fitGiftCard in app.js). The window squares
+   off rather than shrinking the type out of legibility. */
+.nft-face.is-compact .nft-art-img { aspect-ratio: 1 / 1; object-position: center 42%; }
+.nft-face.is-compact .nft-art + .nft-face-body { padding-top: 9px; }
+.nft-face.is-compact { min-height: 0; }
+.nft-face.is-compact .nft-theme { font-size: 17px; }
+.nft-face.is-compact .nft-body { margin-top: 7px; font-size: 11.5px; line-height: 1.6; }
+.nft-face.is-compact .nft-line { margin-top: 6px; }
+.nft-face.is-compact .nft-line::before { margin-bottom: 5px; }
+.nft-face.is-compact .nft-foot-row { margin-top: 7px; padding-top: 6px; }
+
+.nft-face-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 0;
+}
+.nft-theme {
+  font-family: var(--font-serif);
+  font-size: 18.5px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  color: var(--theme-ink, #191730);
+  line-height: 1.2;
+}
+.nft-subtitle {
+  margin-top: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(46, 42, 74, .54);
+}
+.nft-body {
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  line-height: 1.7;
+  font-weight: 600;
+  color: #211e38;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.nft-line {
+  margin-top: 8px;
+  padding-top: 0;
+  font-size: 9.5px;
+  line-height: 1.55;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: rgba(40, 36, 66, .64);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+/* A short rule over the reference, drawn to a fixed width so it reads as an
+   ornament rather than as a line the text happens to fill. */
+.nft-line::before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 1px;
+  margin: 0 auto 7px;
+  background: currentColor;
+  opacity: .34;
+}
+.nft-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(52, 48, 86, .13);
+}
+/* The certificate's cast, gone from the word side (2026-12-14, fourth pass):
+   the grade chip, the 「핀 인증」 pill, the tag row and the plain rule. What the
+   foot carries now is dressed with the rest of the verse face, at the end of
+   this sheet. */
+.nft-date {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: rgba(40, 36, 66, .62);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nft-tag {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(40, 36, 66, .5);
+}
+/* A short rule over the reference, drawn to a fixed width so it reads as an
+   ornament rather than as a line the text happens to fill. */
+.cardview-title {
+  margin: 0 30px 10px 2px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.nft-nftbadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(118, 86, 176, .16);
+  background: rgba(255, 255, 255, .9);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  color: var(--violet-strong);
+  text-align: center;
+  word-break: keep-all;
+}
+.nft-nftbadge span { color: var(--champagne); }
+.nft-booster {
+  margin-top: 9px;
+  padding: 10px 12px 9px;
+  border-radius: 13px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(206, 164, 96, .14), transparent 62%),
+    linear-gradient(172deg, #ffffff 0%, #fdfdff 60%, #f6f8fd 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(200, 164, 92, .26),
+    0 1px 0 rgba(255, 255, 255, .95) inset;
+}
+.nft-booster-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  color: #5d4a1c;
+}
+.nft-booster-line {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #2a2438;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.nft-booster-note {
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: rgba(44, 40, 66, .68);
+}
+.nft-meta-title {
+  margin-top: 13px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.nft-meta {
+  margin-top: 5px;
+  border-top: 1px solid var(--line-soft);
+}
+.nft-meta > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.nft-meta dt { font-size: 11px; font-weight: 700; color: var(--muted); }
+.nft-meta dd {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+.nft-note {
+  margin-top: 7px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.cardview-done {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 42px;
+  font-size: 13px;
+}
+
+@media (min-width: 760px) {
+  .gift-modal, .cardview-modal { border-radius: 24px; }
+}
+
+/* A long verse sets one step smaller: the card keeps its tarot proportions in
+   Japanese, Vietnamese and English without clipping a single word. */
+.nft-face.is-dense .nft-body { font-size: 11.5px; line-height: 1.62; margin-top: 9px; }
+.nft-face.is-dense .nft-line { margin-top: 7px; }
+
+/* The detail view gives the card most of the dialog: 296px on a 390 phone, a
+   tarot's own proportions, with the flip button just under it and the record
+   starting below that. */
+.cardview-sheet .nft-stage {
+  width: min(296px, 100%);
+  margin: 12px auto 4px;
+}
+.cardview-sheet .nft-art-theme { font-size: 23px; }
+.cardview-sheet .nft-flip-hint { font-size: 10px; }
+/* The word is read at arm's length on this card, so it is set a step larger
+   than in the chooser: the detail view is where a reader actually reads. */
+.cardview-sheet .nft-verse-face .nft-theme { font-size: 22px; }
+.cardview-sheet .nft-verse-face .nft-subtitle { font-size: 9.5px; }
+.cardview-sheet .nft-verse-face .nft-body { font-size: 14px; line-height: 1.85; margin-top: 11px; }
+.cardview-sheet .nft-verse-face .nft-line { font-size: 10.5px; margin-top: 11px; }
+
+/* ============================================== the grade's own frame
+   (2026-12-13) A card is set in the frame of the stone that minted it: GP in
+   champagne gold, Ruby in rose gold over a crimson heart, Diamond in silver
+   opal and ice. The grade, not the theme, owns the metal, so one peace card
+   reads gold in one hand and prismatic in another. Each frame is a ring of
+   gradient (drawn in .nft-face::before / .mini-card::after), a coloured halo
+   glowing in and out of the sheet, four corner filigrees where the metal
+   catches the light, and a sheen that crosses the sheet once every few
+   seconds. The income is written as a whole box-shadow per grade so the
+   sheet's own shadow, the coloured glow and the rim always travel together. */
+.nft-face.is-tier-gp,
+.mini-card.is-tier-gp {
+  --tier-ring: conic-gradient(from 200deg at 50% 44%, #f7e4ae 0%, #b98f2f 9%, #fdf3cd 20%, #a87e22 31%, #f0d79b 43%, #c39a3a 55%, #fff7db 68%, #9a7620 80%, #e8cf92 91%, #f7e4ae 100%);
+  --tier-glow: rgba(206, 166, 96, .40);
+  --tier-spark: #fff5d6;
+  --tier-spark-core: #c9a45c;
+  --tier-bevel: rgba(255, 247, 220, .92);
+  --tier-shine-tint: rgba(255, 240, 200, .55);
+}
+/* Ruby: the crimson heart of the stone with rose-gold laid into it — the ring
+   alternates deep crimson and pale rose, and the glow that spills outside is
+   rose rather than blood. */
+.nft-face.is-tier-ruby,
+.mini-card.is-tier-ruby {
+  --tier-ring: conic-gradient(from 198deg at 50% 44%, #f3b9a6 0%, #8c1730 10%, #e7a294 19%, #a01e3b 30%, #f9c9b8 41%, #b23b4a 52%, #e8a08f 63%, #95182f 74%, #f4c3b0 86%, #8c1730 100%);
+  --tier-glow: rgba(180, 44, 74, .34);
+  --tier-spark: #ffe3e6;
+  --tier-spark-core: #c65a6a;
+  --tier-bevel: rgba(255, 232, 228, .94);
+  --tier-shine-tint: rgba(255, 224, 226, .50);
+}
+/* Diamond: ice crystal — silver, glacier blue and a prism's edge of pink and
+   mint, the way a brilliant throws colour it does not own. */
+.nft-face.is-tier-diamond,
+.mini-card.is-tier-diamond {
+  --tier-ring: conic-gradient(from 196deg at 50% 44%, #cfe6ff 0%, #8fb8e8 9%, #e3d3f8 18%, #f6d8ef 26%, #b9c9f2 36%, #ffffff 45%, #c6f0e6 55%, #a9d8f5 65%, #dccff7 75%, #f3d9ee 84%, #a8c8ee 93%, #cfe6ff 100%);
+  --tier-glow: rgba(140, 180, 255, .40);
+  --tier-spark: #ffffff;
+  --tier-spark-core: #a9c8ef;
+  --tier-bevel: rgba(255, 255, 255, .98);
+  --tier-shine-tint: rgba(226, 240, 255, .62);
+}
+
+/* The sheet's own shadow, with the grade's halo laid inside its rim and a
+   breath of the same colour spilling outside it. The white stays white: the
+   grade tints only the outermost corners, a whisper at most, so a gold card
+   no longer reads yellow in the hand. */
+.nft-face.is-tier-gp {
+  background:
+    radial-gradient(56% 32% at 0% 0%, rgba(255, 234, 190, .16) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(50% 28% at 100% 100%, rgba(250, 232, 188, .11) 0%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(88% 54% at 8% -10%, rgba(214, 228, 255, .30) 0%, rgba(255, 255, 255, 0) 64%),
+    linear-gradient(168deg, #ffffff 0%, #fffefe 50%, #fcfcfe 100%);
+  box-shadow:
+    0 0 0 1px rgba(120, 92, 40, .13),
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    inset 0 0 26px -14px var(--tier-glow),
+    0 2px 6px rgba(22, 20, 44, .07),
+    0 26px 44px -30px rgba(22, 20, 44, .52),
+    0 0 26px -12px var(--tier-glow);
+}
+.nft-face.is-tier-ruby {
+  background:
+    radial-gradient(64% 36% at 100% 0%, rgba(255, 219, 222, .20) 0%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(56% 32% at 0% 100%, rgba(253, 224, 230, .16) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(80% 48% at 60% -8%, rgba(255, 222, 236, .20) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(168deg, #ffffff 0%, #fffefe 50%, #fefcfd 100%);
+  box-shadow:
+    0 0 0 1px rgba(140, 40, 62, .14),
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    inset 0 0 28px -14px var(--tier-glow),
+    0 2px 6px rgba(22, 20, 44, .07),
+    0 26px 44px -30px rgba(22, 20, 44, .52),
+    0 0 28px -12px var(--tier-glow);
+}
+.nft-face.is-tier-diamond {
+  background:
+    radial-gradient(64% 36% at 0% 6%, rgba(206, 232, 255, .24) 0%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(58% 34% at 100% 100%, rgba(234, 220, 255, .20) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(52% 30% at 88% 4%, rgba(208, 250, 242, .18) 0%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(168deg, #ffffff 0%, #fdfeff 50%, #fafcff 100%);
+  box-shadow:
+    0 0 0 1px rgba(130, 158, 200, .30),
+    0 1px 0 rgba(255, 255, 255, .99) inset,
+    inset 0 0 30px -14px var(--tier-glow),
+    0 2px 6px rgba(22, 20, 44, .07),
+    0 26px 44px -30px rgba(22, 20, 44, .52),
+    0 0 30px -12px var(--tier-glow);
+}
+
+/* The one serif the card's sentence is set in (2026-12-14). A phone in Korea
+   has no Korean serif installed — Android pairs its serif only with Latin — so
+   the sentence fell through to the gothic face and the card read as printed
+   rather than engraved. This is Noto Serif CJK KR cut down to the glyphs of
+   the three sentences the card can say (ko · zh · ja; English and Vietnamese
+   find their own serif), 7 KB, so the line is a fine myeongjo on any phone.
+   A sentence outside those glyphs falls back quietly to the system serif. */
+@font-face {
+  font-family: "SoulSync Serif";
+  src: url("assets/fonts/sealed-label.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* The face a card's word side is set in (2026-12-14, fourth pass). The same
+   Noto Serif CJK KR the sealed sentence was cut from, but cut for the word:
+   every character the eight cards can print in Korean, English, Vietnamese,
+   Japanese and Chinese, so a verse is a myeongjo in every language instead of
+   falling back to the gothic face on a phone that has no Korean serif. 83 KB,
+   rebuilt with tools/build-card-serif.mjs when a theme or a verse changes. */
+@font-face {
+  font-family: "SoulSync Card Serif";
+  src: url("assets/fonts/card-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ================================================ the sealed card's back
+   (2026-12-14) A card that has not been dealt yet. It is a `.nft-face`, so the
+   grade's metal still frames it, but its own cloth and its own shadow are
+   written after the grade frames so they are what the reader sees. The stone
+   set in it is the grade's own, lit against that cloth.
+   Second pass the same day: the flat violet wash is gone. The back is now a
+   midnight velvet — deep indigo cloth with a faint weave, a dust of starlight,
+   one long raking sheen — and the rounded badge under the sentence became a
+   jeweller's engraving. The house name is cut into the metal as a hallmark,
+   and the maker's initials are stamped at the foot. Quiet luxury, not a game's
+   gacha card.
+   Third pass the same day: the reader said that nearly navy cloth felt foreign
+   in a lavender app. The cloth is now a velvet lavender-violet (#4f3a7d →
+   #3b2866 → #2a1b4d) with the app's own violet lifted into its middle, and
+   everything else the reader liked — the stones, the serif, the hallmark, the
+   stamp, the weave — is kept exactly. Because `screen` lifts a photograph's
+   dark facets, the stone is given a plum setting to sit in (see
+   .sealed-jewel::before), so its bezel keeps the edge it was cut with. */
+.nft-face.nft-sealed {
+  /* A flex child of the stage would otherwise take its fit-content width and
+     the 2:3 ratio would shrink the whole card with it. */
+  width: 100%;
+  flex: 0 0 auto;
+  aspect-ratio: 2 / 3;
+  padding: 12px 12px 10px;
+  border-radius: 16px;
+  overflow: hidden;
+  /* The stone is blended with the card's own night (see .sealed-jewel-img), so
+     the card has to be the group that blend reads — its frame, its cloth and
+     the stone in one picture. */
+  isolation: isolate;
+  color: #fbf4e6;
+  /* Per grade: the light the stone throws into the cloth, the colour of the
+     cloth's depth beneath it, the metal of the frame, the tint of the etched
+     watermark, and the metal the hallmark and the engraving are cut from. */
+  --sealed-aura: rgba(232, 186, 106, .26);
+  --sealed-aura-stop: rgba(232, 186, 106, 0);
+  --sealed-deep: rgba(74, 52, 136, .38);
+  --sealed-deep-stop: rgba(18, 12, 40, 0);
+  --sealed-rim: rgba(206, 170, 108, .42);
+  --sealed-glow: rgba(206, 166, 96, .34);
+  --sealed-mark: #f6e3b4;
+  --sealed-metal: linear-gradient(96deg, #8f6c2d 0%, #f4e0a8 26%, #c9a45c 48%, #fff3d2 66%, #b48c42 84%, #e6cf94 100%);
+  /* A Korean serif has to be named as the system names it: phones and this
+     sheet both carry Noto Serif CJK KR, and "Noto Serif KR" alone fell through
+     to the gothic face — which is exactly what made the sentence feel plain. */
+  --sealed-serif: "Iowan Old Style", "Apple Garamond", "Baskerville", "SoulSync Serif",
+    "Noto Serif CJK KR", "Noto Serif KR", "Nanum Myeongjo", Georgia, "Times New Roman", serif;
+  background:
+    /* starlight: a handful of pinpoints, faint enough to be found second */
+    radial-gradient(1.3px 1.3px at 22% 15%, rgba(255, 252, 240, .52), rgba(255, 252, 240, 0) 72%),
+    radial-gradient(1px 1px at 77% 10%, rgba(255, 246, 224, .40), rgba(255, 246, 224, 0) 72%),
+    radial-gradient(1.5px 1.5px at 89% 37%, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(1px 1px at 11% 46%, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(1.7px 1.7px at 29% 83%, rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(1.2px 1.2px at 71% 91%, rgba(255, 250, 235, .15), rgba(255, 250, 235, 0) 72%),
+    /* the stone's own breath in the cloth */
+    radial-gradient(58% 38% at 50% 45%, var(--sealed-aura) 0%, var(--sealed-aura-stop) 86%),
+    /* the lavender the cloth lifts into around the stone (2026-12-14, third
+       pass): the reader found the nearly navy cloth foreign beside a lavender
+       app, so the cloth is now a velvet lavender-violet and this is its lit
+       middle — the soft luminous violet of the app's own --violet, laid under
+       the grade's light rather than instead of it. */
+    radial-gradient(112% 80% at 50% 44%, rgba(109, 82, 168, .26) 0%, rgba(109, 82, 168, 0) 92%),
+    /* the colour the cloth falls into under it */
+    radial-gradient(122% 58% at 50% 112%, var(--sealed-deep) 0%, var(--sealed-deep-stop) 74%),
+    /* the velvet's weave: two hairs, one thread catching light, one in shadow */
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, .024) 0 .6px, rgba(255, 255, 255, 0) .6px 2.6px),
+    repeating-linear-gradient(28deg, rgba(18, 8, 40, .14) 0 .6px, rgba(18, 8, 40, 0) .6px 2.6px),
+    /* one long raking light across the nap */
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 26%, rgba(255, 255, 255, .06) 43%, rgba(255, 255, 255, 0) 60%),
+    /* and the corners the box closes into — a plum dusk, not black, so the
+       violet stays violet out to the frame instead of greying at the foot */
+    radial-gradient(120% 120% at 50% 46%, rgba(24, 10, 48, 0) 50%, rgba(26, 12, 50, .36) 100%),
+    linear-gradient(164deg, #4f3a7d 0%, #43306f 34%, #3b2866 66%, #2a1b4d 100%);
+  box-shadow:
+    0 0 0 1px var(--sealed-rim),
+    0 1px 0 rgba(255, 240, 255, .16) inset,
+    0 2px 10px rgba(40, 24, 78, .22),
+    0 20px 38px -28px rgba(46, 28, 86, .60),
+    0 0 30px -14px var(--sealed-glow);
+}
+/* Ruby: a rose-crimson light in the cloth, a plum depth under it, and rose
+   gold for everything that is cut into the card. */
+.nft-face.nft-sealed.is-tier-ruby {
+  --sealed-aura: rgba(214, 58, 92, .24);
+  --sealed-aura-stop: rgba(214, 58, 92, 0);
+  --sealed-deep: rgba(98, 26, 88, .36);
+  --sealed-deep-stop: rgba(22, 10, 36, 0);
+  --sealed-rim: rgba(214, 126, 148, .40);
+  --sealed-glow: rgba(190, 70, 100, .34);
+  --sealed-mark: #f8d6dc;
+  --sealed-metal: linear-gradient(96deg, #8a3a40 0%, #f0b3ac 26%, #c97373 48%, #ffe2d8 66%, #b0535a 84%, #e7b3aa 100%);
+}
+/* Diamond: a cool glacier light above, a violet depth below, platinum for the
+   cut. */
+.nft-face.nft-sealed.is-tier-diamond {
+  --sealed-aura: rgba(150, 190, 255, .22);
+  --sealed-aura-stop: rgba(150, 190, 255, 0);
+  --sealed-deep: rgba(84, 72, 160, .34);
+  --sealed-deep-stop: rgba(18, 14, 44, 0);
+  --sealed-rim: rgba(184, 206, 242, .42);
+  --sealed-glow: rgba(150, 186, 250, .34);
+  --sealed-mark: #deebfd;
+  --sealed-metal: linear-gradient(96deg, #7d8aa2 0%, #eaf2ff 26%, #b6c6dd 48%, #ffffff 66%, #96a6c0 84%, #dde8f7 100%);
+}
+/* Two hairs of metal, not a band: a bezel is cut thin on a piece of jewellery,
+   and the wide frame read as a phone case around the cloth. The metal is the
+   grade's own, cut from the same tone as the hallmark, so a diamond comes as
+   platinum rather than the bright ice-white its printed sheet wears. */
+.nft-face.nft-sealed::before {
+  inset: 3px;
+  border-radius: 13px;
+  padding: 1.6px;
+  background:
+    conic-gradient(from var(--tier-glint, 0deg), rgba(255, 255, 255, 0) 0deg, rgba(255, 252, 244, .34) 12deg, rgba(255, 255, 255, 0) 40deg, rgba(255, 255, 255, 0) 360deg),
+    var(--sealed-metal);
+}
+.nft-face.nft-sealed::after { inset: 7px; border-radius: 10px; opacity: .14; border-color: rgba(255, 236, 200, .55); }
+/* The pearl side's travelling sheen is drawn for white paper; on the cloth it
+   reads as a white band across the sentence, so the sealed card keeps only the
+   metal's glint. */
+.nft-face.nft-sealed > .tier-shine { display: none; }
+/* The grade's corner brackets are drawn for a printed sheet; on the cloth they
+   read as four bright hooks catching the edge, so the sealed card keeps none. */
+.nft-face.nft-sealed > .tier-corner { display: none; }
+/* The cloth has a nap: the print's tooth, a little deeper here than on paper,
+   because a dark weave shows every grain it has. */
+.nft-face.nft-sealed > .nft-grain { opacity: .12; }
+
+/* ------------------------------------------------------- the hallmark
+   The house's name, cut into the top of the card the way a piece of fine
+   jewellery is signed: metal-toned letters in a fine serif, tracking wide
+   enough to read as engraving, and a hairline drawn out to either side so the
+   stamp sits on a rule rather than floating in the cloth. */
+.nft-face.nft-sealed .nft-face-bar { padding: 1px 4px 0; }
+.sealed-head {
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+}
+.sealed-head::before,
+.sealed-head::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 6px;
+  height: 1px;
+}
+.sealed-head::before {
+  background: linear-gradient(90deg, rgba(246, 230, 191, 0), rgba(246, 230, 191, .34));
+}
+.sealed-head::after {
+  background: linear-gradient(90deg, rgba(246, 230, 191, .34), rgba(246, 230, 191, 0));
+}
+.nft-face.nft-sealed .nft-brand {
+  gap: 5px;
+  font-family: var(--sealed-serif);
+  font-size: 7.6px;
+  font-weight: 600;
+  letter-spacing: .46em;
+  /* Tracking is added after the last letter too, which would push the name off
+     centre by half of it; the negative margin gives that half back. */
+  margin-right: -.46em;
+  color: transparent;
+  background: var(--sealed-metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55));
+}
+.nft-face.nft-sealed .nft-brand::before {
+  width: 9px;
+  height: 9px;
+  background: none;
+  background-color: var(--sealed-mark);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.6 1.5A4.7 4.7 0 1 0 7.6 8.5A5.7 5.7 0 0 1 7.6 1.5Z' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.6 1.5A4.7 4.7 0 1 0 7.6 8.5A5.7 5.7 0 0 1 7.6 1.5Z' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: .78;
+}
+
+.sealed-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-align: center;
+  padding: 4px 2px 10px;
+  /* Left static and unstacked on purpose: this is a flex item, and a flex item
+     with a z-index is a stacking context, which would seal the stone's blend
+     inside this column where it has no cloth to blend with. */
+  position: static;
+  z-index: auto;
+}
+/* The grade's solitaire, set where a flat crescent used to be (2026-12-14):
+   a photograph of one modern stone in a plain bezel — no filigree, no lace,
+   nothing an antique brooch would wear. The card is dark cloth and the
+   photograph's own ground is pure black, so the picture is laid on with
+   `screen`: its black adds nothing, its light adds the stone, and the jewel
+   seems lit from inside the card rather than pasted onto it. The frame is cut
+   at 88% of the picture, and the picture is set to 74% of the column, so the
+   stone lands near 55% of the card's width with room to breathe around it. */
+.sealed-jewel {
+  position: relative;
+  display: block;
+  width: 74%;
+  max-width: 134px;
+  aspect-ratio: 1 / 1;
+  margin: 2px auto 0;
+}
+/* The stone's own weight in the cloth: a soft shadow under its lower arc, so
+   the bezel seems set into the card rather than laid over it. It sits under
+   the photograph, and the photograph's black ground blends over it with
+   `screen`, so only the part outside the stone is ever seen.
+   Third pass, the same day: on the lavender-violet cloth `screen` lifted the
+   stone's own dark facets and its bezel into the violet, and the solitaire read
+   as a pale disc laid on the card instead of a stone set in it. So the shadow
+   under the arc became a jeweller's setting — the cloth falls into a plum
+   recess around the stone and the photograph's light comes back up out of it.
+   The photograph still blends; what it blends onto is now the dark of the box,
+   which is what a stone is actually displayed on. */
+.sealed-jewel::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 138%;
+  height: 138%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 49%,
+    rgba(12, 4, 28, .80) 0%,
+    rgba(16, 6, 34, .72) 30%,
+    rgba(22, 9, 42, .46) 54%,
+    rgba(26, 12, 48, 0) 74%);
+  filter: blur(3px);
+  pointer-events: none;
+}
+/* The house mark, etched into the cloth behind the stone (2026-12-14): the
+   SoulSync crescent, cross and wave, drawn as one translucent tint of the
+   grade's own light. It is the PNG taken from the app's mark (assets/
+   soulsync-mark.png) used as a mask over a flat colour, so the strokes are the
+   mark's own and never a picture with a light background around it. It is
+   larger than the stone so the crescent shows on either side of the jewel, and
+   faint enough to be read second, after the stone.
+   Third pass, the same day: a tint laid on with `normal` blending added a flat
+   pale shape to the lavender-violet cloth — a wash rather than an etch. It is
+   now blended as `soft-light`, so the grade's own light only lifts the cloth
+   where the mark's strokes lie: the watermark is a whisper on the velvet
+   instead of a pale patch on it. */
+.sealed-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 132%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  background-color: var(--sealed-mark, #f6e3b4);
+  -webkit-mask: url("assets/soulsync-mark.png") center / contain no-repeat;
+  mask: url("assets/soulsync-mark.png") center / contain no-repeat;
+  mix-blend-mode: soft-light;
+  opacity: .12;
+  pointer-events: none;
+}
+.sealed-jewel-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  /* The photograph's ground is pure black and `screen` adds nothing for it, so
+     the bezel is left with the crisp edge it was cut with — no faded rim, and
+     therefore no ring drawn around the stone. On the violet cloth the stone
+     takes a touch more contrast so its facets keep their depth where the
+     setting's plum lifts them. */
+  filter: saturate(1.08) contrast(1.12) brightness(1.01);
+}
+/* The one sentence the card says. Set in a fine serif at reading weight —
+   wide-tracked, softly lit, no bold at all: the voice of a card in a box, not
+   a label on a package. */
+.sealed-label {
+  font-family: var(--sealed-serif);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: .12em;
+  line-height: 1.5;
+  color: #f9f1e2;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .6), 0 0 22px rgba(255, 238, 206, .12);
+  word-break: keep-all;
+}
+/* The grade, engraved rather than printed (2026-12-14): the metal-toned line
+   of a hallmark, drawn out to a hairline on each side with the grade's stone
+   set in it. No pill, no border, no fill — nothing that reads as a badge. */
+.sealed-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  /* The engraving takes the card's full width rather than shrinking to fit:
+     the metal that fills the letters is clipped to this box, so a box narrower
+     than the line would cut the last letters off. */
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--sealed-serif);
+  font-size: 8.4px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: .32em;
+  white-space: nowrap;
+  color: transparent;
+  background-image: var(--sealed-metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* A hair of shade under the cut: on the violet cloth the thin gold letters
+     would otherwise soften into the ground, and an engraving stays crisp
+     because the metal it is cut from sits a hair proud of the surface. */
+  filter: drop-shadow(0 1px 0 rgba(18, 6, 36, .55));
+}
+.sealed-pin::before,
+.sealed-pin::after {
+  content: "";
+  flex: 0 0 20px;
+  height: 1px;
+}
+.sealed-pin::before {
+  background: linear-gradient(90deg, rgba(246, 230, 191, 0), rgba(246, 230, 191, .42));
+}
+.sealed-pin::after {
+  background: linear-gradient(90deg, rgba(246, 230, 191, .42), rgba(246, 230, 191, 0));
+}
+.sealed-pin-name { flex: 0 0 auto; margin-right: -.32em; }
+.sealed-pin .pin-gem {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 1px;
+  box-shadow: 0 0 6px rgba(255, 240, 210, .30);
+}
+/* The maker's stamp, under the engraving (2026-12-14): the house's initials
+   inside two hairline rings, cut into the metal the way a jeweller stamps a
+   piece. Small, and quiet enough to be found last. */
+.sealed-mono {
+  display: block;
+  margin-top: 4px;
+  line-height: 0;
+  color: var(--sealed-mark);
+  opacity: .62;
+  pointer-events: none;
+  /* Cut, not printed: a dark line just under the stroke and a breath of light
+     just above it, the way a stamped hallmark reads on polished metal. */
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .62)) drop-shadow(0 -0.5px 0 rgba(255, 255, 255, .10));
+}
+.gift-preview.is-sealed .gift-pending { margin-top: 8px; }
+
+
+/* The thumb's metal, a little tighter to its smaller sheet. */
+.mini-card.is-tier-gp {
+  box-shadow:
+    0 0 0 1px rgba(120, 92, 40, .16),
+    0 1px 0 rgba(255, 255, 255, .98) inset,
+    0 8px 14px -12px rgba(22, 20, 44, .55),
+    0 0 14px -6px var(--tier-glow);
+}
+.mini-card.is-tier-ruby {
+  box-shadow:
+    0 0 0 1px rgba(150, 40, 62, .20),
+    0 1px 0 rgba(255, 255, 255, .98) inset,
+    0 8px 14px -12px rgba(22, 20, 44, .55),
+    0 0 14px -6px var(--tier-glow);
+}
+.mini-card.is-tier-diamond {
+  box-shadow:
+    0 0 0 1px rgba(130, 155, 200, .24),
+    0 1px 0 rgba(255, 255, 255, .98) inset,
+    0 8px 14px -12px rgba(22, 20, 44, .55),
+    0 0 15px -6px var(--tier-glow);
+}
+
+/* The light on the sheet: four points at the corners where the ring meets the
+   paper, and one long soft sheen that travels across it every nine seconds —
+   slowly enough to read as a glint and not as movement. The span sits just
+   under the painting in the figure, before the caption, so it lights the art
+   and never the verse: the text is drawn after it and stays crisp. */
+.nft-face > .tier-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .55;
+  mix-blend-mode: normal;
+  background-image:
+    radial-gradient(circle 4.4px at 7% 4.5%, var(--tier-spark-core, #d9b25f) 0 1.1px, var(--tier-spark, #fff5d6) 1.7px, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle 3.6px at 93.5% 5.5%, var(--tier-spark-core, #d9b25f) 0 1px, var(--tier-spark, #fff5d6) 1.6px, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle 3.6px at 6.5% 94.5%, var(--tier-spark-core, #d9b25f) 0 1px, var(--tier-spark, #fff5d6) 1.6px, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle 4.4px at 93% 93%, var(--tier-spark-core, #d9b25f) 0 1.1px, var(--tier-spark, #fff5d6) 1.7px, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 38%, var(--tier-shine-tint, rgba(255, 255, 255, .5)) 48%, rgba(255, 255, 255, 0) 58%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 260% 100%;
+  background-position: 0 0, 0 0, 0 0, 0 0, -150% 0;
+  animation: tierShine 9s ease-in-out infinite;
+}
+@keyframes tierShine {
+  0%, 58% { background-position: 0 0, 0 0, 0 0, 0 0, -150% 0; }
+  100% { background-position: 0 0, 0 0, 0 0, 0 0, 250% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nft-face > .tier-shine { animation: none; }
+}
+
+/* The glint that walks the bezel. A narrow arc of specular white rides the
+   conic gradient the ring is drawn with; the angle itself is registered so it
+   can be animated, which a plain gradient stop cannot. */
+@property --tier-glint {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes tierGlint {
+  from { --tier-glint: 0deg; }
+  to { --tier-glint: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nft-face::before,
+  .mini-card::after { animation: none; }
+}
+
+/* The chooser's own card: smaller than the one the detail view opens so the
+   switch, the eight themes and the mint button all stay on a 390×844 phone, but
+   drawn with the same full-bleed painting and the same flip. The width is a
+   variable because the fit below may need to take one more step down. */
+.gift-preview .nft-stage {
+  width: var(--gift-card-w, 200px);
+  margin: 8px auto 2px;
+}
+/* Only the two faces of the flip card lose their padding here: the painting
+   has to reach the metal, and the word brings its own. The sealed card keeps
+   the padding it shares with every other sheet. */
+.gift-preview .nft-art-face { padding: 0; }
+.gift-preview .nft-verse-face { padding: 11px 11px 10px; }
+.gift-preview .nft-art-theme { font-size: 19px; }
+.gift-preview .nft-theme { font-size: 16.5px; }
+.gift-preview .nft-body { font-size: 11.5px; line-height: 1.62; margin-top: 7px; }
+.gift-preview .nft-subtitle { font-size: 8px; letter-spacing: .12em; }
+.gift-preview .nft-line { margin-top: 6px; font-size: 9px; }
+.gift-preview .nft-line::before { margin-bottom: 5px; }
+.gift-preview .nft-foot-row { margin-top: 7px; padding-top: 6px; }
+.gift-preview .nft-flip-hint { font-size: 9px; }
+.gift-preview .nft-flip-hint.is-quiet { margin-top: 7px; }
+/* A long verse on the small card (2026-12-14): where the detail view can let
+   the card grow, the chooser cannot — its mint button has to stay on a 390×844
+   phone — so the longest verses (Philippians 4:6-7 in Vietnamese) set a step
+   smaller here and the card keeps the painting's height. The dialog then gives
+   up its hint line, and after that a little of its own padding, before it would
+   ever scroll under the reader's thumb (see fitGiftCard in app.js). */
+.gift-preview .nft-face.is-dense .nft-theme { font-size: 15px; }
+.gift-preview .nft-face.is-dense .nft-subtitle { font-size: 7.5px; letter-spacing: .1em; }
+.gift-preview .nft-face.is-dense .nft-body { font-size: 10.5px; line-height: 1.55; margin-top: 6px; }
+.gift-preview .nft-face.is-dense .nft-line { font-size: 8.5px; margin-top: 5px; }
+.gift-preview .nft-face.is-dense .nft-line::before { margin-bottom: 4px; }
+.gift-modal.is-tight .gift-hint { display: none; }
+.gift-modal.is-tighter { padding: 16px 14px 12px; }
+.gift-modal.is-tighter .gift-modes { margin-top: 8px; }
+.gift-modal.is-tighter .gift-title { font-size: 17px; }
+
+/* ================================================ the word side, set as a poem
+   (2026-12-14, fourth pass) The reader turned the sealed card over and asked
+   for the word side to be dressed with it ("그렇지 뒤에 글씨도 다듬어 줘야지").
+   It had been a certificate: a gothic title, a grade chip, a 「핀 인증」 pill and a
+   ruled strip, on a white sheet left over from the photo print. Now it is the
+   inside of the same jewel box — a pearl with the app's violet breathed into
+   it, held in the grade's own double hairline — and the word is set the way an
+   editor sets a poem: the house and the serial in a fine myeongjo at the head,
+   a tracked theme name, a hairline with the grade's stone on it, the verse
+   given air at 1.75, the reference below it, and the grade cut into the metal
+   at the foot with the date, the card's kind and the maker's stamp beneath.
+   Nothing is a pill. Nothing is a box. */
+.nft-face.nft-verse-face {
+  border-radius: 18px;
+  padding: 13px 14px 11px;
+  color: #241c38;
+  background:
+    /* the theme's own breath behind the verse, the lightest thing on the card:
+       broad and soft enough that no reader can point at where it ends */
+    radial-gradient(104% 62% at 50% 44%, color-mix(in srgb, var(--theme-ink, #64449f) 7%, transparent) 0%, rgba(255, 255, 255, 0) 76%),
+    /* the lavender of the sealed cloth, carried as light rather than dye */
+    radial-gradient(124% 74% at 0% -16%, rgba(226, 216, 255, .46) 0%, rgba(255, 255, 255, 0) 64%),
+    radial-gradient(112% 68% at 100% -10%, rgba(255, 230, 246, .30) 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(170deg, #fdfcff 0%, #f9f5fe 48%, #f2ecfa 80%, #ece5f8 100%);
+  box-shadow:
+    0 0 0 1px rgba(92, 68, 134, .12),
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    inset 0 0 34px -18px var(--tier-glow),
+    0 2px 6px rgba(22, 20, 44, .07),
+    0 26px 44px -30px rgba(22, 20, 44, .52);
+}
+/* The same metal the sealed card is framed in, cut to the same two hairs: the
+   ring walks its glint (see @keyframes tierGlint) and the bevel sits inside it
+   as one more line of the grade's own light. */
+.nft-face.nft-verse-face::before {
+  inset: 3px;
+  border-radius: 15px;
+  padding: 1.6px;
+}
+.nft-face.nft-verse-face::after {
+  inset: 7px;
+  border-radius: 11px;
+  border-color: color-mix(in srgb, var(--tier-spark-core, #c9a45c) 34%, #ffffff);
+  opacity: .42;
+}
+/* On a pale sheet the print's tooth shows more than it does on cloth, so it is
+   halved; the corner filigrees stay, quiet, because the other side of this same
+   card wears them. The travelling sheen is drawn for a painting and would read
+   as a smudge on ivory, so the word keeps only the ring's glint. */
+.nft-face.nft-verse-face > .nft-grain { opacity: .045; }
+.nft-face.nft-verse-face > .tier-corner { opacity: .5; }
+
+/* The house mark pressed into the paper under the word (2026-12-14), the way a
+   fine sheet carries its watermark: the app's own crescent, cross and wave,
+   tinted a breath of the theme and laid at a whisper. It gives the air under a
+   short verse something to hold, and it is found last. */
+.verse-mark {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 44%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  background-color: color-mix(in srgb, var(--theme-ink, #64449f) 46%, #6a5a90);
+  -webkit-mask: url("assets/soulsync-mark.png") center / contain no-repeat;
+  mask: url("assets/soulsync-mark.png") center / contain no-repeat;
+  opacity: .038;
+  pointer-events: none;
+}
+
+/* Japanese and Chinese write without spaces, so the Korean keep-all this sheet
+   uses everywhere leaves a whole verse as one unbreakable token — and because a
+   flex item may not shrink below that token, the line then pushed out past the
+   card's own edge on both sides (measured 2026-12-14: 232px of verse on a 200px
+   card). The card breaks wherever a Japanese or Chinese line may break, and
+   every line on it is allowed to shrink to its container. */
+.nft-face.nft-verse-face .nft-theme,
+.nft-face.nft-verse-face .nft-subtitle,
+.nft-face.nft-verse-face .nft-body,
+.nft-face.nft-verse-face .nft-line {
+  min-width: 0;
+}
+:lang(ja) .nft-face.nft-verse-face .nft-theme,
+:lang(ja) .nft-face.nft-verse-face .nft-subtitle,
+:lang(ja) .nft-face.nft-verse-face .nft-body,
+:lang(ja) .nft-face.nft-verse-face .nft-line,
+:lang(zh) .nft-face.nft-verse-face .nft-theme,
+:lang(zh) .nft-face.nft-verse-face .nft-subtitle,
+:lang(zh) .nft-face.nft-verse-face .nft-body,
+:lang(zh) .nft-face.nft-verse-face .nft-line {
+  word-break: normal;
+  line-break: strict;
+}
+
+/* --------------------------------------------------------------- the head */
+.nft-face.nft-verse-face .verse-head {
+  align-items: center;
+  padding: 0 2px;
+}
+.verse-head .nft-brand {
+  font-family: var(--card-serif);
+  font-size: 7.6px;
+  font-weight: 400;
+  letter-spacing: .42em;
+  margin-right: -.42em;
+  color: rgba(56, 42, 88, .44);
+}
+.verse-head .nft-brand::before {
+  width: 7px;
+  height: 7px;
+  opacity: .7;
+}
+.verse-head .nft-serial {
+  font-family: var(--card-serif);
+  font-size: 8.2px;
+  font-weight: 400;
+  letter-spacing: .14em;
+  color: rgba(56, 42, 88, .46);
+}
+
+/* ------------------------------------------------------- the poem itself */
+.nft-face.nft-verse-face .verse-body { padding: 8px 3px 2px; }
+.nft-face.nft-verse-face .nft-theme {
+  font-family: var(--card-serif);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: .18em;
+  /* Tracking trails the last letter too; the indent gives that half back so
+     the name sits on the card's centre line, not half a letter left of it. */
+  text-indent: .18em;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--theme-ink, #3f2d63) 84%, #241c38);
+}
+.nft-face.nft-verse-face .nft-subtitle {
+  margin-top: 7px;
+  font-family: var(--card-serif);
+  font-size: 8.6px;
+  font-weight: 400;
+  letter-spacing: .22em;
+  text-indent: .22em;
+  color: rgba(56, 44, 84, .50);
+}
+/* The ornament between the name and the word: one hairline with the grade's
+   stone set in its middle, drawn rather than typed so it is never a character
+   the font has to have. */
+.verse-rule {
+  position: relative;
+  display: block;
+  width: 58px;
+  height: 7px;
+  margin: 11px auto 0;
+}
+.verse-rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg,
+    rgba(126, 100, 160, 0), rgba(126, 100, 160, .38) 26%,
+    rgba(126, 100, 160, .38) 74%, rgba(126, 100, 160, 0));
+}
+.verse-rule::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--tier-spark-core, #c9a45c);
+  opacity: .6;
+  box-shadow: 0 0 5px color-mix(in srgb, var(--tier-spark-core, #c9a45c) 55%, transparent);
+}
+.nft-face.nft-verse-face .nft-body {
+  margin-top: 12px;
+  font-family: var(--card-serif);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: .015em;
+  line-height: 1.75;
+  color: #241c38;
+}
+.nft-face.nft-verse-face .nft-line {
+  margin-top: 13px;
+  font-family: var(--card-serif);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .16em;
+  color: rgba(56, 44, 84, .58);
+}
+/* The reference stands on its own under the verse; the ornament above the
+   verse already carries the one hairline this page needs. */
+.nft-face.nft-verse-face .nft-line::before { display: none; }
+
+/* --------------------------------------------------------------- the foot */
+.nft-face.nft-verse-face .nft-foot-row {
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+/* The hairline over the hallmark, drawn out to nothing at both ends, so the
+   foot floats rather than sitting on a rule. */
+.nft-face.nft-verse-face .nft-foot-row::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-bottom: 3px;
+  background: linear-gradient(90deg,
+    rgba(126, 100, 160, 0), rgba(126, 100, 160, .26) 20%,
+    rgba(126, 100, 160, .26) 80%, rgba(126, 100, 160, 0));
+}
+.nft-hall {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  font-family: var(--card-serif);
+  font-size: 8.2px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .3em;
+  white-space: nowrap;
+}
+.nft-hall::before,
+.nft-hall::after {
+  content: "";
+  flex: 0 0 18px;
+  height: 1px;
+}
+.nft-hall::before { background: linear-gradient(90deg, rgba(126, 100, 160, 0), rgba(138, 110, 168, .34)); }
+.nft-hall::after { background: linear-gradient(90deg, rgba(138, 110, 168, .34), rgba(126, 100, 160, 0)); }
+/* The letters are the grade's metal, not an ink: a hallmark is cut from the
+   same gold, rose gold or platinum the card is framed in. */
+.nft-hall-name {
+  flex: 0 0 auto;
+  margin-right: -.3em;
+  color: transparent;
+  background-image: var(--verse-metal, linear-gradient(96deg, #9a7526, #d8b768 30%, #b8912f 54%, #e6cd89 70%, #a97f24));
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 1px 0 rgba(58, 38, 76, .16));
+}
+.nft-hall .pin-gem {
+  width: 4.6px;
+  height: 4.6px;
+  border-radius: 1px;
+  box-shadow: 0 0 5px rgba(150, 120, 60, .22);
+}
+.nft-face.nft-verse-face .nft-foot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--card-serif);
+  font-size: 8.2px;
+  font-weight: 400;
+  letter-spacing: .12em;
+  line-height: 1;
+  color: rgba(56, 44, 84, .46);
+}
+.nft-face.nft-verse-face .nft-foot-meta .nft-date {
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: inherit;
+  color: inherit;
+}
+.nft-face.nft-verse-face .nft-foot-meta .nft-tag {
+  font-family: var(--card-serif);
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: .14em;
+  color: inherit;
+}
+.nft-face.nft-verse-face .nft-foot-meta .nft-tag::before {
+  content: "\00b7";
+  margin-right: 6px;
+  opacity: .62;
+}
+.nft-stamp {
+  line-height: 0;
+  margin-left: 1px;
+  color: color-mix(in srgb, var(--tier-spark-core, #c9a45c) 80%, #4a3a68);
+  opacity: .62;
+}
+.nft-stamp svg { width: 12px; height: 12px; }
+/* The hint back to the painting: a line of small serif, not the grey pill it
+   used to wear. */
+.nft-face.nft-verse-face .nft-flip-hint.is-quiet {
+  align-self: center;
+  margin: 10px auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-family: var(--card-serif);
+  font-size: 8.6px;
+  font-weight: 400;
+  letter-spacing: .16em;
+  color: rgba(56, 44, 84, .44);
+  text-shadow: none;
+}
+.nft-face.nft-verse-face .nft-flip-hint .nft-flip-icon { font-size: 9px; }
+
+/* The grade's metal, on ivory: a step deeper than the ring's, because thin
+   letters cut from a pale gold vanish on a pale sheet. */
+.nft-face.nft-verse-face.is-tier-gp {
+  --verse-metal: linear-gradient(96deg, #8f6a1f 0%, #d9b869 24%, #a9822a 46%, #e8d094 62%, #9c7620 82%, #c8a04a 100%);
+}
+.nft-face.nft-verse-face.is-tier-ruby {
+  --verse-metal: linear-gradient(96deg, #8b2340 0%, #d07887 26%, #a3344d 48%, #e0a4aa 64%, #962a45 84%, #c46275 100%);
+}
+.nft-face.nft-verse-face.is-tier-diamond {
+  --verse-metal: linear-gradient(96deg, #3f4f66 0%, #72859e 26%, #4c5d75 48%, #8a9eb6 64%, #42536a 84%, #65788f 100%);
+}
+
+/* A long verse keeps its whole self on the card, a step smaller. */
+.nft-face.nft-verse-face.is-dense .nft-theme { font-size: 19px; }
+.nft-face.nft-verse-face.is-dense .nft-body { font-size: 12px; line-height: 1.68; margin-top: 10px; }
+.nft-face.nft-verse-face.is-dense .nft-line { margin-top: 11px; }
+
+/* ---------------------------------------------------- read in the detail view */
+/* The word is read at arm's length here, so it is set a step larger: this is
+   where a reader actually reads, and the card has the height for it. */
+.cardview-sheet .nft-verse-face .verse-body { padding: 10px 4px 16px; }
+.cardview-sheet .nft-verse-face .nft-theme { font-size: 25px; letter-spacing: .2em; text-indent: .2em; }
+.cardview-sheet .nft-verse-face .nft-subtitle { font-size: 9.6px; margin-top: 9px; }
+.cardview-sheet .nft-verse-face .verse-rule { width: 64px; margin-top: 15px; }
+.cardview-sheet .nft-verse-face .nft-body { font-size: 15px; line-height: 1.82; margin-top: 16px; }
+.cardview-sheet .nft-verse-face .nft-line { font-size: 10.6px; margin-top: 17px; }
+.cardview-sheet .nft-verse-face .nft-hall { font-size: 8.6px; }
+.cardview-sheet .nft-verse-face .nft-foot-meta { font-size: 8.6px; }
+.cardview-sheet .nft-verse-face .nft-stamp svg { width: 13px; height: 13px; }
+.cardview-sheet .nft-verse-face .nft-flip-hint.is-quiet { font-size: 9.4px; }
+
+/* -------------------------------------------------------- in the chooser */
+/* The chooser's card is 200px wide and has to leave the theme tiles and the
+   mint button on the same 390×844 screen, so the poem is set a step down and
+   its air is trimmed — never the verse itself. */
+.gift-preview .nft-verse-face { padding: 11px 11px 9px; }
+.gift-preview .nft-verse-face .verse-body { padding-top: 5px; }
+.gift-preview .nft-verse-face .nft-theme { font-size: 15.5px; letter-spacing: .16em; text-indent: .16em; }
+.gift-preview .nft-verse-face .nft-subtitle { font-size: 7.4px; letter-spacing: .18em; text-indent: .18em; margin-top: 5px; }
+.gift-preview .nft-verse-face .verse-rule { width: 46px; margin-top: 8px; }
+.gift-preview .nft-verse-face .nft-body { font-size: 11.5px; line-height: 1.7; margin-top: 9px; }
+.gift-preview .nft-verse-face .nft-line { font-size: 8.8px; letter-spacing: .14em; margin-top: 10px; }
+.gift-preview .nft-verse-face .nft-hall { font-size: 7.2px; letter-spacing: .26em; }
+.gift-preview .nft-verse-face .nft-hall::before,
+.gift-preview .nft-verse-face .nft-hall::after { flex-basis: 12px; }
+.gift-preview .nft-verse-face .nft-foot-meta { font-size: 7.2px; gap: 5px; }
+.gift-preview .nft-verse-face .nft-foot-meta .nft-tag::before { margin-right: 5px; }
+.gift-preview .nft-verse-face .nft-stamp svg { width: 10px; height: 10px; }
+.gift-preview .nft-verse-face .nft-flip-hint.is-quiet { font-size: 8.2px; margin-top: 8px; }
+/* The longest verses (Japanese, Vietnamese, English) on the smallest card. */
+.gift-preview .nft-face.is-dense.nft-verse-face .nft-theme { font-size: 14px; }
+.gift-preview .nft-face.is-dense.nft-verse-face .nft-subtitle { font-size: 7px; }
+.gift-preview .nft-face.is-dense.nft-verse-face .nft-body { font-size: 10.6px; line-height: 1.58; margin-top: 7px; }
+.gift-preview .nft-face.is-dense.nft-verse-face .nft-line { font-size: 8.2px; margin-top: 8px; }
+.gift-preview .nft-face.is-dense.nft-verse-face .verse-rule { margin-top: 6px; }

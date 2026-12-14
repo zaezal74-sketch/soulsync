@@ -202,12 +202,19 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           <h3 data-i18n="home.todoTitle">오늘의 작은 루틴</h3>
           <!-- 소울포인트 (SP) at a glance: the day's ticks and the app's own point
                stay in one view. The badge is the door to the routine tab, where
-               the balance, the day's gain and the rules are spelled out. -->
-          <button class="sp-chip" id="homeSpChip" type="button" aria-label="소울포인트 0 SP">
-            <span class="sp-spark" aria-hidden="true">✦</span>
-            <b id="spChipNum">0</b>
-            <span class="sp-chip-unit" aria-hidden="true">SP</span>
-          </button>
+               the balance, the day's gain and the rules are spelled out. The gem
+               pin sits just before it once a challenge has earned one (2026-12-13),
+               a single stone rather than a word, so the title keeps its room. -->
+          <span class="head-badges">
+            <button class="pin-chip" id="homePinChip" type="button" hidden aria-label="보석 핀">
+              <span class="pin-gem" id="homePinGem" aria-hidden="true"></span>
+            </button>
+            <button class="sp-chip" id="homeSpChip" type="button" aria-label="소울포인트 0 SP">
+              <span class="sp-spark" aria-hidden="true">✦</span>
+              <b id="spChipNum">0</b>
+              <span class="sp-chip-unit" aria-hidden="true">SP</span>
+            </button>
+          </span>
           <span class="todo-count" id="todoProgress">0/3</span>
         </div>
         <ul class="todo-list" id="todoList"></ul>
@@ -498,6 +505,44 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           </li>
         </ul>
         <p class="sp-note" data-i18n="sp.note">Pi가 아니라 앱 안에서만 쌓이는 활동 포인트예요. 오늘의 루틴과 기도가 그대로 SP가 됩니다.</p>
+      </article>
+
+      <!-- 보석 핀 (2026-12-13): the stone the reader wears now, and the three
+           tiers that carry it. A finished free challenge raises the pin; the
+           ladder prints every tier's condition and the date the earned one
+           arrived, so the card is a record rather than a badge wall. -->
+      <article class="card gem-card" id="gemCard">
+        <div class="gem-head">
+          <div class="gem-head-text">
+            <span class="card-eyebrow" data-i18n="gem.eyebrow">보석 핀 · 완주 인증</span>
+            <h3 data-i18n="gem.title">내 보석 핀</h3>
+            <p class="gem-sub" data-i18n="gem.sub">챌린지를 완주할 때마다 핀 등급이 올라가요.</p>
+          </div>
+          <span class="gem-medallion" id="gemMedallion" aria-hidden="true">
+            <span class="gem-medallion-core" id="gemMedallionCore"></span>
+          </span>
+        </div>
+        <p class="gem-current" id="gemCurrent"></p>
+        <ul class="pin-ladder" id="pinLadder"></ul>
+        <p class="gem-note" data-i18n="gem.note">완주할 때마다 테마 카드 한 장을 골라 소장할 수 있어요.</p>
+        <button class="gem-gift-btn" id="gemGiftBtn" type="button" hidden></button>
+      </article>
+
+      <!-- 내 소장 카드 (2026-12-13): the photo-print cards a gem pin opened, as
+           a shelf rather than a grid — one row that scrolls sideways keeps the
+           tab's height for the cards that hold the ritual itself. Each thumb
+           carries its own painting, serial, theme seal and pin, and a tap opens
+           the full card with its issue record and holder booster. -->
+      <article class="card collection-card" id="collectionCard">
+        <div class="collection-head">
+          <span class="card-eyebrow" data-i18n="card.eyebrow">내 소장 카드</span>
+          <span class="collection-count" id="collectionCount"></span>
+        </div>
+        <div class="collection-strip" id="collectionStrip"></div>
+        <p class="collection-empty" id="collectionEmpty">
+          <b data-i18n="card.empty">아직 소장한 카드가 없어요</b>
+          <span data-i18n="card.emptyHint">보석 핀을 완주하면 테마 카드 한 장을 골라 소장할 수 있어요.</span>
+        </p>
       </article>
 
       <!-- The ecosystem loop, at the top of the tab: joining a challenge is
@@ -1012,6 +1057,62 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
       <p class="attend-bless-ref" id="attendBlessRef"></p>
     </div>
     <button class="attend-ok" id="attendDoneBtn" type="button" data-i18n="attend.close">닫기</button>
+  </div>
+</div>
+
+<!-- A gem pin's gift: the card itself at the top, drawn full-bleed with its
+     painting, and the reader either picks a mood from the eight themes or lets
+     the card be dealt (2026-12-14). A tap on the card turns it over to the
+     word printed on its other side. app.js draws both faces and shrinks only
+     the preview when a long verse would push the mint button off a 390×844
+     screen (fitGiftCard). -->
+<div class="gift-overlay" id="giftOverlay" hidden>
+  <div class="gift-modal" id="giftModal" role="dialog" aria-modal="true"
+       aria-labelledby="giftTitle" aria-describedby="giftSub" tabindex="-1">
+    <button class="gift-close" id="giftClose" type="button"
+            data-i18n-aria="common.close" aria-label="닫기"><span aria-hidden="true">✕</span></button>
+    <p class="gift-pill" id="giftPill"></p>
+    <span class="gift-eyebrow" data-i18n="gift.eyebrow">완주 기념 · 테마 카드</span>
+    <h2 class="gift-title" id="giftTitle" data-i18n="gift.title">어떤 카드를 소장할까요?</h2>
+    <p class="gift-sub" id="giftSub" data-i18n="gift.sub">지금 내 마음에 필요한 한 장을 골라 보세요.</p>
+    <!-- 고르기 / 뽑기 (2026-12-14): one switch over the preview. Direct keeps
+         the eight themes under the card; random takes them away and deals a
+         sealed card the button opens. app.js paints the rest of the dialog
+         from this choice (renderGift). -->
+    <div class="gift-modes" id="giftModes" role="radiogroup"
+         data-i18n-aria="gift.modeAria" aria-label="카드를 고르는 방법">
+      <button class="gift-mode is-active" id="giftModeDirect" type="button"
+              role="radio" aria-checked="true" data-mode="direct">
+        <span data-i18n="gift.modeDirect">직접 고르기</span>
+      </button>
+      <button class="gift-mode" id="giftModeRandom" type="button"
+              role="radio" aria-checked="false" data-mode="random">
+        <span data-i18n="gift.modeRandom">랜덤 뽑기</span>
+      </button>
+    </div>
+    <div class="gift-preview" id="giftPreview"></div>
+    <p class="gift-hint" id="giftHint" data-i18n="gift.chooseHint">테마를 누르면 카드가 미리 보여요.</p>
+    <div class="theme-grid" id="themeGrid" role="radiogroup"
+         data-i18n-aria="gift.title" aria-label="어떤 카드를 소장할까요?"></div>
+    <button class="gift-mint" id="giftMintBtn" type="button" data-i18n="gift.pick">이 카드로 소장하기</button>
+    <button class="gift-redraw" id="giftRedraw" type="button" data-i18n="gift.redraw" hidden>다시 뽑기</button>
+    <p class="gift-more" id="giftMore" hidden></p>
+  </div>
+</div>
+
+<!-- One collected card, opened: the print face with its seal, verse and seal
+     mark, then the issue record a Pi NFT would carry (serial, tier, theme,
+     date, owner, version) and the holder booster that is active while the card
+     is kept. -->
+<div class="cardview-overlay" id="cardviewOverlay" hidden>
+  <div class="cardview-modal" id="cardviewModal" role="dialog" aria-modal="true"
+       aria-labelledby="cardviewTitle" tabindex="-1">
+    <button class="gift-close" id="cardviewClose" type="button"
+            data-i18n-aria="common.close" aria-label="닫기"><span aria-hidden="true">✕</span></button>
+    <h2 class="cardview-title" id="cardviewTitle"></h2>
+    <div class="cardview-sheet" id="cardviewSheet"></div>
+    <button class="btn btn-ghost cardview-done" id="cardviewDone" type="button"
+            data-i18n="common.close">닫기</button>
   </div>
 </div>
 

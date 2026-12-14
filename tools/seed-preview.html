@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>SoulSync · 보석 핀 미리보기 시드</title>
+<style>body{font-family:-apple-system,sans-serif;padding:24px;color:#241c3a}</style>
+</head>
+<body>
+<p>보석 핀 · 소장 카드 시안을 위한 로컬 저장소 시드입니다. 잠시 후 앱으로 이동합니다.</p>
+<p id="stat"></p>
+<script>
+/* ---------------------------------------------------------------------------
+   Local-only preview seeder (2026-12-13). It is NOT part of the app and is
+   never linked from it or deployed: it writes one demo save and forwards to
+   index.html, so a screenshot sees a reader who has finished all three
+   challenges — three stones, a card of each grade, and the Diamond gift still
+   waiting.
+   --------------------------------------------------------------------------- */
+(function () {
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function key(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function daysAgo(n) {
+    var d = new Date();
+    d.setDate(d.getDate() - n);
+    return key(d);
+  }
+  var today = key(new Date());
+  var routine = {};
+  [0, 1, 2, 4, 5, 7].forEach(function (n) {
+    routine[daysAgo(n)] = { prayer: true, rosary: n % 2 === 0, word: true, breath: true, mindLine: true };
+  });
+  routine[today] = { prayer: true, rosary: true, word: true, breath: true, mindLine: true, meditation: true };
+
+  function checked(days) {
+    var list = [];
+    for (var i = days - 1; i >= 0; i--) list.push(daysAgo(i));
+    return list.sort();
+  }
+
+  var cards = [
+    {
+      id: "comfort-gp-1", theme: "comfort", tier: "gp", serial: "#GP-001",
+      issuedAt: daysAgo(13), owner: "kwonjihyeon9", mode: "catholic", version: 1
+    },
+    {
+      id: "peace-ruby-2", theme: "peace", tier: "ruby", serial: "#RUBY-002",
+      issuedAt: daysAgo(5), owner: "kwonjihyeon9", mode: "mind", version: 1
+    },
+    /* A third card so the shelf shows one of each grade's frame side by side
+       (2026-12-13); the Diamond gift below is a second stone, still unspent. */
+    {
+      id: "hope-diamond-3", theme: "hope", tier: "diamond", serial: "#DIA-003",
+      issuedAt: today, owner: "kwonjihyeon9", mode: "catholic", version: 1
+    }
+  ];
+
+  var state = {
+    version: 1,
+    lang: "ko",
+    mode: "catholic",
+    moodByDate: {},
+    routine: routine,
+    coach: [],
+    challenges: {
+      week: {
+        id: "week", status: "claimed", round: 1, startedOn: daysAgo(20),
+        joinedAt: daysAgo(20) + "T07:10:00.000Z", checkedDays: checked(21).slice(0, 7),
+        days: 7, sp: 100, mode: "sp", claimedAt: daysAgo(13) + "T21:05:00.000Z", bonus: 100
+      },
+      fortnight: {
+        id: "fortnight", status: "claimed", round: 1, startedOn: daysAgo(19),
+        joinedAt: daysAgo(19) + "T07:10:00.000Z", checkedDays: checked(19).slice(0, 14),
+        days: 14, sp: 250, mode: "sp", claimedAt: daysAgo(5) + "T21:10:00.000Z", bonus: 250
+      },
+      month: {
+        id: "month", status: "claimed", round: 1, startedOn: daysAgo(29),
+        joinedAt: daysAgo(29) + "T07:10:00.000Z", checkedDays: checked(29),
+        days: 30, sp: 600, mode: "sp", claimedAt: today + "T20:40:00.000Z", bonus: 600
+      }
+    },
+    pi: { connected: false, username: null, uid: null, offerings: [], mine: 0, rewards: null },
+    settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true, mindSound: true },
+    bgmEnabled: false,
+    bgmTrack: 0,
+    sp: {
+      balance: 1240,
+      todayEarned: 35,
+      todayDate: today,
+      earned: (function () { var o = {}; o[today] = { attend: 10, routine: 10, practice: 15 }; return o; })(),
+      history: [
+        { date: today, key: "practice:rosary", amount: 15, at: today + "T06:40:00.000Z" },
+        { date: today, key: "routine:word", amount: 10, at: today + "T06:30:00.000Z" },
+        { date: today, key: "attend", amount: 10, at: today + "T06:20:00.000Z" }
+      ]
+    },
+    rosary: { mystery: "joyful" },
+    attendance: { total: 42, streak: 12, lastDate: today, badges: [10, 20, 30, 40] },
+    best: 12,
+    pins: {
+      gp: { date: daysAgo(13), challengeId: "week", round: 1 },
+      ruby: { date: daysAgo(5), challengeId: "fortnight", round: 1 },
+      diamond: { date: today, challengeId: "month", round: 1 }
+    },
+    nft: { cards: cards, pending: ["diamond"], serial: 3 }
+  };
+
+  try {
+    localStorage.setItem("soulsync.v1", JSON.stringify(state));
+    localStorage.setItem("soulsync_welcome_seen", "1");
+    localStorage.setItem("soulsync_mode_chosen", "catholic");
+    document.getElementById("stat").textContent = "시드 완료 · 오늘 " + today + " · 카드 3장 · 다이아 선물 대기";
+    location.replace("../index.html");
+  } catch (err) {
+    document.getElementById("stat").textContent = "저장소를 쓸 수 없습니다: " + err.message;
+  }
+})();
+</script>
+</body>
+</html>

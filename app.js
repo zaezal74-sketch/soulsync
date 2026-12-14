@@ -114,6 +114,14 @@
       // day, which is what stops a second tick from paying twice. `history` is
       // the short ledger the card can read back.
       sp: { balance: 0, todayEarned: 0, todayDate: null, earned: {}, history: [] },
+      // 보석 핀 (gem pins): one record per earned tier — { date, challengeId,
+      // round }. A finished free challenge raises the pin one stone, and the
+      // stone is what the home header and the routine tab wear.
+      pins: {},
+      // The digital collectible cards a gem pin opens. `cards` is the shelf,
+      // `pending` the tiers whose gift has not been chosen yet, and `serial`
+      // the last number issued, so #GP-001 can only ever be minted once.
+      nft: { cards: [], pending: [], serial: 0 },
       // The rosary opens on the mystery the Church gives this weekday, until
       // today's heart (or a tap on a tab) chooses another.
       rosary: { mystery: D.mysteryForDay(new Date()) },
@@ -193,6 +201,34 @@
         delete rec.payoutTxid;
       });
       if (D.langs.indexOf(merged.lang) === -1) merged.lang = "ko";
+      // 보석 핀과 소장 카드 (2026-12-13): a save from before them simply has
+      // none, and a save whose cards are not a list is read as an empty shelf.
+      merged.pins = (saved.pins && typeof saved.pins === "object") ? saved.pins : {};
+      merged.nft = Object.assign({ cards: [], pending: [], serial: 0 }, saved.nft || {});
+      if (!Array.isArray(merged.nft.cards)) merged.nft.cards = [];
+      if (!Array.isArray(merged.nft.pending)) merged.nft.pending = [];
+      merged.nft.serial = Math.max(0, Math.floor(Number(merged.nft.serial) || 0));
+      merged.nft.cards = merged.nft.cards.filter(function (c) {
+        return c && typeof c === "object" && typeof c.theme === "string" && typeof c.tier === "string";
+      });
+      // A challenge claimed before the pins existed still earned its tier: the
+      // record is read back into a pin, and a tier with no card yet leaves its
+      // gift waiting on the shelf instead of vanishing.
+      (D.challenges || []).forEach(function (def) {
+        var rec = merged.challenges[def.id];
+        if (!rec || rec.status !== "claimed") return;
+        var pin = pinForChallenge(def.id);
+        if (!pin) return;
+        if (!merged.pins[pin.key]) {
+          merged.pins[pin.key] = {
+            date: String(rec.claimedAt || "").slice(0, 10) || todayKey(),
+            challengeId: def.id,
+            round: rec.round || 1
+          };
+        }
+        var owned = merged.nft.cards.some(function (c) { return c.tier === pin.key; });
+        if (!owned && merged.nft.pending.indexOf(pin.key) === -1) merged.nft.pending.push(pin.key);
+      });
       if (merged.mode !== "mind" && merged.mode !== "catholic") merged.mode = base.mode;
       if (!D.mysteries[merged.rosary.mystery]) merged.rosary.mystery = D.mysteryForDay(new Date());
       // Attendance arrived after the first saves, so an older record simply has
@@ -312,6 +348,12 @@
       "challengeSummary", "challengeList", "routineFeedback", "routineTodayLink",
       "routineTodayText", "routineTodayDone", "routineTodayDoneText", "homeTodoCard", "piModeBadge", "piUserLine", "piConnectBtn", "piLogoutBtn", "piHint", "piRow",
       "homeSpChip", "spChipNum", "spBalance", "spBalanceWrap", "spToday",
+      "homePinChip", "homePinGem", "gemCard", "gemMedallion", "gemMedallionCore",
+      "gemCurrent", "pinLadder", "gemGiftBtn", "collectionStrip", "collectionCount",
+      "collectionEmpty", "giftOverlay", "giftModal", "giftClose", "giftPill",
+      "giftModes", "giftModeDirect", "giftModeRandom", "giftHint",
+      "giftPreview", "themeGrid", "giftMintBtn", "giftRedraw", "giftMore", "cardviewOverlay",
+      "cardviewModal", "cardviewClose", "cardviewTitle", "cardviewSheet", "cardviewDone",
       "spRuleAttend", "spRuleRoutine", "spRulePractice",
       "guideSpAttend", "guideSpRoutine", "guideSpPractice",
       "piAuthBtn", "piAuthLabel", "tabRoutine", "tabRoutineLabel", "tabPi", "tabPiLabel",
@@ -536,6 +578,8 @@
     // Both are credited once a day under their own key.
     spAward("routine:" + key, SP_RULES.routine);
     if (SP_PRACTICE_KEYS.indexOf(key) !== -1) spAward("practice:" + key, SP_RULES.practice);
+    // A held theme card tops its own act up by a few points, once a day.
+    awardBoosters(routineAct(key));
     renderHeader();
     renderHome();
     renderRoutine();
@@ -552,6 +596,7 @@
     // Ticking a row is worth the routine's own SP, once: unticking never takes
     // SP back, and ticking it again the same day cannot pay twice.
     if (day[key]) spAward("routine:" + key, SP_RULES.routine);
+    if (day[key]) awardBoosters(routineAct(key));
     refreshBest();
     save();
     renderHeader();
@@ -698,6 +743,7 @@
     a.lastDate = today;
     // The day's bead is also the day's first SP: one check-in, ten points.
     spAward("attend", SP_RULES.attend);
+    awardBoosters("attend");
     var unlocked = [];
     ATTEND_MILESTONES.forEach(function (m) {
       if (a.total >= m && a.badges.indexOf(m) === -1) {
@@ -3236,6 +3282,9 @@
     // The day's SP and the balance belong to this tab's card as much as to the
     // home badge, so both are painted with the tab's own numbers.
     renderSp();
+    // The gem pin and its shelf move with the same save as the SP they came
+    // with, so they are painted here too.
+    renderGem();
 
     // last 7 days
     el.weekGrid.innerHTML = "";
@@ -3468,6 +3517,8 @@
     if (list.length >= def.days) return false;
     list.push(key);
     list.sort();
+    // A held card on the courage theme pays for the check-in itself.
+    if (!dayOverride) awardBoosters("challenge");
     save();
     renderChallenges();
     if (!dayOverride) {
@@ -3494,11 +3545,699 @@
     // The bonus is credited here, in the app's own SP, under the round's key:
     // claiming the same round twice cannot add it twice.
     var gained = spAward("challenge:" + id + ":" + (rec.round || 1), bonus);
+    // A finished challenge raises the pin one stone (2026-12-13), and a stone
+    // earned for the first time also opens the theme-card gift: one card, of
+    // the reader's choosing. A second run of the same length keeps the stone
+    // it already has and pays only the SP bonus.
+    var pin = pinForChallenge(id);
+    var earnedPin = null;
+    if (pin && !state.pins[pin.key]) {
+      state.pins[pin.key] = { date: todayKey(), challengeId: id, round: rec.round || 1 };
+      if (state.nft.pending.indexOf(pin.key) === -1) state.nft.pending.push(pin.key);
+      earnedPin = pin;
+    }
     save();
     renderChallenges();
+    renderGem();
     chime("finish");
     toast(t("challenge.claimToast", { n: spText(gained || bonus), balance: spText(state.sp.balance) }));
+    if (earnedPin) openGift();
     return true;
+  }
+
+  /* --------------------------------------------------------------- GEM PINS */
+  /* 보석 핀 (2026-12-13): the three stones a finished free challenge leaves in
+     the hand — GP with a week, Ruby with a fortnight, Diamond with a month —
+     and the theme cards they open. A stone is earned once; a second run of the
+     same length keeps it. Each new stone hands the reader one card, chosen from
+     eight themes, that carries its own serial, issue date and holder. The card
+     is a digital collectible, never Pi: the record on it is what a Pi NFT would
+     carry if the ecosystem opens that door. A held card also switches on a
+     small daily booster for the act its theme belongs to (+5 SP, once a day). */
+  var BOOSTER_SP = Math.max(0, Math.floor(Number(D.boosterSp) || 5));
+  function gemTiers() { return D.gemPins || []; }
+  function themeCards() { return D.themeCards || []; }
+  function pinByKey(key) {
+    var list = gemTiers();
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+  function pinForChallenge(id) {
+    var list = gemTiers();
+    for (var i = 0; i < list.length; i++) if (list[i].challenge === id) return list[i];
+    return null;
+  }
+  function themeByKey(key) {
+    var list = themeCards();
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+  function pad3(n) {
+    var v = Math.max(0, Math.floor(Number(n) || 0));
+    return v < 10 ? "00" + v : v < 100 ? "0" + v : String(v);
+  }
+  function shortDate(key) { return String(key || "").replace(/-/g, "."); }
+
+  /* The highest stone earned, in the order the ladder prints them. */
+  function currentPin() {
+    var list = gemTiers();
+    var found = null;
+    list.forEach(function (pin) { if (state.pins && state.pins[pin.key]) found = pin; });
+    return found;
+  }
+  function nextPinKey() {
+    var list = gemTiers();
+    for (var i = 0; i < list.length; i++) if (!state.pins[list[i].key]) return list[i].key;
+    return null;
+  }
+  function cardOwner(card) {
+    var handle = (card && card.owner) || state.pi.username || "";
+    return handle ? "@" + String(handle).replace(/^@/, "") : t("card.ownerGuest");
+  }
+
+  /* Which act a routine row's SP belongs to. A prayed decade, a breath and a
+     finished sit are one act (practice); the day's word and its mind line are
+     the reading act; everything else stands under its own name. */
+  function routineAct(key) {
+    if (SP_PRACTICE_KEYS.indexOf(key) !== -1) return "practice";
+    if (key === "word" || key === "mindLine") return "word";
+    if (key === "journal") return "journal";
+    return "routine";
+  }
+  function ownedBoosters(act) {
+    var list = [];
+    ((state.nft && state.nft.cards) || []).forEach(function (card) {
+      var theme = themeByKey(card.theme);
+      if (theme && theme.boosterAct === act) list.push(card);
+    });
+    return list;
+  }
+  /* Credit every held card that listens to `act`. Each card pays through its
+     own one-a-day key, so two cards of the same act both pay once and a second
+     act of the day pays nothing more. */
+  function awardBoosters(act) {
+    if (!act || !BOOSTER_SP) return 0;
+    var total = 0;
+    ownedBoosters(act).forEach(function (card) {
+      total += spAward("boost:" + card.id + ":" + act, BOOSTER_SP);
+    });
+    return total;
+  }
+
+  /* The pin chip in the home header, the ladder and the shelf in the routine
+     tab are three views of one record, so they are painted together. */
+  function renderGem() {
+    var cur = currentPin();
+    if (el.homePinChip) {
+      el.homePinChip.hidden = !cur;
+      if (cur) {
+        el.homePinGem.className = "pin-gem is-" + cur.key;
+        el.homePinChip.setAttribute("aria-label", t("gem.chipAria", { name: L(cur.name) }));
+        el.homePinChip.setAttribute("title", t("gem.current") + " · " + L(cur.name));
+      }
+    }
+    if (el.gemMedallion) {
+      el.gemMedallion.className = "gem-medallion" + (cur ? " is-earned is-" + cur.key : " is-empty");
+      if (el.gemMedallionCore) {
+        el.gemMedallionCore.className = "gem-medallion-core" + (cur ? " is-" + cur.key : "");
+      }
+    }
+    if (el.gemCurrent) {
+      if (cur) {
+        el.gemCurrent.innerHTML = '<span class="gem-current-label">' + escapeHtml(t("gem.current")) + "</span>" +
+          '<b>' + escapeHtml(L(cur.name)) + "</b>" +
+          '<span class="gem-current-date">' + escapeHtml(t("gem.earnedOn", { date: shortDate(state.pins[cur.key].date) })) + "</span>";
+      } else {
+        el.gemCurrent.innerHTML = "<b>" + escapeHtml(t("gem.none")) + "</b>" +
+          '<span class="gem-current-date">' + escapeHtml(t("gem.noneHint")) + "</span>";
+      }
+    }
+    renderPinLadder();
+    renderCollection();
+  }
+
+  function renderPinLadder() {
+    if (!el.pinLadder) return;
+    el.pinLadder.innerHTML = "";
+    var next = nextPinKey();
+    gemTiers().forEach(function (pin) {
+      var rec = state.pins[pin.key];
+      var li = document.createElement("li");
+      li.className = "pin-row" + (rec ? " is-earned" : (pin.key === next ? " is-next" : ""));
+      li.setAttribute("data-pin", pin.key);
+      li.innerHTML =
+        '<span class="pin-row-stone" aria-hidden="true"><i class="pin-gem is-' + pin.key + '"></i></span>' +
+        '<span class="pin-row-text"><b>' + escapeHtml(L(pin.name)) + "</b>" +
+          "<span>" + escapeHtml(t("gem.cond", { days: pin.days })) + "</span></span>" +
+        '<span class="pin-row-state">' +
+          escapeHtml(rec ? shortDate(rec.date) : t(pin.key === next ? "gem.state.next" : "gem.state.locked")) +
+        "</span>";
+      el.pinLadder.appendChild(li);
+    });
+  }
+
+  function renderCollection() {
+    if (!el.collectionStrip) return;
+    var cards = (state.nft && state.nft.cards) || [];
+    if (el.collectionCount) el.collectionCount.textContent = cards.length ? t("card.count", { n: cards.length }) : "";
+    el.collectionStrip.innerHTML = "";
+    el.collectionStrip.hidden = cards.length === 0;
+    cards.forEach(function (card) {
+      var theme = themeByKey(card.theme);
+      var pin = pinByKey(card.tier);
+      if (!theme || !pin) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-card is-" + theme.key + " is-tier-" + pin.key;
+      btn.setAttribute("data-card", card.id);
+      btn.setAttribute("aria-label", t("card.viewAria", { theme: L(theme.name) }));
+      // The thumb is the painting itself now (2026-12-14): full-bleed inside the
+      // grade's metal, with the serial at its top-right and the theme along its
+      // foot. What the card says is one tap away, in the detail view.
+      btn.innerHTML =
+        (theme.img ? '<img class="mini-art" src="' + escapeHtml(theme.img) + '" alt="" loading="lazy" decoding="async" />' : "") +
+        '<span class="mini-scrim" aria-hidden="true"></span>' +
+        '<span class="mini-serial">' + escapeHtml(card.serial) + "</span>" +
+        '<span class="mini-theme">' + escapeHtml(L(theme.name)) + "</span>";
+      el.collectionStrip.appendChild(btn);
+    });
+    if (el.collectionEmpty) el.collectionEmpty.hidden = cards.length > 0;
+    if (el.gemGiftBtn) {
+      var n = (state.nft && state.nft.pending) ? state.nft.pending.length : 0;
+      el.gemGiftBtn.hidden = n === 0;
+      if (n) el.gemGiftBtn.textContent = t("gem.giftReady", { n: n }) + " →";
+    }
+  }
+
+  /* ------------------------------------------------- one card, two faces */
+  /* A collected card is a tarot card you can turn over (2026-12-14). The
+     side the reader meets — in the shelf, in the chooser, when the detail
+     opens — is the painting itself, full-bleed from the grade's metal to its
+     metal, with only the house mark, the serial, the theme's name and a hint
+     that it turns. One tap brings the other side: the word the card carries,
+     printed on the same pearl sheet inside the same frame. The two faces sit
+     in one grid cell so the sheet is exactly as tall as whichever face needs
+     more room — a long Vietnamese verse grows the card rather than clipping a
+     word of it (see .nft-flipper in styles.css). */
+  function tierCorners() {
+    return '<i class="tier-corner is-tl" aria-hidden="true"></i>' +
+      '<i class="tier-corner is-tr" aria-hidden="true"></i>' +
+      '<i class="tier-corner is-br" aria-hidden="true"></i>' +
+      '<i class="tier-corner is-bl" aria-hidden="true"></i>';
+  }
+
+  /* The face a tap will turn up, named in the reader's language: a Catholic
+     card turns to its verse, a mind-care card to its own warm line. */
+  function flipTargetKey(cardMode) {
+    return cardMode === "catholic" ? "card.flipVerse" : "card.flipMind";
+  }
+  function tapTargetKey(cardMode) {
+    return cardMode === "catholic" ? "card.tapVerse" : "card.tapMind";
+  }
+
+  /* The painting: the theme's own artwork, edge to edge, cropped to the card
+     and never stretched (object-fit: cover). A soft scrim top and bottom keeps
+     the small print legible on a bright moon without touching the middle. */
+  function cardArtFace(card, theme, pin) {
+    return '<figure class="nft-face nft-art-face is-' + theme.key + " is-tier-" + pin.key + '">' +
+      (theme.img ? '<img class="nft-art-img" src="' + escapeHtml(theme.img) + '" alt="" loading="lazy" decoding="async" />' : "") +
+      '<span class="nft-art-scrim is-top" aria-hidden="true"></span>' +
+      '<span class="nft-art-scrim is-bottom" aria-hidden="true"></span>' +
+      '<span class="tier-shine" aria-hidden="true"></span>' +
+      tierCorners() +
+      '<div class="nft-art-head"><span class="nft-brand">SOULSYNC</span>' +
+        '<span class="nft-art-serial">' + escapeHtml(card.serial) + "</span></div>" +
+      '<div class="nft-art-foot">' +
+        '<p class="nft-art-theme">' + escapeHtml(L(theme.name)) + "</p>" +
+        '<span class="nft-flip-hint"><span class="nft-flip-icon" aria-hidden="true">↻</span>' +
+          escapeHtml(t(tapTargetKey(card.mode))) + "</span>" +
+      "</div>" +
+      '<span class="nft-grain" aria-hidden="true"></span>' +
+      "</figure>";
+  }
+
+  /* The word: the same pearl sheet the card was before the flip, now kept for
+     the side a tap turns up. Catholic cards print a verified verse and its
+     reference, mind-care cards a warm line and a breathing line; both keep the
+     theme, its subtitle, the grade, the issue date and the serial.
+     (2026-12-14, fourth pass) The certificate came off this side: the grade
+     chip, the 「핀 인증」 pill, the tag row and the rule across the foot are gone.
+     The head signs the house and the serial in the app's own myeongjo, the
+     theme and its line are set the way an editor sets a poem — a tracked name,
+     a hairline with a stone on it, the verse given air, the reference below —
+     and the foot carries the grade as a hallmark cut into the card's metal,
+     with the issue date, the card's kind and the maker's stamp under it. */
+  function cardVerseFace(card, theme, pin) {
+    var catholic = card.mode === "catholic";
+    var verse = catholic ? D.verses[theme.verse] : null;
+    var body = verse ? L(verse.text) : L(theme.mindLine);
+    var line = verse ? L(verse.ref) : L(theme.breath);
+    // Long verses (Japanese, Vietnamese, English) set a step smaller so the
+    // sheet keeps its proportions instead of growing a head taller.
+    var dense = body.length > 110 ? " is-dense" : "";
+    return '<figure class="nft-face nft-verse-face is-' + theme.key + " is-tier-" + pin.key + dense + '">' +
+      '<div class="nft-face-bar verse-head"><span class="nft-brand">SOULSYNC</span>' +
+        '<span class="nft-serial">' + escapeHtml(card.serial) + "</span></div>" +
+      tierCorners() +
+      '<span class="nft-verse-glow" aria-hidden="true"></span>' +
+      '<span class="verse-mark" aria-hidden="true"></span>' +
+      '<figcaption class="nft-face-body verse-body">' +
+        '<p class="nft-theme">' + escapeHtml(L(theme.name)) + '</p>' +
+        '<p class="nft-subtitle">' + escapeHtml(L(theme.subtitle)) + '</p>' +
+        '<span class="verse-rule" aria-hidden="true"></span>' +
+        '<p class="nft-body">' + escapeHtml(body) + '</p>' +
+        '<p class="nft-line">' + escapeHtml(line) + '</p>' +
+      "</figcaption>" +
+      '<div class="nft-foot-row">' +
+        '<span class="nft-hall"><i class="pin-gem is-' + pin.key + '" aria-hidden="true"></i>' +
+          '<span class="nft-hall-name">' + escapeHtml(GRADE_HALLMARK[pin.key] || pin.code) + "</span></span>" +
+        '<span class="nft-foot-meta"><span class="nft-date">' + escapeHtml(shortDate(card.issuedAt)) + "</span>" +
+          '<span class="nft-tag">' + escapeHtml(catholic ? t("card.faithTag") : t("card.mindTag")) + "</span>" +
+          '<span class="nft-stamp" aria-hidden="true">' + sealedMonogram() + "</span></span>" +
+      "</div>" +
+      '<span class="nft-flip-hint is-quiet"><span class="nft-flip-icon" aria-hidden="true">↻</span>' +
+        escapeHtml(t("card.tapArt")) + "</span>" +
+      '<span class="nft-grain" aria-hidden="true"></span>' +
+      "</figure>";
+  }
+
+  /* The card as the app hands it over: both faces in one stage, and the small
+     button under it for the reader who would rather not learn that a card can
+     be tapped. Tapping the card itself does the same thing. */
+  function cardStage(card) {
+    var theme = themeByKey(card.theme) || themeCards()[0];
+    var pin = pinByKey(card.tier) || gemTiers()[0];
+    if (!theme || !pin) return "";
+    var label = t(flipTargetKey(card.mode));
+    return '<div class="nft-stage" data-flipped="false" data-mode="' +
+        (card.mode === "catholic" ? "catholic" : "mind") + '">' +
+      '<div class="nft-flip" role="button" tabindex="0" aria-pressed="false" aria-label="' +
+        escapeHtml(t("card.flipCardAria", { face: label })) + '">' +
+        '<div class="nft-flipper">' +
+          cardArtFace(card, theme, pin) +
+          cardVerseFace(card, theme, pin) +
+        "</div>" +
+      "</div>" +
+      '<button class="nft-flip-btn" type="button" aria-pressed="false">' +
+        '<span class="nft-flip-icon" aria-hidden="true">↻</span>' +
+        '<span class="nft-flip-label">' + escapeHtml(label) + "</span>" +
+      "</button>" +
+      "</div>";
+  }
+
+  /* Turn a stage over, and say on it which face is showing: the card and its
+     button both carry aria-pressed so a screen reader hears the same state. */
+  function setFlip(stage, flipped) {
+    if (!stage) return;
+    var mode = stage.getAttribute("data-mode") || "catholic";
+    stage.classList.toggle("is-flipped", !!flipped);
+    stage.setAttribute("data-flipped", flipped ? "true" : "false");
+    var label = flipped ? t("card.flipArt") : t(flipTargetKey(mode));
+    var card = stage.querySelector(".nft-flip");
+    if (card) {
+      card.setAttribute("aria-pressed", flipped ? "true" : "false");
+      card.setAttribute("aria-label", t("card.flipCardAria", { face: label }));
+    }
+    var btn = stage.querySelector(".nft-flip-btn");
+    if (btn) {
+      btn.setAttribute("aria-pressed", flipped ? "true" : "false");
+      var span = btn.querySelector(".nft-flip-label");
+      if (span) span.textContent = label;
+    }
+  }
+  function toggleFlip(stage) {
+    if (!stage) return;
+    setFlip(stage, stage.getAttribute("data-flipped") !== "true");
+  }
+  /* Both dialogs redraw their cards as the reader moves through them, so the
+     flip listens on the dialog instead of on each card. */
+  function bindFlip(root) {
+    if (!root || root.getAttribute("data-flip-bound") === "true") return;
+    root.setAttribute("data-flip-bound", "true");
+    root.addEventListener("click", function (e) {
+      var hit = e.target.closest ? e.target.closest(".nft-flip, .nft-flip-btn") : null;
+      if (!hit) return;
+      var stage = hit.closest(".nft-stage");
+      if (!stage) return;
+      buzz(5);
+      toggleFlip(stage);
+    });
+    root.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+      var card = e.target.closest ? e.target.closest(".nft-flip") : null;
+      if (!card) return;
+      e.preventDefault();
+      toggleFlip(card.closest(".nft-stage"));
+    });
+  }
+
+  function metaRow(label, value) {
+    return "<div><dt>" + escapeHtml(label) + "</dt><dd>" + escapeHtml(value) + "</dd></div>";
+  }
+
+  /* The detail view: the card (painting up, word a tap away), then the record
+     below it — the same fields a Pi NFT would be minted with — and the booster
+     the card is currently paying. */
+  function cardDetail(card) {
+    var theme = themeByKey(card.theme) || themeCards()[0];
+    var pin = pinByKey(card.tier) || gemTiers()[0];
+    if (!theme || !pin) return "";
+    return cardStage(card) +
+      '<p class="nft-nftbadge"><span aria-hidden="true">✦</span>' + escapeHtml(t("card.nftBadge")) + "</p>" +
+      '<div class="nft-booster">' +
+        '<p class="nft-booster-title">' + escapeHtml(t("card.booster")) + "</p>" +
+        '<p class="nft-booster-line">' + escapeHtml(L(theme.booster)) + "</p>" +
+        '<p class="nft-booster-note">' + escapeHtml(t("card.boosterNote")) + "</p>" +
+      "</div>" +
+      '<div class="nft-meta-title">' + escapeHtml(t("card.metaTitle")) + "</div>" +
+      '<dl class="nft-meta">' +
+        metaRow(t("card.serial"), card.serial) +
+        metaRow(t("card.tier"), L(pin.name)) +
+        metaRow(t("card.theme"), L(theme.name)) +
+        metaRow(t("card.issued"), shortDate(card.issuedAt)) +
+        metaRow(t("card.owner"), cardOwner(card)) +
+        metaRow(t("card.version"), "v" + (card.version || 1) + " · Pi NFT") +
+      "</dl>" +
+      '<p class="nft-note">' + escapeHtml(t("card.nftNote")) + "</p>";
+  }
+
+  /* ------------------------------------------------------- the card's gift */
+  /* The chooser (2026-12-14): one card, and the reader says how it arrives.
+     직접 고르기 leaves the eight themes under the painting so the card follows
+     the mood; 랜덤 뽑기 takes the themes away, lays a sealed card down and
+     deals one when the button is pressed. Either way the card that is dealt
+     or chosen can be turned over before it is kept. */
+  var gift = { open: false, theme: null, mode: "direct", revealed: false, returnFocus: null };
+  var cardview = { open: false, id: null, returnFocus: null };
+
+  function pendingPin() {
+    var key = state.nft && state.nft.pending ? state.nft.pending[0] : null;
+    return key ? pinByKey(key) : null;
+  }
+
+  function giftMode() { return gift.mode === "random" ? "random" : "direct"; }
+  function giftRandom() { return giftMode() === "random"; }
+  function giftRevealed() { return giftRandom() && !!gift.revealed; }
+
+  function openGift() {
+    if (!el.giftOverlay) return;
+    var pin = pendingPin();
+    if (!pin) return;
+    if (!gift.theme) gift.theme = (themeCards()[0] || {}).key || null;
+    if (!gift.mode) gift.mode = "direct";
+    // A sealed card is sealed again every time the chooser opens: a draw from
+    // last time is not the card waiting for the reader now.
+    gift.revealed = false;
+    gift.open = true;
+    el.giftOverlay.hidden = false;
+    document.body.classList.add("gift-open");
+    renderGift();
+    bindFlip(el.giftModal);
+    if (el.giftModal && el.giftModal.focus) {
+      try { el.giftModal.focus({ preventScroll: true }); } catch (err) { el.giftModal.focus(); }
+    }
+  }
+
+  function closeGift() {
+    if (!el.giftOverlay || !gift.open) return;
+    gift.open = false;
+    el.giftOverlay.hidden = true;
+    document.body.classList.remove("gift-open");
+    var back = gift.returnFocus;
+    gift.returnFocus = null;
+    if (back && back.focus) {
+      try { back.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+    }
+  }
+
+  function setGiftMode(next) {
+    if (next !== "direct" && next !== "random") return;
+    gift.mode = next;
+    gift.revealed = false;
+    renderGift();
+  }
+
+  /* The stone that is set in a sealed card (2026-12-14), one per grade: the
+     crescent that used to stand there was the same flat shape for every pin,
+     while the card behind it already wore the grade's metal. The jewel is the
+     grade itself — champagne gold, pigeon-blood ruby, ice diamond — so the
+     reader sees what class of card is waiting before a press opens it. */
+  var SEAL_JEWELS = {
+    gp: "assets/cards/seal-gp.jpg",
+    ruby: "assets/cards/seal-ruby.jpg",
+    diamond: "assets/cards/seal-diamond.jpg"
+  };
+
+  /* The grade, engraved on the card's foot (2026-12-14): a jeweller's hallmark
+     line instead of the rounded badge that read as a game's tag. Latin in every
+     language, because a stamp cut into metal is Latin in every country. Both
+     sides of a card are stamped with it — the sealed draw and the word. */
+  var GRADE_HALLMARK = {
+    gp: "GP \u00b7 GOLD PIN",
+    ruby: "RUBY PIN",
+    diamond: "DIAMOND PIN"
+  };
+
+  /* The maker's stamp (2026-12-14): the house's initials inside two hairline
+     rings, drawn as SVG so the cut stays fine at 26px on a phone. */
+  function sealedMonogram() {
+    return '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">' +
+      '<circle cx="16" cy="16" r="14.7" fill="none" stroke="currentColor" stroke-width=".45" opacity=".68" />' +
+      '<circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width=".22" opacity=".34" />' +
+      '<text x="16" y="19.5" text-anchor="middle" font-size="9" letter-spacing=".25" ' +
+        'font-family="Iowan Old Style, Georgia, &apos;Times New Roman&apos;, serif" ' +
+        'fill="currentColor">SS</text>' +
+      "</svg>";
+  }
+
+  function sealedJewel(pin) {
+    var src = pin && SEAL_JEWELS[pin.key];
+    if (!src) return "";
+    return '<span class="sealed-jewel">' +
+      '<span class="sealed-mark" aria-hidden="true"></span>' +
+      '<img class="sealed-jewel-img" src="' + src + '" alt="" decoding="async" />' +
+      "</span>";
+  }
+
+  /* The sealed card: the grade's metal around a night-sky back, the grade's
+     own stone set in the middle, and the one sentence that says what a press
+     will do. It is not a face of the card, so it cannot be turned — there is
+     nothing on its other side until the card is dealt. */
+  function sealedCard(pin) {
+    var engraved = GRADE_HALLMARK[pin.key] || pin.code;
+    return '<figure class="nft-face nft-sealed is-tier-' + pin.key + '">' +
+      '<div class="nft-face-bar sealed-head"><span class="nft-brand">SOULSYNC</span></div>' +
+      '<span class="tier-shine" aria-hidden="true"></span>' +
+      tierCorners() +
+      '<div class="sealed-body">' +
+        sealedJewel(pin) +
+        '<p class="sealed-label">' + escapeHtml(t("gift.sealedLabel")) + "</p>" +
+        '<p class="sealed-pin"><i class="pin-gem is-' + pin.key + '" aria-hidden="true"></i>' +
+          '<span class="sealed-pin-name">' + escapeHtml(engraved) + "</span></p>" +
+        '<span class="sealed-mono" aria-hidden="true">' + sealedMonogram() + "</span>" +
+      "</div>" +
+      '<span class="nft-grain" aria-hidden="true"></span>' +
+      "</figure>";
+  }
+
+  function renderGift() {
+    var pin = pendingPin();
+    if (!pin) return;
+    var theme = themeByKey(gift.theme) || themeCards()[0];
+    if (!theme) return;
+    var random = giftRandom();
+    var revealed = giftRevealed();
+    if (el.giftPill) el.giftPill.textContent = t("gift.tierPin", { name: L(pin.name) });
+    [el.giftModeDirect, el.giftModeRandom].forEach(function (btn) {
+      if (!btn) return;
+      var on = btn.getAttribute("data-mode") === giftMode();
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    // The number is the one this mint will take; it only becomes a card when
+    // the reader confirms below, and the issuer never reuses it.
+    var provisional = {
+      serial: "#" + pin.code + "-" + pad3((state.nft.serial || 0) + 1),
+      tier: pin.key,
+      theme: theme.key,
+      issuedAt: todayKey(),
+      mode: mode === "catholic" ? "catholic" : "mind",
+      version: 1
+    };
+    if (el.giftPreview) {
+      var pendingLine = '<p class="gift-pending"><span aria-hidden="true">✦</span>' +
+        escapeHtml(t("gift.pending")) + " · " + escapeHtml(provisional.serial) + "</p>";
+      var boost = '<div class="gift-boost"><span class="gift-boost-label">' +
+        escapeHtml(t("gift.booster")) + "</span><b>" + escapeHtml(L(theme.booster)) + "</b></div>";
+      if (random && !revealed) {
+        el.giftPreview.classList.add("is-sealed");
+        el.giftPreview.innerHTML = '<div class="nft-stage is-sealed">' + sealedCard(pin) + "</div>" + pendingLine;
+      } else {
+        el.giftPreview.classList.remove("is-sealed");
+        el.giftPreview.innerHTML = cardStage(provisional) + pendingLine + boost;
+      }
+    }
+    if (el.themeGrid) {
+      el.themeGrid.hidden = random;
+      el.themeGrid.innerHTML = "";
+      if (!random) {
+        themeCards().forEach(function (item) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "theme-tile is-" + item.key + (item.key === theme.key ? " is-selected" : "");
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", item.key === theme.key ? "true" : "false");
+          btn.setAttribute("data-theme", item.key);
+          btn.innerHTML = '<span class="theme-motif" aria-hidden="true"><i class="theme-motif-gem"></i></span>' +
+            '<span class="theme-name">' + escapeHtml(L(item.name)) + "</span>";
+          el.themeGrid.appendChild(btn);
+        });
+      }
+    }
+    if (el.giftHint) {
+      var hint = !random ? "gift.chooseHint" : revealed ? "gift.drawnHint" : "gift.sealedHint";
+      el.giftHint.setAttribute("data-i18n", hint);
+      el.giftHint.textContent = t(hint);
+    }
+    if (el.giftMintBtn) {
+      var key = random && !revealed ? "gift.draw" : "gift.pick";
+      el.giftMintBtn.setAttribute("data-i18n", key);
+      el.giftMintBtn.textContent = t(key);
+      el.giftMintBtn.classList.toggle("is-draw", random && !revealed);
+    }
+    if (el.giftRedraw) el.giftRedraw.hidden = !revealed;
+    if (el.giftMore) {
+      var left = state.nft.pending.length - 1;
+      el.giftMore.hidden = left <= 0;
+      el.giftMore.textContent = left > 0 ? t("gift.more", { n: left }) : "";
+    }
+    fitGiftCard();
+  }
+
+  /* The chooser has to keep its mint button on a 390×844 phone, and the longest
+     verses (Philippians 4:6-7 in Vietnamese, for one) print six lines on the
+     card's other side. The card is the one thing that can give: it steps down
+     a size, then the hint line goes, before the dialog is ever allowed to
+     scroll under the reader's thumb. */
+  function fitGiftCard() {
+    if (!el.giftPreview || !el.giftModal) return;
+    el.giftModal.classList.remove("is-tight", "is-tighter");
+    if (el.giftModal.scrollHeight > el.giftModal.clientHeight + 1) {
+      el.giftModal.classList.add("is-tight");
+    }
+    if (el.giftModal.scrollHeight > el.giftModal.clientHeight + 1) {
+      el.giftModal.classList.add("is-tighter");
+    }
+  }
+
+  /* Mint the chosen theme under the waiting pin. The serial is issued here, so
+     a mint can never share a number with another card. */
+  function mintCard(themeKey) {
+    var pin = pendingPin();
+    var theme = themeByKey(themeKey) || themeCards()[0];
+    if (!pin || !theme) return null;
+    state.nft.pending.shift();
+    state.nft.serial = Math.max(0, Math.floor(Number(state.nft.serial) || 0)) + 1;
+    var card = {
+      id: theme.key + "-" + pin.key + "-" + state.nft.serial,
+      theme: theme.key,
+      tier: pin.key,
+      serial: "#" + pin.code + "-" + pad3(state.nft.serial),
+      issuedAt: todayKey(),
+      owner: state.pi.username || null,
+      mode: mode === "catholic" ? "catholic" : "mind",
+      version: 1
+    };
+    state.nft.cards.push(card);
+    save();
+    renderGem();
+    return card;
+  }
+
+  function chooseTheme(themeKey) {
+    if (!themeByKey(themeKey)) return;
+    gift.theme = themeKey;
+    if (giftRandom()) gift.revealed = true;
+    renderGift();
+  }
+
+  /* One deal from the eight themes. Every press is a fresh draw, so the same
+     card can come twice — that is what a draw means — and the card is shown
+     before it is kept, never minted on the press itself. */
+  function drawGift() {
+    var list = themeCards();
+    if (!list.length) return false;
+    var i = Math.floor(Math.random() * list.length);
+    if (!(i >= 0 && i < list.length)) i = 0;
+    gift.theme = list[i].key;
+    gift.revealed = true;
+    renderGift();
+    buzz(10);
+    chime("soft");
+    toast(t("gift.drawn", { theme: L(list[i].name) }));
+    return true;
+  }
+
+  function confirmGift() {
+    if (giftRandom() && !gift.revealed) { drawGift(); return null; }
+    var card = mintCard(gift.theme);
+    if (!card) return null;
+    closeGift();
+    buzz(10);
+    chime("finish");
+    toast(t("gift.minted", { serial: card.serial }));
+    return card;
+  }
+
+  /* ------------------------------------------------------ one card, opened */
+  function findCard(id) {
+    var found = null;
+    ((state.nft && state.nft.cards) || []).forEach(function (c) { if (c.id === id) found = c; });
+    return found;
+  }
+
+  /* Paint the open card again, keeping which face is showing: the flip is a
+     property of the stage, not of the HTML, so it has to be read before the
+     sheet is redrawn and put back after. */
+  function paintCardView() {
+    var card = findCard(cardview.id);
+    if (!card || !el.cardviewSheet) return false;
+    var stage = el.cardviewSheet.querySelector(".nft-stage");
+    var flipped = !!stage && stage.getAttribute("data-flipped") === "true";
+    if (el.cardviewTitle) {
+      var theme = themeByKey(card.theme);
+      el.cardviewTitle.textContent = (theme ? L(theme.name) + " " : "") +
+        t(card.mode === "catholic" ? "card.faithTag" : "card.mindTag");
+    }
+    el.cardviewSheet.innerHTML = cardDetail(card);
+    if (flipped) setFlip(el.cardviewSheet.querySelector(".nft-stage"), true);
+    bindFlip(el.cardviewSheet);
+    return true;
+  }
+
+  function openCardView(id) {
+    if (!el.cardviewOverlay) return;
+    if (!findCard(id)) return;
+    cardview.open = true;
+    cardview.id = id;
+    el.cardviewOverlay.hidden = false;
+    document.body.classList.add("gift-open");
+    paintCardView();
+    if (el.cardviewModal && el.cardviewModal.focus) {
+      try { el.cardviewModal.focus({ preventScroll: true }); } catch (err) { el.cardviewModal.focus(); }
+    }
+  }
+
+  function closeCardView() {
+    if (!el.cardviewOverlay || !cardview.open) return;
+    cardview.open = false;
+    el.cardviewOverlay.hidden = true;
+    document.body.classList.remove("gift-open");
+    var back = cardview.returnFocus;
+    cardview.returnFocus = null;
+    if (back && back.focus) {
+      try { back.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+    }
   }
 
   /* -------------------------------------------------------------------- PI */
@@ -4256,6 +4995,8 @@
     renderPi();
     if (minute.open) renderMinute();
     if (attend.open) paintAttendance();
+    if (gift.open) renderGift();
+    if (cardview.open) paintCardView();
     el.phoneFrame.classList.toggle("focus-mode", !!state.settings.focus);
   }
 
@@ -4367,6 +5108,92 @@
     if (el.attendOverlay) {
       el.attendOverlay.addEventListener("click", function (e) {
         if (e.target === el.attendOverlay) closeAttendance();
+      });
+    }
+
+    /* 보석 핀와 소장 카드 (2026-12-13): the chip in the home header opens the
+       routine tab at the pin card, the shelf opens one card, and both dialogs
+       close on ×, the backdrop or Escape. */
+    if (el.homePinChip) {
+      el.homePinChip.addEventListener("click", function () {
+        buzz(8);
+        switchTab("routine");
+        if (el.gemCard && typeof el.gemCard.scrollIntoView === "function") {
+          try { el.gemCard.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (err) { el.gemCard.scrollIntoView(); }
+        }
+      });
+    }
+    if (el.gemGiftBtn) {
+      el.gemGiftBtn.addEventListener("click", function () {
+        buzz(8);
+        gift.returnFocus = el.gemGiftBtn;
+        openGift();
+      });
+    }
+    bindFlip(el.giftModal);
+    bindFlip(el.cardviewSheet);
+    if (el.collectionStrip) {
+      el.collectionStrip.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-card]") : null;
+        if (!btn) return;
+        buzz(8);
+        cardview.returnFocus = btn;
+        openCardView(btn.getAttribute("data-card"));
+      });
+    }
+    if (el.giftClose) el.giftClose.addEventListener("click", function () { buzz(6); closeGift(); });
+    if (el.giftOverlay) {
+      el.giftOverlay.addEventListener("click", function (e) {
+        if (e.target === el.giftOverlay) closeGift();
+      });
+    }
+    if (el.themeGrid) {
+      el.themeGrid.addEventListener("click", function (e) {
+        var tile = e.target.closest ? e.target.closest("[data-theme]") : null;
+        if (!tile) return;
+        buzz(6);
+        chooseTheme(tile.getAttribute("data-theme"));
+      });
+    }
+    if (el.giftModes) {
+      el.giftModes.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-mode]") : null;
+        if (!btn) return;
+        if (btn.getAttribute("data-mode") === giftMode()) return;
+        buzz(6);
+        setGiftMode(btn.getAttribute("data-mode"));
+      });
+    }
+    // One primary button: it deals the card while the draw is still sealed,
+    // and keeps the card once a face is showing (which 직접 고르기 shows from
+    // the start). 탭 on the card itself only turns it over.
+    if (el.giftMintBtn) el.giftMintBtn.addEventListener("click", function () { buzz(10); confirmGift(); });
+    if (el.giftRedraw) el.giftRedraw.addEventListener("click", function () { buzz(8); drawGift(); });
+    // Tab stays inside whichever of the two cards is up, like the welcome and
+    // the day's own card: the app behind is not part of the question.
+    [el.giftModal, el.cardviewModal].forEach(function (modal) {
+      if (!modal) return;
+      modal.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab") return;
+        var items = modal.querySelectorAll(
+          "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+        if (!items.length) return;
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === modal)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+    });
+    if (el.cardviewClose) el.cardviewClose.addEventListener("click", function () { buzz(6); closeCardView(); });
+    if (el.cardviewDone) el.cardviewDone.addEventListener("click", function () { buzz(6); closeCardView(); });
+    if (el.cardviewOverlay) {
+      el.cardviewOverlay.addEventListener("click", function (e) {
+        if (e.target === el.cardviewOverlay) closeCardView();
       });
     }
     if (el.attendOpenBtn) {
@@ -4756,6 +5583,8 @@
       // The welcome panel sits on top of everything, so it takes the key first.
       if (piLogin.open) { closePiLogin(); return; }
       if (welcome.open) { closeWelcome(); return; }
+      if (cardview.open) { closeCardView(); return; }
+      if (gift.open) { closeGift(); return; }
       if (attend.open) { closeAttendance(); return; }
       if (minute.open) closeMinute();
     });
@@ -4905,6 +5734,35 @@
     checkInChallenge: checkInChallenge,
     claimChallenge: claimChallenge,
     challengeTotals: challengeTotals,
+    // 보석 핀과 소장 카드: the earned stones, the shelf, and the gift that mints
+    // one theme card, so a check can follow a finished challenge all the way to
+    // a serial printed on a card.
+    pins: function () { return state.pins; },
+    nft: function () { return state.nft; },
+    gemPin: function () { return currentPin(); },
+    openPinGift: openGift,
+    closePinGift: closeGift,
+    giftState: function () {
+      return {
+        open: gift.open, theme: gift.theme, mode: giftMode(), revealed: giftRevealed(),
+        pending: state.nft.pending.slice()
+      };
+    },
+    setGiftMode: setGiftMode,
+    drawGift: drawGift,
+    flip: function (flipped) {
+      var stage = el.cardviewSheet && el.cardviewSheet.querySelector(".nft-stage");
+      if (!stage) return false;
+      setFlip(stage, typeof flipped === "boolean" ? flipped : stage.getAttribute("data-flipped") !== "true");
+      return stage.getAttribute("data-flipped") === "true";
+    },
+    chooseTheme: chooseTheme,
+    mintCard: mintCard,
+    openCardView: openCardView,
+    closeCardView: closeCardView,
+    cardViewState: function () { return { open: cardview.open, id: cardview.id }; },
+    awardBoosters: awardBoosters,
+    boosterSp: function () { return BOOSTER_SP; },
     advanceRosary: advanceRosary,
     startAuto: startAuto,
     stopAuto: stopAuto,
