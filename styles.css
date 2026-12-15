@@ -168,9 +168,9 @@
      face: the old muted grey read as washed out on a phone at arm's length. */
   --tab-pill: #e2d4f8;
   --tab-pill-line: rgba(78, 40, 140, .26);
-  /* A calm neutral gray, not a violet tint: at 10.5px the glyph and its label
+  /* A calm neutral gray, not a violet tint: at 11px the glyph and its label
      must read as "the other tabs", and only the current one takes the violet. */
-  --tab-ink: #6f6b78;
+  --tab-ink: #665f70;
   --tab-ink-active: #4a3479;
   --tabbar-face: #ffffff;
   --tabbar-line: rgba(36, 28, 58, .10);
@@ -2447,17 +2447,21 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
    on top of an edge-to-edge WebView (see --tabbar-pad-b).
 
    The bar is slim on purpose (2026-12-05): with safe-area inset excluded it
-   stands ~55px tall, the way VouPi's own bar does, so the home screen ends on
-   one line of tabs rather than a white band. 6px of air above and below, a
-   20px glyph over a 10px label, 3px between them. */
+   stands ~59px tall (56px before the 2026-12-15 step), the way VouPi's own bar
+   does, so the home screen ends on one line of tabs rather than a white band.
+   6px of air above and below, a 21px glyph holding a 19px drawing over an 11px
+   label, 3px between them (2026-12-15: 한 단계만 키우고 진하게 — 혀니 님's
+   "쪼오금 크게"). */
 .tabbar {
   flex: 0 0 auto;
   display: grid;
   /* Six ways in since 2026-12-10: 홈 · 묵주/명상 · AI 코치 · 루틴 · Pi · BGM.
      Equal columns, so the bar reads as one rhythm rather than five plus a
-     guest — at 390px each tab keeps ~62px for its 10px label, at 360px ~57px.
-     The labels were trimmed for this (묵주기도 → 묵주, BGM 듣기 → BGM), so no
-     column needs an ellipsis in any of the five languages. */
+     guest — at 390px each tab keeps ~62px for its label, at 360px ~57px, at
+     320px ~50px. The labels were trimmed for this (묵주기도 → 묵주, BGM 듣기 →
+     BGM), so no column needs an ellipsis in any of the five languages — the
+     widest is Vietnamese "Trang chủ", measured at 45.8px in a 49.8px column
+     on a 320px phone (2026-12-15, at 11px and 10.5px under 360px). */
   grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: stretch;
   gap: 0;
@@ -2471,13 +2475,13 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   display: grid; justify-items: center; align-content: center; gap: 3px;
   min-width: 0;
   /* 5px above and 4px below the glyph and label keep the whole button a thumb
-     target — 49px measured at 390px, 47.7px at 360px, and the bar 62px (59px
-     when it carried five tabs). */
+     target — 52.6px measured at 390px, 52.3px at 360px, and the bar 65.6px
+     (62px before the labels and glyphs took their one step up). */
   padding: 5px 1px 4px;
   border: 0;
   border-radius: 14px;
   background: transparent;
-  font-size: 10px; font-weight: 600; line-height: 1.2; letter-spacing: -.005em; color: var(--tab-ink);
+  font-size: 11px; font-weight: 700; line-height: 1.2; letter-spacing: -.005em; color: var(--tab-ink);
   transition: color .18s ease, transform .12s ease;
 }
 .tab span {
@@ -2489,15 +2493,18 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
    way VouPi marks its own bar. The selector also covers aria-current="page",
    which switchTab() sets on the same button. */
 .tab svg {
-  width: 32px; height: 20px;
+  /* A 24-unit drawing in a box whose inner square is 19px (32 − 2×6 wide, 21 −
+     2×1 tall): the glyph grows with the box instead of being squashed, so it
+     stays the drawing's own proportions. */
+  width: 32px; height: 21px;
   padding: 1px 6px;
   border-radius: 999px;
   background: transparent;
-  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
   transition: stroke-width .18s ease;
 }
 .tab.is-active, .tab[aria-current="page"] { color: var(--tab-ink-active); font-weight: 800; }
-.tab.is-active svg, .tab[aria-current="page"] svg { stroke-width: 2.05; }
+.tab.is-active svg, .tab[aria-current="page"] svg { stroke-width: 2.15; }
 .tab:active { transform: scale(.97); }
 
 /* ------------------------------------------------------------- BGM 듣기 */
@@ -2885,7 +2892,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
      the night surface, since the whole bar is dimmed a little further down. */
   --tab-pill: rgba(183, 154, 224, .24);
   --tab-pill-line: rgba(198, 173, 236, .44);
-  --tab-ink: #c6bade;
+  --tab-ink: #cfc4e4;
   --tab-ink-active: #efe4ff;
   --tabbar-face: rgba(16, 12, 25, .96);
   --tabbar-line: #362a49;
@@ -3063,8 +3070,9 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .toast {
   /* Rides on the tab bar's own floor (--tabbar-pad-b) plus the bar's height, so
      it clears the labels in both hosts: the slim floor leaves the bar ending
-     ~57px up, the Android Pi floor ~95px. */
-  position: fixed; left: 50%; bottom: calc(var(--tabbar-pad-b) + 60px);
+     ~65.6px up (2026-12-15; ~62px before the labels grew a step), the Android
+     Pi floor ~95px. */
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-pad-b) + 64px);
   transform: translateX(-50%);
   z-index: 60;
   max-width: min(360px, 88vw);
@@ -4019,8 +4027,8 @@ body.login-open { overflow: hidden; }
 /* -------------------------------------------------------------- small tweaks */
 @media (max-width: 360px) {
   .tabbar { gap: 1px; padding-left: 8px; padding-right: 8px; }
-  .tab { font-size: 9.5px; padding-left: 1px; padding-right: 1px; }
-  .tab svg { width: 32px; height: 20px; padding: 1px 6px; }
+  .tab { font-size: 10.5px; padding-left: 1px; padding-right: 1px; }
+  .tab svg { width: 32px; height: 21px; padding: 1px 6px; }
   .app-main { --main-pad: 14px; padding: var(--main-pad) var(--main-pad) 16px; }
   .app-main.is-coach { padding-bottom: 0; }
   .hero h2 { font-size: 19.5px; }
