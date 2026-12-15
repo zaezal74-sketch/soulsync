@@ -785,6 +785,30 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
         </div>
       </article>
 
+      <!-- 내 결제 내역 · 환불 (2026-12-16): the Test-Pi a reader paid can come
+           back. It stands under the Test-Pi card because it is the same kind of
+           instrument — a Testnet-only door on the app wallet — and, like that
+           card, app.js draws it nowhere else: on Mainnet it stays [hidden], and
+           the tap is refused there too, so a Mainnet reviewer sees 감사 봉헌 and
+           Pi 지갑 연결 and nothing else.
+           One row per offering this browser made — 항목 · 금액 · 날짜 on the
+           left, the act on the right — with 환불 신청 opening the reason chips
+           in place and 신청하기 handing the payment to the server. A refunded
+           row keeps its place wearing 환불 완료 and the transfer's short hash.
+           app.js paints every row; nothing here is a hard-coded payment. -->
+      <article class="card refund-card" id="piRefundCard" hidden>
+        <div class="refund-head">
+          <h3 class="refund-title" data-i18n="pi.historyTitle">내 결제 내역</h3>
+          <span class="refund-count" id="piRefundCount" hidden>0</span>
+        </div>
+        <p class="refund-note" data-i18n="pi.historyNote">테스트넷 전용 · 앱 지갑이 받은 Test-Pi를 원금 그대로 돌려보내요</p>
+        <button class="text-link subtle refund-load" id="piRefundLoad" type="button"
+                data-i18n="pi.historyLoad" hidden>지난 결제 불러오기</button>
+        <p class="refund-empty" id="piRefundEmpty" data-i18n="pi.historyEmpty">아직 결제 내역이 없어요</p>
+        <ul class="refund-list" id="piRefundList"></ul>
+        <p class="refund-status" id="piRefundStatus" role="status" hidden></p>
+      </article>
+
       <!-- The same shape, one card down: heading and pill on top, then the one
            line on the left and the act on the right. Signed in, the handle takes
            that line's place and "연결 해제" its right end, so every action of the

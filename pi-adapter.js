@@ -47,7 +47,15 @@
       // A finished challenge's reward claim is handed over here; the A2U
       // transfer itself is sent by the app wallet (PI_WALLET_SEED), never by
       // this page.
-      reward: "/api/pi/reward"
+      reward: "/api/pi/reward",
+      // A Test-Pi offering handed back: the app wallet returns the coins the
+      // pioneer paid, again as an A2U transfer. Testnet only, refused by the
+      // server on Mainnet.
+      refund: "/api/pi/refund",
+      // The card's other half: the offerings this browser never recorded, read
+      // back from the chain so a pioneer who paid before the card existed still
+      // finds them. Answers an empty list on Mainnet.
+      myPayments: "/api/pi/my-payments"
     },
     // The Testnet cheer: one fixed, tiny A2U transfer a pioneer can claim once
     // a day, straight into their own Pi wallet.
@@ -78,6 +86,12 @@
     // /complete. At the 6s probe window the browser hung up on a transfer that
     // was already moving, so a claim gets its own, longer window.
     rewardTimeoutMs: 25000,
+    // A refund is the same six-call road as a reward (one more, actually: the
+    // payment is looked up first), so it gets the same window.
+    refundTimeoutMs: 25000,
+    // Reading a pioneer's own history opens several payment records and two
+    // Horizon lists, so it is slower than one send and is allowed to be.
+    historyTimeoutMs: 20000,
     // How long Pi.authenticate may take before the sign-in counts as failed.
     // 12s, not 30s: a Pi Browser that does not answer must not leave the
     // connect button spinning.
@@ -247,6 +261,58 @@
       // "error" | "network"), so a screen can tell a timeout from a refusal.
       kind: res.kind || null,
       error: body.error || (live ? null : "backend_missing")
+    };
+  }
+
+  /*
+   * What the refund endpoint answered, in the shape the payment history needs.
+   * `refunded` is only true when the server says the app wallet's transfer was
+   * accepted by Pi; `duplicate` is the receipt handed back for a payment that
+   * was already refunded. Nothing here is called refunded on a promise.
+   * @returns {{ok:boolean, refunded:boolean, duplicate:boolean, status:number,
+   *   paymentId:string|null, refundPaymentId:string|null, txid:string|null,
+   *   amount:*, network:string|null, error:string|null}}
+   */
+  function readRefundAnswer(res) {
+    var body = res.data || {};
+    var live = res.kind === "live";
+    return {
+      ok: live && !!body.ok,
+      refunded: !!body.refunded,
+      duplicate: !!body.duplicate,
+      status: res.status,
+      paymentId: body.paymentId || null,
+      refundPaymentId: body.refundPaymentId || null,
+      txid: body.txid || null,
+      amount: body.amount,
+      network: body.network || null,
+      upstreamStatus: body.upstreamStatus || null,
+      upstreamError: body.upstreamError || null,
+      max: body.max,
+      kind: res.kind || null,
+      error: body.error || (live ? null : "backend_missing")
+    };
+  }
+
+  /**
+   * What the history endpoint answered: the pioneer's own offerings, newest
+   * first, each carrying whether it was already refunded. A failed read is an
+   * empty list with the reason beside it, never an invented payment.
+   * @returns {{ok:boolean, payments:Array, error:string|null}}
+   */
+  function readHistoryAnswer(res) {
+    var body = res.data || {};
+    var live = res.kind === "live";
+    var list = live && body.ok && Array.isArray(body.payments) ? body.payments : [];
+    return {
+      ok: live && !!body.ok,
+      status: res.status,
+      network: body.network || null,
+      payments: list.filter(function (p) {
+        return p && typeof p.paymentId === "string" && p.paymentId && Number(p.amount) > 0;
+      }),
+      error: body.error || (live ? null : "backend_missing"),
+      kind: res.kind || null
     };
   }
 
@@ -519,6 +585,10 @@
               uid: user.uid || "",
               username: user.username || "pioneer",
               mode: "pi",
+              // Only present because the sign-in asked for the wallet_address
+              // scope (2026-12-10). The history scan uses it to look for this
+              // pioneer's own payments; the server still checks the uid.
+              walletAddress: user.wallet_address || "",
               accessToken: auth && auth.accessToken
             });
           }, function (err) {
@@ -734,6 +804,64 @@
         }, CONFIG.rewardTimeoutMs).then(readRewardAnswer);
       }, function (err) {
         return { ok: false, paid: false, mode: "pi", error: (err && err.code) || "auth_failed" };
+      });
+    },
+
+    /**
+     * A Test-Pi offering comes back: ask the server to return the amount this
+     * pioneer paid, as one A2U transfer from the app wallet to their own wallet.
+     * Testnet only — the server answers 403 TESTNET_ONLY on Mainnet, so a page
+     * there learns the truth instead of showing a refund that cannot happen.
+     * A refund is addressed to a uid, so the call signs in first when this page
+     * load has no wallet session yet (the same one-prompt rule a payment and a
+     * reward follow).
+     * @param {{paymentId:string, reason?:string}} opts
+     * @returns {Promise<{ok:boolean, refunded:boolean, mode:string,
+     *   refundPaymentId?:string, txid?:string, amount?:number, error?:string}>}
+     */
+    refund: function (opts) {
+      var self = this;
+      var paymentId = (opts && opts.paymentId) || "";
+      if (!paymentId) {
+        return Promise.resolve({ ok: false, refunded: false, mode: self.mode, error: "payment_required" });
+      }
+      if (self.mode !== "pi") {
+        return Promise.resolve({ ok: false, refunded: false, mode: "demo", error: "wallet_required" });
+      }
+      return self.ensureSession().then(function (user) {
+        return sendJSON(endpointUrl("refund"), {
+          paymentId: paymentId,
+          uid: user.uid,
+          reason: (opts && opts.reason) || "other",
+          username: user.username,
+          accessToken: user.accessToken || null
+        }, CONFIG.refundTimeoutMs).then(readRefundAnswer);
+      }, function (err) {
+        return { ok: false, refunded: false, mode: "pi", error: (err && err.code) || "auth_failed" };
+      });
+    },
+
+    /**
+     * The offerings this pioneer paid that this browser has no record of: read
+     * back from the chain by the server, so a Testnet friend who paid before
+     * 내 결제 내역 existed can still ask for the coins back. A plain browser or
+     * a Mainnet host never calls it (the server answers an empty list there).
+     * @returns {Promise<{ok:boolean, payments:Array, error:string|null}>}
+     */
+    myPayments: function () {
+      var self = this;
+      if (self.mode !== "pi") {
+        return Promise.resolve({ ok: false, payments: [], error: "wallet_required" });
+      }
+      return self.ensureSession().then(function (user) {
+        return sendJSON(endpointUrl("myPayments"), {
+          uid: user.uid,
+          walletAddress: user.walletAddress || "",
+          username: user.username,
+          accessToken: user.accessToken || null
+        }, CONFIG.historyTimeoutMs).then(readHistoryAnswer);
+      }, function (err) {
+        return { ok: false, payments: [], error: (err && err.code) || "auth_failed" };
       });
     },
 

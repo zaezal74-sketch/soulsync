@@ -138,6 +138,30 @@ async function findSentTransaction(network, address, memo) {
   return hit ? String(hit.hash || "") : "";
 }
 
+/* The app wallet's latest payment operations, so an old offering can be found
+   by the wallet that paid it (api/pi/my-payments.js). Each record carries
+   from, to, amount and transaction_hash; the memo — Pi's payment id — has to be
+   read from the transaction itself. @returns {Promise<Array>} [] on no answer */
+async function recentPayments(network, address, limit) {
+  if (!address) return [];
+  const res = await horizon("GET", network, "/accounts/" + encodeURIComponent(address) +
+    "/payments?order=desc&limit=" + (Number(limit) > 0 ? Math.floor(Number(limit)) : 25));
+  const records = (res.ok && res.data && res.data._embedded && res.data._embedded.records) || null;
+  return Array.isArray(records) ? records : [];
+}
+
+/* The app wallet's latest transfers, each with the memo it was sent under.
+   Every A2U transfer names its payment in the memo, so a transfer whose answer
+   was lost is found again here — and so is a refund this server has forgotten
+   (api/pi/refund.js). @returns {Promise<Array>} [] when Horizon cannot answer */
+async function recentTransfers(network, address, limit) {
+  if (!address) return [];
+  const res = await horizon("GET", network, "/accounts/" + encodeURIComponent(address) +
+    "/transactions?order=desc&limit=" + (Number(limit) > 0 ? Math.floor(Number(limit)) : 25));
+  const records = (res.ok && res.data && res.data._embedded && res.data._embedded.records) || null;
+  return Array.isArray(records) ? records : [];
+}
+
 async function complete(key, paymentId, txid) {
   const res = await piRequest("POST", "/payments/" + encodeURIComponent(paymentId) + "/complete", key, { txid: txid });
   if (!res.ok) {
@@ -333,5 +357,7 @@ module.exports = {
   networkFromEnv,
   networkFor,
   payTestPi,
-  incompletePayments
+  incompletePayments,
+  recentTransfers,
+  recentPayments
 };

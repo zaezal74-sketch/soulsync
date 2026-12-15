@@ -431,6 +431,31 @@
     "pi.a2uSent": { ko: "보냈어요 · 잠시 뒤 Pi 지갑을 확인해 보세요", en: "Sent · check your Pi wallet in a moment", zh: "已送出 · 请稍后查看 Pi 钱包", vi: "Đã gửi · lát nữa hãy xem ví Pi", ja: "送りました・少しあとで Piウォレットをご確認ください" },
     "pi.a2uFailed": { ko: "지금은 받을 수 없어요 · 잠시 후 다시 해보세요", en: "Not right now · please try again in a moment", zh: "现在无法领取 · 请稍后再试", vi: "Hiện chưa nhận được · vui lòng thử lại sau", ja: "いまは受け取れません・しばらくしてからお試しください" },
     "pi.a2uAria": { ko: "테스트넷 0.01 Test-Pi 받기", en: "Get 0.01 Test-Pi on the Testnet", zh: "领取测试网 0.01 Test-Pi", vi: "Nhận 0.01 Test-Pi trên Testnet", ja: "テストネットで 0.01 Test-Pi を受け取る" },
+    /* 내 결제 내역 · 환불 (2026-12-16): the Test-Pi a reader paid can come back.
+       The card lists this browser's own offerings — item, amount, date — and
+       each row carries 환불 신청, which asks for a reason first and then hands
+       the payment to the server, whose wallet returns the full amount as one
+       A2U transfer. Testnet only: app.js draws this card nowhere else, so no
+       word here has to say "Testnet" except the fine print. */
+    "pi.historyTitle": { ko: "내 결제 내역", en: "My payments", zh: "我的付款记录", vi: "Lịch sử thanh toán", ja: "お支払い履歴" },
+    "pi.historyNote": { ko: "테스트넷 전용 · 앱 지갑이 받은 Test-Pi를 원금 그대로 돌려보내요", en: "Testnet only · the app wallet returns what you paid, in full", zh: "仅限测试网 · 应用钱包会把你支付的 Test-Pi 全额退回", vi: "Chỉ Testnet · ví của ứng dụng hoàn đủ số Test-Pi bạn đã trả", ja: "テストネット限定・アプリのウォレットがお支払いのTest-Piを全額お返しします" },
+    "pi.historyEmpty": { ko: "아직 결제 내역이 없어요", en: "No payments yet", zh: "还没有付款记录", vi: "Chưa có thanh toán nào", ja: "まだお支払いの記録がありません" },
+    "pi.historyScan": { ko: "지난 결제 내역을 확인하고 있어요…", en: "Looking up your earlier payments…", zh: "正在查找你之前的付款记录…", vi: "Đang xem lại các thanh toán trước đây…", ja: "これまでのお支払いを確認しています…" },
+    "pi.historyLoad": { ko: "지난 결제 불러오기", en: "Load earlier payments", zh: "载入此前的付款", vi: "Tải các thanh toán trước đây", ja: "これまでのお支払いを読み込む" },
+    "pi.refundBtn": { ko: "환불 신청", en: "Refund", zh: "申请退款", vi: "Xin hoàn tiền", ja: "返金を申し込む" },
+    "pi.refundBtnAria": { ko: "{amount} π 결제 환불 신청", en: "Request a refund for {amount} π", zh: "申请退还 {amount} π", vi: "Xin hoàn {amount} π", ja: "{amount} π の返金を申し込む" },
+    "pi.refundDone": { ko: "환불 완료", en: "Refunded", zh: "已退款", vi: "Đã hoàn tiền", ja: "返金済み" },
+    "pi.refundPending": { ko: "환불 중…", en: "Refunding…", zh: "退款中…", vi: "Đang hoàn tiền…", ja: "返金中…" },
+    "pi.refundTxid": { ko: "환불 거래 {txid}", en: "Refund transaction {txid}", zh: "退款交易 {txid}", vi: "Giao dịch hoàn {txid}", ja: "返金取引 {txid}" },
+    "pi.refundReasonTitle": { ko: "환불 사유를 골라 주세요", en: "Choose a reason", zh: "请选择退款原因", vi: "Chọn lý do hoàn tiền", ja: "返金の理由をお選びください" },
+    "pi.refundReasonWrong": { ko: "잘못 눌렀어요", en: "I tapped by mistake", zh: "不小心点了", vi: "Tôi bấm nhầm", ja: "まちがえて押しました" },
+    "pi.refundReasonDouble": { ko: "두 번 결제됐어요", en: "I was charged twice", zh: "付了两次款", vi: "Bị trừ hai lần", ja: "二重に支払いました" },
+    "pi.refundReasonTest": { ko: "테스트 확인용", en: "Just testing", zh: "测试用", vi: "Để kiểm tra", ja: "テスト用です" },
+    "pi.refundReasonOther": { ko: "기타", en: "Something else", zh: "其他", vi: "Khác", ja: "その他" },
+    "pi.refundSubmit": { ko: "신청하기", en: "Request", zh: "提交申请", vi: "Gửi yêu cầu", ja: "申し込む" },
+    "pi.refundClose": { ko: "닫기", en: "Close", zh: "关闭", vi: "Đóng", ja: "閉じる" },
+    "pi.refundOk": { ko: "환불을 보냈어요 · Pi 지갑을 확인해 보세요", en: "Refund sent · have a look in your Pi wallet", zh: "已退款 · 请查看你的 Pi 钱包", vi: "Đã hoàn tiền · hãy xem ví Pi của bạn", ja: "返金しました・Piウォレットをご確認ください" },
+    "pi.refundFailed": { ko: "지금은 환불할 수 없어요 · 잠시 후 다시 해보세요", en: "A refund is not possible right now · please try again in a moment", zh: "现在无法退款 · 请稍后再试", vi: "Hiện chưa thể hoàn tiền · vui lòng thử lại sau", ja: "いまは返金できません・しばらくしてからお試しください" },
     "pi.recent": { ko: "최근 봉헌", en: "Recent offerings", zh: "最近的奉献", vi: "Các lần dâng gần đây", ja: "最近のささげもの" },
     "pi.noRecent": { ko: "아직 봉헌 기록이 없어요", en: "No offerings yet", zh: "还没有奉献记录", vi: "Chưa có lần dâng nào", ja: "まだささげものの記録がありません" },
     "pi.recentMind": { ko: "최근 응원", en: "Recent support", zh: "最近的应援", vi: "Ủng hộ gần đây", ja: "最近の応援" },

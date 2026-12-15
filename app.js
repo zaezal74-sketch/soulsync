@@ -181,6 +181,14 @@
       merged.pi.offerings = merged.pi.offerings.filter(function (o) {
         return o && o.mode === "pi" && o.amount > 0;
       });
+      // A refund is a receipt with a date, or it is nothing: an entry that lost
+      // its date (an older save, a hand edit) leaves the row refundable instead
+      // of wearing 완료 for a transfer nobody can point to.
+      merged.pi.offerings.forEach(function (o) {
+        if (o.refund && !(typeof o.refund === "object" && typeof o.refund.at === "string")) {
+          delete o.refund;
+        }
+      });
       // A challenge record from the Pi-reward era (a stake paid, an A2U claim
       // pending) is converted rather than kept as money: joining is free now,
       // the same daily check-ins still stand, and the completion bonus is SP.
@@ -369,6 +377,7 @@
       "piLoginOverlay", "piLoginCard", "piLoginClose", "piLoginBtn", "piLoginDemoNote",
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentToggle",
       "piA2uCard", "piA2uRow", "piA2uBtn", "piA2uStatus", "piA2uNote",
+      "piRefundCard", "piRefundCount", "piRefundEmpty", "piRefundList", "piRefundStatus", "piRefundLoad",
       "piRecentLabel", "piRecentCount", "piRecentSummary", "piRecentList",
       "piShareCard", "shareApps", "shareMusicGo", "musicCredit",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
@@ -4383,6 +4392,11 @@
 
     renderOfferings();
     renderA2u();
+    renderPayments();
+    // The chain's own half of the payment history, asked once a visit: a pioneer
+    // who paid on the Testnet before this card existed still finds the coins
+    // here, and can ask for them back.
+    loadChainPayments();
     renderShare();
 
     var mine = state.pi.mine || 0;
@@ -4748,6 +4762,412 @@
     });
   }
 
+  /* ------------------------------------------- 내 결제 내역 · 환불 (2026-12-16)
+     The Test-Pi a reader paid can come back. This card lists the offerings this
+     browser made — 항목 · 금액 · 날짜 — and each row can ask for the coins to be
+     returned: the app wallet sends the whole amount back as one A2U transfer
+     (api/pi/refund.js). That is why the card is a Testnet instrument like the
+     one above it, and why it is drawn nowhere else.
+
+     Two things a refund must never do: speak for a payment that is not this
+     pioneer's, or show a refund that did not happen. A row says 환불 완료 only
+     when the server answers refunded: true — the A2U flow's last step — and
+     until then it says 환불 중… and cannot be asked twice. The reason chips are
+     the deliberate part: 신청하기 stays off until a reason is chosen, so a tap
+     on the wrong row does not send coins on its own. */
+
+  var REFUND_REASONS = [
+    { code: "wrong_tap", key: "pi.refundReasonWrong" },
+    { code: "double_charge", key: "pi.refundReasonDouble" },
+    { code: "test_check", key: "pi.refundReasonTest" },
+    { code: "other", key: "pi.refundReasonOther" }
+  ];
+
+  // A half-answered question is not a record, so these live in the visit only:
+  // which row's chips are open, which chip is chosen, which row waits on the
+  // wallet right now, and what the card last heard back.
+  var refundOpen = null;
+  var refundChoice = null;
+  var refundPending = null;
+  var refundTone = "";
+  var refundStatusKey = null;
+  var refundDetail = "";
+
+  /* The offerings this browser never recorded (2026-12-16): a pioneer who paid
+     on the Testnet before this card existed — or on another phone — still owns
+     those coins, so the server reads them back from the app wallet's own chain
+     history and this list joins them to the local record by paymentId. Each
+     row also carries the refund state the chain knows, so a payment given back
+     from elsewhere reads 환불 완료 here too. */
+  var chain = { state: "idle", at: 0, rows: [] };
+  // One scan a minute is plenty: entering the tab again must not queue another
+  // read of the chain for the same answer.
+  var CHAIN_RETRY_MS = 60000;
+
+  // The id a refund is asked about: the field the payment writes first, then
+  // the one an older save kept (`id`). Both name Pi's own payment.
+  function paymentIdOf(o) {
+    return String((o && (o.paymentId || o.id)) || "");
+  }
+
+  function shortHash(txid) {
+    var text = String(txid || "");
+    return text.length > 12 ? text.slice(0, 6) + "…" + text.slice(-4) : text;
+  }
+
+  /* A payment's date, written as a column reads: 12.09, not 12.9, so three rows
+     line their days up; today's row says the time instead, because "12.16" on
+     a row paid this morning says less than 09:12 does. */
+  function paymentWhen(at) {
+    var d = new Date(at);
+    if (!at || isNaN(d.getTime())) return "";
+    if (dateKey(d) === todayKey()) return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    var md = pad2(d.getMonth() + 1) + "." + pad2(d.getDate());
+    return d.getFullYear() === new Date().getFullYear() ? md : d.getFullYear() + "." + md;
+  }
+
+  /* A refund is a receipt with a date, or nothing at all. */
+  function refundOf(o) {
+    var r = o && o.refund;
+    return r && typeof r === "object" && typeof r.at === "string" ? r : null;
+  }
+
+  /* The item a row names: the note the pioneer typed, without the app's own
+     memo prefix ("SoulSync gratitude offering · 오늘 감사한 일" → "오늘 감사한 일").
+     A local row already holds only the note, so its prefix is never there. */
+  function paymentItem(o) {
+    var memo = String((o && o.memo) || "");
+    var prefix = (window.SS_PI && window.SS_PI.config && window.SS_PI.config.memoPrefix) || "";
+    if (prefix && memo.indexOf(prefix) === 0) {
+      memo = memo.slice(prefix.length).replace(/^\s*·\s*/, "");
+    }
+    return memo.trim();
+  }
+
+  /* A payment found on the chain wears the same shape as a local one, so one
+     renderer draws both and a refund can be asked of either. */
+  function chainRow(p) {
+    return {
+      id: String(p.paymentId || ""),
+      paymentId: String(p.paymentId || ""),
+      amount: Number(p.amount) || 0,
+      memo: String(p.memo || ""),
+      at: String(p.at || ""),
+      txid: p.txid ? String(p.txid) : null,
+      mode: "pi",
+      chain: true,
+      refund: p.refunded
+        ? {
+          at: String(p.refundAt || p.at || ""),
+          txid: p.refundTxid ? String(p.refundTxid) : "",
+          refundPaymentId: p.refundPaymentId || null,
+          chain: true
+        }
+        : null
+    };
+  }
+
+  /* The card's rows: this browser's own record first, then whatever the chain
+     adds. A payment both know keeps the local receipt and takes the chain's
+     when the local save has none. */
+  function paymentRows() {
+    var rows = (state.pi.offerings || []).slice();
+    var known = {};
+    rows.forEach(function (o) { known[paymentIdOf(o)] = o; });
+    chain.rows.forEach(function (row) {
+      var id = paymentIdOf(row);
+      if (!id) return;
+      if (known[id]) {
+        var local = known[id];
+        if (!refundOf(local) && refundOf(row)) local.refund = row.refund;
+        return;
+      }
+      known[id] = row;
+      rows.push(row);
+    });
+    rows.sort(function (a, b) {
+      return String((b && b.at) || "").localeCompare(String((a && a.at) || ""));
+    });
+    return rows;
+  }
+
+  function findPayment(id) {
+    var rows = paymentRows();
+    for (var i = 0; i < rows.length; i++) {
+      if (paymentIdOf(rows[i]) === id) return rows[i];
+    }
+    return null;
+  }
+
+  /* Read the pioneer's own history back from the chain, once per visit and at
+     most once a minute. A page with no wallet, or a Mainnet page, asks nothing:
+     this card is a Testnet instrument, and the server says the same.
+     Only a wallet signed in on *this* page load is asked, because the call needs
+     a session and a sign-in prompt nobody expected is not this card's to spend.
+     The card's own "지난 결제 불러오기" is the deliberate way in when the page
+     remembers a handle but holds no session. */
+  function loadChainPayments(force) {
+    if (mainnetPage()) return;
+    if (window.SS_PI.mode !== "pi" || !state.pi.connected) return;
+    if (!force && !window.SS_PI.hasSession()) return;
+    if (chain.state === "loading") return;
+    if (!force && chain.state !== "idle" && Date.now() - chain.at < CHAIN_RETRY_MS) return;
+    chain.state = "loading";
+    chain.at = Date.now();
+    renderPayments();
+    window.SS_PI.myPayments().then(function (res) {
+      if (res && res.ok) {
+        chain.rows = (res.payments || []).map(chainRow);
+        chain.state = "ready";
+      } else {
+        // The local record is still true; the card says nothing it cannot back.
+        chain.state = "failed";
+      }
+      renderPayments();
+    }, function () {
+      chain.state = "failed";
+      renderPayments();
+    });
+  }
+
+  /* The four reasons, in chips. Kept out of renderPayments so the reason a
+     reader chose survives the repaint that choosing it causes. */
+  function refundAsk(id) {
+    var box = document.createElement("div");
+    box.className = "refund-ask";
+    var title = document.createElement("p");
+    title.className = "refund-ask-title";
+    title.textContent = t("pi.refundReasonTitle");
+    box.appendChild(title);
+
+    var chips = document.createElement("div");
+    chips.className = "refund-chips";
+    chips.setAttribute("role", "group");
+    chips.setAttribute("aria-label", t("pi.refundReasonTitle"));
+    REFUND_REASONS.forEach(function (r) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "refund-chip" + (refundChoice === r.code ? " is-active" : "");
+      chip.setAttribute("data-reason", r.code);
+      chip.setAttribute("aria-pressed", refundChoice === r.code ? "true" : "false");
+      chip.textContent = t(r.key);
+      chips.appendChild(chip);
+    });
+    box.appendChild(chips);
+
+    var actions = document.createElement("div");
+    actions.className = "refund-ask-actions";
+    var submit = document.createElement("button");
+    submit.type = "button";
+    submit.className = "btn btn-gold btn-sm refund-submit";
+    submit.setAttribute("data-submit", id);
+    submit.disabled = !refundChoice;
+    submit.textContent = t("pi.refundSubmit");
+    actions.appendChild(submit);
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "text-link subtle refund-close";
+    close.setAttribute("data-close", id);
+    close.textContent = t("pi.refundClose");
+    actions.appendChild(close);
+    box.appendChild(actions);
+    return box;
+  }
+
+  function renderPayments() {
+    if (!el.piRefundCard || !el.piRefundList) return;
+    // One door, read twice: drawn only where a Testnet stands, and a Mainnet
+    // page keeps the question it was holding quiet. Concealed means gone: not
+    // one row is built, so there is no button to reach from the console either.
+    el.piRefundCard.hidden = mainnetPage();
+    if (el.piRefundCard.hidden) {
+      refundOpen = null;
+      el.piRefundList.innerHTML = "";
+      if (el.piRefundCount) el.piRefundCount.hidden = true;
+      if (el.piRefundEmpty) el.piRefundEmpty.hidden = true;
+      if (el.piRefundStatus) el.piRefundStatus.hidden = true;
+      if (el.piRefundLoad) el.piRefundLoad.hidden = true;
+      return;
+    }
+
+    var list = paymentRows();
+    if (el.piRefundCount) {
+      el.piRefundCount.textContent = String(list.length);
+      el.piRefundCount.hidden = list.length === 0;
+    }
+    // While the chain is being read, an empty card is not yet an empty history.
+    var scanning = chain.state === "loading";
+    if (el.piRefundEmpty) el.piRefundEmpty.hidden = list.length > 0 || scanning;
+    // A page that knows its handle but holds no session this visit cannot read
+    // the chain on its own; one tap says yes to that sign-in.
+    if (el.piRefundLoad) {
+      el.piRefundLoad.hidden = mainnetPage() || window.SS_PI.mode !== "pi" || !state.pi.connected ||
+        window.SS_PI.hasSession() || scanning || chain.state === "ready";
+    }
+    el.piRefundList.innerHTML = "";
+
+    if (el.piRefundStatus) {
+      // The refund's own answer wins; otherwise the card says it is still
+      // looking, so a slow scan never reads as "nothing there".
+      var statusKey = refundStatusKey || (scanning ? "pi.historyScan" : null);
+      var tone = refundStatusKey ? refundTone : "";
+      el.piRefundStatus.hidden = !statusKey;
+      el.piRefundStatus.textContent = statusKey
+        ? t(statusKey) + (statusKey === refundStatusKey && refundDetail ? " (" + refundDetail + ")" : "")
+        : "";
+      el.piRefundStatus.className = "refund-status" + (tone ? " is-" + tone : "");
+    }
+
+    var fallback = t(mode === "mind" ? "pi.offerTitleMind" : "pi.offerTitle");
+    list.forEach(function (o) {
+      var id = paymentIdOf(o);
+      var done = refundOf(o);
+      var busy = !!id && refundPending === id;
+      var row = document.createElement("li");
+      row.className = "refund-row" + (done ? " is-done" : "") + (busy ? " is-pending" : "");
+      row.setAttribute("data-payment", id);
+      var line = document.createElement("div");
+      line.className = "refund-line";
+
+      // 항목 · 금액 · 날짜, on the card's left where the eye starts.
+      var main = document.createElement("div");
+      main.className = "refund-main";
+      var item = document.createElement("span");
+      item.className = "refund-item";
+      item.textContent = paymentItem(o) || fallback;
+      var meta = document.createElement("span");
+      meta.className = "refund-meta";
+      meta.textContent = piText(o.amount) + " π · " + paymentWhen(o.at);
+      main.appendChild(item);
+      main.appendChild(meta);
+      line.appendChild(main);
+
+      // The act, on the right edge: 환불 신청, 회불 중…, or 환불 완료 with the
+      // transfer's short hash under it.
+      var act = document.createElement("div");
+      act.className = "refund-act";
+      if (done) {
+        var badge = document.createElement("span");
+        badge.className = "refund-badge";
+        badge.textContent = t("pi.refundDone");
+        act.appendChild(badge);
+        if (done.txid) {
+          var tx = document.createElement("span");
+          tx.className = "refund-tx";
+          tx.textContent = shortHash(done.txid);
+          tx.setAttribute("title", t("pi.refundTxid", { txid: done.txid }));
+          act.appendChild(tx);
+        }
+      } else if (busy) {
+        var waiting = document.createElement("span");
+        waiting.className = "refund-badge is-waiting";
+        waiting.textContent = t("pi.refundPending");
+        act.appendChild(waiting);
+      } else {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "refund-apply";
+        btn.setAttribute("data-refund", id);
+        btn.setAttribute("aria-label", t("pi.refundBtnAria", { amount: piText(o.amount) }));
+        btn.setAttribute("aria-expanded", refundOpen === id ? "true" : "false");
+        btn.textContent = t("pi.refundBtn");
+        act.appendChild(btn);
+      }
+      line.appendChild(act);
+      row.appendChild(line);
+
+      // The reason chips take the row's whole width under it, so the answer
+      // sits with the payment it is about.
+      if (!done && !busy && refundOpen === id) row.appendChild(refundAsk(id));
+      el.piRefundList.appendChild(row);
+    });
+  }
+
+  function askRefundFor(id) {
+    // No Test-Pi is returned on Mainnet, whether or not the row was found.
+    if (mainnetPage()) return;
+    if (refundPending) return;
+    refundOpen = refundOpen === id ? null : id;
+    refundChoice = null;
+    refundTone = "";
+    refundStatusKey = null;
+    refundDetail = "";
+    renderPayments();
+  }
+
+  function closeRefundAsk() {
+    refundOpen = null;
+    refundChoice = null;
+    renderPayments();
+  }
+
+  function chooseRefundReason(code) {
+    refundChoice = code;
+    renderPayments();
+  }
+
+  function submitRefund(id) {
+    // The same rule as the paint: a Mainnet page sends nothing back.
+    if (mainnetPage() || refundPending || !id) return;
+    // No reason chosen, no request: the chips are the deliberate part.
+    if (!refundChoice) return;
+    var payment = findPayment(id);
+    if (!payment || refundOf(payment)) return;
+    // A wallet signs in on the way to a refund, exactly as it does on the way
+    // to paying: one tap, one prompt, and the coins have somewhere to land.
+    if (!state.pi.connected || window.SS_PI.mode !== "pi") {
+      askForWallet();
+      return;
+    }
+    var reason = refundChoice;
+    refundPending = id;
+    refundTone = "";
+    refundStatusKey = null;
+    refundDetail = "";
+    renderPayments();
+    window.SS_PI.refund({ paymentId: id, reason: reason }).then(function (res) {
+      refundPending = null;
+      var code = (res && res.error) || "";
+      if (/^(auth_|wallet_required)/.test(code)) {
+        renderPayments();
+        toast(code === "wallet_required" ? t("pi.walletPrompt") : t("pi.authFailed"));
+        return;
+      }
+      if (res && res.refunded) {
+        // The receipt the server sent, kept on the payment it belongs to: the
+        // row wears 환불 완료 and cannot ask again, this visit or the next.
+        payment.refund = {
+          at: new Date().toISOString(),
+          refundPaymentId: res.refundPaymentId || null,
+          txid: res.txid || null,
+          reason: reason,
+          duplicate: !!res.duplicate
+        };
+        save();
+        refundOpen = null;
+        refundChoice = null;
+        refundTone = "ok";
+        refundStatusKey = "pi.refundOk";
+        refundDetail = "";
+        if (!res.duplicate) chime("finish");
+        toast(t("pi.refundOk"));
+        renderPayments();
+        return;
+      }
+      refundTone = "error";
+      refundStatusKey = "pi.refundFailed";
+      // Whatever the server (or the silence) said goes up with the sentence.
+      refundDetail = a2uFailureDetail(res);
+      renderPayments();
+    }, function (err) {
+      refundPending = null;
+      refundTone = "error";
+      refundStatusKey = "pi.refundFailed";
+      refundDetail = a2uFailureDetail({ error: (err && err.code) || "refund_failed", kind: "error" });
+      renderPayments();
+    });
+  }
+
   function connectPi() {
     piLoginPending(true);
     window.SS_PI.authenticate().then(function (user) {
@@ -4878,7 +5298,12 @@
         memo: res.memo,
         at: new Date().toISOString(),
         mode: res.mode,
-        id: res.identifier
+        // The completed payment's own id, under both names: `paymentId` is what
+        // a refund is asked about (api/pi/refund.js), `id` is what this list and
+        // every save before 2026-12-16 already carried.
+        id: res.identifier,
+        paymentId: res.identifier,
+        txid: res.txid || null
       });
       if (state.pi.offerings.length > 20) state.pi.offerings.length = 20;
       save();
@@ -5751,6 +6176,25 @@
     }
     el.piOfferBtn.addEventListener("click", offerPi);
     if (el.piA2uBtn) el.piA2uBtn.addEventListener("click", claimAttendanceReward);
+    // 내 결제 내역: one listener for the whole list, because its rows are painted
+    // again on every refund step. A row's 환불 신청 opens its chips, a chip is
+    // the reason, 신청하기 hands the payment over, 닫기 puts the question away.
+    if (el.piRefundLoad) {
+      el.piRefundLoad.addEventListener("click", function () { loadChainPayments(true); });
+    }
+    if (el.piRefundList) {
+      el.piRefundList.addEventListener("click", function (e) {
+        var node = e.target;
+        if (!node || !node.closest) return;
+        var ask = node.closest("[data-refund]");
+        if (ask) { askRefundFor(ask.getAttribute("data-refund")); return; }
+        var reason = node.closest("[data-reason]");
+        if (reason) { chooseRefundReason(reason.getAttribute("data-reason")); return; }
+        var submit = node.closest("[data-submit]");
+        if (submit) { submitRefund(submit.getAttribute("data-submit")); return; }
+        if (node.closest("[data-close]")) closeRefundAsk();
+      });
+    }
     el.piAmountChips.addEventListener("click", function (e) {
       var b = e.target.closest("[data-amount]");
       if (!b) return;
@@ -5794,6 +6238,9 @@
       if (gift.open) { closeGift(); return; }
       if (attend.open) { closeAttendance(); return; }
       if (minute.open) closeMinute();
+      // The reason chips are a question on the page, not a dialog, so they take
+      // Escape only after every dialog above has had it.
+      if (refundOpen) closeRefundAsk();
     });
   }
 
