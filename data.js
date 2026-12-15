@@ -655,6 +655,10 @@
     "minute.close": { ko: "닫기", en: "Close", zh: "关闭", vi: "Đóng", ja: "閉じる" },
     "minute.finish": { ko: "마치기", en: "Finish", zh: "结束", vi: "Kết thúc", ja: "終える" },
     "minute.voice": { ko: "귀로 듣기", en: "Listen", zh: "用耳朵听", vi: "Nghe bằng tai", ja: "耳で聴く" },
+    /* 2026-12-16: the sheet's own voice switch. It reads the same setting as the
+       rosary's 음성 chip, so its two faces speak in the reader's language too. */
+    "minute.voiceOn": { ko: "음성 켜짐", en: "Voice on", zh: "语音已开", vi: "Đã bật giọng nói", ja: "音声オン" },
+    "minute.voiceOff": { ko: "음성 꺼짐", en: "Voice off", zh: "语音已关", vi: "Đã tắt giọng nói", ja: "音声オフ" },
 
     "common.amen": { ko: "아멘", en: "Amen", zh: "阿门", vi: "Amen", ja: "アーメン" },
     "common.cancel": { ko: "취소", en: "Cancel", zh: "取消", vi: "Hủy", ja: "キャンセル" },

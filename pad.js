@@ -12,6 +12,16 @@
    pair of sines a few cents apart on every note gives it the slow, vocal
    beating that makes a pad feel alive.
 
+   Clean on a phone's webview (2026-12-16). The room around the notes used to
+   be a ConvolverNode fed a 2.2-second white-noise impulse; a phone rebuilt
+   that noise on every visit, ran a 211k-sample convolution per channel and had
+   nothing between the summed notes and the speaker, which is exactly how a
+   webview answers with a crackle and a dropped buffer. Now the room is a soft
+   lowpass skirt rather than noise, each note carries two warm sines instead of
+   four ranks (10 oscillators a chord instead of 20), and a DynamicsCompressor
+   sits at the end of the chain as a limiter, so no sum of chords can reach the
+   ceiling and step back.
+
    API
      SS_PAD.play(ctx)          start (or keep) the pad on a running context
      SS_PAD.stop()             fade out and release the notes
@@ -34,15 +44,17 @@
     { name: "Fmaj7", notes: [41, 48, 52, 57, 60] }  // F2  C3  E3  A3  C4
   ];
 
-  /* Two sines a few cents apart on every note beat slowly against each other
-     (about half a cycle a second) — the chorus of voices that keeps a pad from
-     sounding like a held organ pipe. The faint upper ranks only add body; the
-     filter below keeps them from ever turning bright. */
+  /* Two pure sines a few cents apart on every note beat slowly against each
+     other (about half a cycle a second) — the chorus of voices that keeps a
+     pad from sounding like a held organ pipe. Two, not four: every extra rank
+     was another oscillator on a phone's audio thread for a colour the dark
+     filter below took away again. Both are sines, so no rank brings a
+     harmonic of its own that could bite at a seam, and they are set so the
+     pad's overall loudness matches the room the old reverb gave — the level
+     the room was tuned at, now made of clean tones instead of noise. */
   var RANKS = [
-    { ratio: 1, gain: 0.15, wave: "sine", detune: 3.4 },
-    { ratio: 1, gain: 0.12, wave: "sine", detune: -3.4 },
-    { ratio: 2, gain: 0.03, wave: "triangle", detune: 1.6 },
-    { ratio: 3, gain: 0.012, wave: "sine", detune: -1.2 }
+    { ratio: 1, gain: 0.055, wave: "sine", detune: 3.4 },
+    { ratio: 1, gain: 0.045, wave: "sine", detune: -3.4 }
   ];
 
   var VOLUME = 0.2;        // master level: a bed under a voice, never a subject
@@ -55,8 +67,18 @@
   var FADE_OUT = 2.4;      // master fade on pause / leaving the screen
   var CUTOFF = 1150;       // very little above this: the pad stays dark
   var CUTOFF_SWAY = 190;   // 0.043 Hz, so the top of the pad breathes slowly
-  var DRY = 0.58;          // some of the pad itself
-  var WET = 0.5;           // and a soft room around it
+  var DRY = 0.72;          // the pad itself
+  var SKIRT = 0.3;         // and a soft, dark skirt around it
+  var SKIRT_CUTOFF = 520;  // the skirt keeps only the warmth under this
+  /* The limiter that was missing: a summed chord, let alone two chords crossing,
+     could arrive at the destination above 0 dBFS and be clipped by the device —
+     the other half of the crackle. -9 dBFS catches every peak the pad can make
+     and leaves the body of the sound alone. */
+  var LIMIT_THRESHOLD = -9; // dBFS
+  var LIMIT_RATIO = 16;
+  var LIMIT_ATTACK = 0.004;
+  var LIMIT_RELEASE = 0.28;
+  var LIMIT_KNEE = 0;      // a limiter, not a soft knee: peaks stop, core stays
 
   var LEAD = 2;            // the next chord is laid in two seconds before its time
 
@@ -67,50 +89,37 @@
   var chordIndex = 0;
   var chordTimer = null;
   var stopTimer = null;
-  var impulse = null;      // the generated room, reused every time
 
   function midiToHz(m) {
     return 440 * Math.pow(2, (m - 69) / 12);
   }
 
-  /* A short, dark, soft tail: enough room for the chords to melt into each
-     other, and no sparkle of its own. Kept cheap for a phone. The noise is
-     drawn from a fixed seed, so the room sounds the same on every visit
-     instead of being rebuilt differently each time. */
-  function buildImpulse(ctx) {
-    if (impulse && impulse.sampleRate === ctx.sampleRate) return impulse;
-    var seconds = 2.2;
-    var len = Math.floor(ctx.sampleRate * seconds);
-    var buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    var predelay = Math.floor(ctx.sampleRate * 0.02);
-    var seed = 0x5eed1e;
-    function rand() {
-      // a small, fixed linear congruential generator: the same room every time
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      return (seed / 0x7fffffff) * 2 - 1;
+  /* The limiter at the end of the chain. Every browser this app meets has one;
+     a context that does not (an old webview, a test double) simply gets the
+     master wired straight out, because a pad with no limiter is still a pad. */
+  function buildLimiter(ctx, master) {
+    if (typeof ctx.createDynamicsCompressor !== "function") {
+      master.connect(ctx.destination);
+      return null;
     }
-    for (var ch = 0; ch < 2; ch++) {
-      var data = buf.getChannelData(ch);
-      var lp = 0;
-      var tilt = ch === 0 ? 1 : 0.95; // barely any width: the sound stays one thing
-      for (var i = predelay; i < len; i++) {
-        var t = (i - predelay) / (len - predelay);
-        var env = Math.pow(1 - t, 2.2) * Math.exp(-2.1 * t);
-        var white = rand();
-        lp = lp * 0.52 + white * 0.48; // darker as it decays
-        data[i] = lp * env * tilt;
-      }
-    }
-    impulse = buf;
-    return buf;
+    var limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = LIMIT_THRESHOLD;
+    limiter.knee.value = LIMIT_KNEE;
+    limiter.ratio.value = LIMIT_RATIO;
+    limiter.attack.value = LIMIT_ATTACK;
+    limiter.release.value = LIMIT_RELEASE;
+    master.connect(limiter);
+    limiter.connect(ctx.destination);
+    return limiter;
   }
 
-  /* The whole chain: notes → bus (with a slow swell) → dark filter → dry +
-     room → master. */
+  /* The whole chain: notes → bus (with a slow swell) → dark filter → the pad
+     and its skirt → master → limiter → out. No noise anywhere in it: the room
+     is made of the pad's own low end, not of a recorded hiss. */
   function build(ctx) {
     var master = ctx.createGain();
     master.gain.value = 0.0001;
-    master.connect(ctx.destination);
+    var limiter = buildLimiter(ctx, master);
 
     var bus = ctx.createGain();
     bus.gain.value = 1;
@@ -127,14 +136,18 @@
     tone.connect(dry);
     dry.connect(master);
 
-    var wet = ctx.createGain();
-    wet.gain.value = WET;
-    var verb = ctx.createConvolver();
-    verb.normalize = true;
-    try { verb.buffer = buildImpulse(ctx); } catch (e) { /* dry only */ }
-    tone.connect(verb);
-    verb.connect(wet);
-    wet.connect(master);
+    // The skirt: one more lowpass on a quieter copy, so the notes sit in a warm
+    // low wash instead of standing in a vacuum. Cheap, silent between notes, and
+    // it cannot ring on after the pad is gone the way a noise tail does.
+    var skirt = ctx.createGain();
+    skirt.gain.value = SKIRT;
+    var skirtFilter = ctx.createBiquadFilter();
+    skirtFilter.type = "lowpass";
+    skirtFilter.frequency.value = SKIRT_CUTOFF;
+    skirtFilter.Q.value = 0.2;
+    tone.connect(skirtFilter);
+    skirtFilter.connect(skirt);
+    skirt.connect(master);
 
     // One slow breath every ~23 s: the pad rises and settles by itself.
     var swell = ctx.createOscillator();
@@ -153,8 +166,9 @@
     swayDepth.connect(tone.frequency);
 
     return {
-      ctx: ctx, master: master, bus: bus, tone: tone, dry: dry, wet: wet,
-      verb: verb, swell: swell, sway: sway, chords: [], lfosOn: false
+      ctx: ctx, master: master, limiter: limiter, bus: bus, tone: tone, dry: dry,
+      skirt: skirt, skirtFilter: skirtFilter, swell: swell, sway: sway,
+      chords: [], lfosOn: false
     };
   }
 
@@ -388,15 +402,21 @@
   var PC_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
   /* What the rendered pad actually sounds like: level, brightness, where its
-     weight sits, and which pitch classes it holds. Measured, not asserted. */
+     weight sits, and which pitch classes it holds. Measured, not asserted.
+     `jump` is the largest step from one sample to the next — the shape a crackle
+     takes in the samples, so a click can be seen and not only heard. */
   function describe(buf) {
     var data = buf.getChannelData(0);
     var sr = buf.sampleRate;
-    var sum = 0, peak = 0;
+    var sum = 0, peak = 0, jump = 0;
     for (var i = 0; i < data.length; i++) {
       var v = data[i];
       sum += v * v;
       if (Math.abs(v) > peak) peak = Math.abs(v);
+      if (i > 0) {
+        var d = Math.abs(v - data[i - 1]);
+        if (d > jump) jump = d;
+      }
     }
     var rms = Math.sqrt(sum / data.length);
 
@@ -449,6 +469,9 @@
       rms: Math.round(rms * 10000) / 10000,
       dbfs: Math.round(20 * Math.log10(Math.max(rms, 1e-8)) * 10) / 10,
       peak: Math.round(peak * 1000) / 1000,
+      peakDbfs: Math.round(20 * Math.log10(Math.max(peak, 1e-8)) * 10) / 10,
+      clipped: peak >= 0.999,
+      jump: Math.round(jump * 10000) / 10000,
       centroidHz: Math.round(wCent / Math.max(wMag, 1e-9)),
       band: {
         low250: Math.round((low / Math.max(all, 1e-9)) * 1000) / 1000,
@@ -461,7 +484,9 @@
 
   /* A silent proof that the graph really makes sound, that the sound is warm,
      and that it is the chord it claims to be: the same chords through the same
-     chain in an OfflineAudioContext (where no speaker is needed), measured. */
+     chain in an OfflineAudioContext (where no speaker is needed), measured.
+     Both channels are measured, because a limiter's gain reduction is heard on
+     both ears at once: the louder channel's peak is the one that matters. */
   function renderTest(seconds) {
     var OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
     if (!OAC) return Promise.reject(new Error("offline_audio_unavailable"));
@@ -478,6 +503,12 @@
     }
     return oc.startRendering().then(function (buf) {
       var out = describe(buf);
+      // The louder channel's peak is the one that matters; measure both.
+      var peak2 = describe({
+        sampleRate: buf.sampleRate,
+        getChannelData: function (c) { return buf.getChannelData(c === 0 ? 1 : 0); }
+      });
+      if (peak2.peak > out.peak) { out.peak = peak2.peak; out.peakDbfs = peak2.peakDbfs; out.clipped = peak2.clipped; }
       out.seconds = secs;
       out.chords = i;
       return out;

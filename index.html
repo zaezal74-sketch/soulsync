@@ -1116,6 +1116,15 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     </div>
     <p class="minute-step" id="minuteStep"></p>
     <p class="minute-text" id="minuteText"></p>
+    <!-- The prayer can be heard without leaving the sheet (2026-12-16): one
+         small switch here carries the rosary's own voice setting, so the two
+         chips can never disagree. The breath sheet never shows it — a breathing
+         exercise has no words to read — and app.js paints it in renderMinuteVoice. -->
+    <div class="minute-voice-row" id="minuteVoiceRow" hidden>
+      <button class="chip-btn minute-voice" id="minuteVoiceBtn" type="button" aria-pressed="true">
+        <span aria-hidden="true">🔊</span> <span data-i18n="minute.voiceOn">음성 켜짐</span>
+      </button>
+    </div>
     <div class="sheet-actions">
       <button class="btn btn-primary" id="minuteStartBtn" type="button" data-i18n="minute.start">1분 시작하기</button>
       <button class="btn btn-ghost" id="minuteDoneBtn" type="button" data-i18n="minute.finish" hidden>마치기</button>

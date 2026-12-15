@@ -382,7 +382,7 @@
       "piShareCard", "shareApps", "shareMusicGo", "musicCredit",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
-      "minuteStartBtn", "minuteDoneBtn", "toast", "tabbar",
+      "minuteVoiceRow", "minuteVoiceBtn", "minuteStartBtn", "minuteDoneBtn", "toast", "tabbar",
       "attendOverlay", "attendModal", "attendClose", "attendStreak", "attendTitle",
       "attendPlus", "attendBeads", "attendProgress", "attendBless", "attendBlessLabel",
       "attendBlessText", "attendBlessRef", "attendDoneBtn", "attendSeal", "attendSealText",
@@ -2586,6 +2586,7 @@
       stopSpeech();
     }
     renderRosary();
+    renderMinuteVoice(); // the sheet's own switch is the same setting
     syncAmbient(); // muting the voice also silences the 1-minute prayer's pad
   }
 
@@ -2683,6 +2684,41 @@
     el.breathRing.classList.toggle("is-breathing", minute.running && !minute.finished);
     el.minuteStartBtn.hidden = minute.running || minute.finished;
     el.minuteDoneBtn.hidden = !minute.running;
+    renderMinuteVoice();
+  }
+
+  // The sheet's own voice switch (2026-12-16). It is the rosary's 음성 chip in
+  // another place: one setting, so the two always agree, and the words can be
+  // turned on where the prayer is actually read instead of a tab away. The
+  // mind mode's breath sheet has no words of its own, so it never shows it.
+  function renderMinuteVoice() {
+    if (!el.minuteVoiceRow || !el.minuteVoiceBtn) return;
+    var shown = mode === "catholic";
+    el.minuteVoiceRow.hidden = !shown;
+    if (!shown) return;
+    var on = !!state.settings.voice;
+    el.minuteVoiceBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    el.minuteVoiceBtn.setAttribute("aria-label", t(on ? "minute.voiceOn" : "minute.voiceOff"));
+    el.minuteVoiceBtn.innerHTML = on
+      ? '<span aria-hidden="true">🔊</span> <span>' + t("minute.voiceOn") + "</span>"
+      : '<span aria-hidden="true">🔇</span> <span>' + t("minute.voiceOff") + "</span>";
+  }
+
+  // Turning the reading on inside the sheet reads the step the sheet stands on,
+  // not the rosary's current prayer: both pages share one setting, but only one
+  // of them is in front of the reader.
+  function toggleMinuteVoice() {
+    state.settings.voice = !state.settings.voice;
+    save();
+    buzz(8);
+    if (state.settings.voice) {
+      if (minute.running && !minute.finished) speakMinute();
+    } else {
+      stopSpeech();
+    }
+    renderRosary(); // the rosary's 음성 chip is the same setting
+    renderMinuteVoice();
+    syncAmbient(); // the organ belongs to the voice, so it follows this switch
   }
 
   function openMinute() {
@@ -6121,6 +6157,7 @@
     el.minuteClose.addEventListener("click", closeMinute);
     el.minuteStartBtn.addEventListener("click", startMinute);
     el.minuteDoneBtn.addEventListener("click", function () { finishMinute(true); });
+    if (el.minuteVoiceBtn) el.minuteVoiceBtn.addEventListener("click", toggleMinuteVoice);
     el.minuteSheet.addEventListener("click", function (e) {
       if (e.target === el.minuteSheet) closeMinute();
     });
