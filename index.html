@@ -302,7 +302,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
 
         <div class="rosary-controls">
           <button class="chip-btn" id="autoBtn" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> <span data-i18n="rosary.autoStart">자동 진행</span></button>
-          <button class="chip-btn" id="voiceBtn" type="button" aria-pressed="false"><span aria-hidden="true">🔊</span> <span data-i18n="rosary.voiceOff">음성 안내</span></button>
+          <button class="chip-btn" id="voiceBtn" type="button" aria-pressed="true"><span aria-hidden="true">🔊</span> <span data-i18n="rosary.voiceOn">음성 켜짐</span></button>
           <button class="chip-btn" id="resetBtn" type="button"><span aria-hidden="true">↺</span> <span data-i18n="rosary.reset">처음부터</span></button>
           <button class="chip-btn bgm-chip" id="bgmBtn" type="button" aria-pressed="true">
             <span class="bgm-icon" aria-hidden="true">⛪</span>
@@ -310,7 +310,9 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           </button>
         </div>
 
-        <!-- Voice options stay folded away until voice guidance is on. -->
+        <!-- Voice options unfold with the voice. Guidance arrives on (2026-12-15),
+             so the app opens them at its first render; the markup stays folded so a
+             reader who saved the voice off never sees them flash on the way in. -->
         <div class="voice-panel" id="voicePanel" hidden>
           <div class="voice-row">
             <span class="voice-label" data-i18n="rosary.voiceGender">목소리</span>

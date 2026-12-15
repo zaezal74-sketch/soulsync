@@ -98,7 +98,10 @@
       // days, sp, mode, claimedAt }.
       challenges: {},
       pi: { connected: false, username: null, uid: null, offerings: [], mine: 0, rewards: null },
-      settings: { voice: false, voiceGender: "male", voicePace: "slow", focus: false, ambient: true, mindSound: true },
+      // Voice guidance arrives on (2026-12-15): a reader who opens a bead hears
+      // the prayer without hunting for the switch. A saved "off" is a choice and
+      // stays off, so nobody who silenced the prayer is met by a voice again.
+      settings: { voice: true, voiceGender: "male", voicePace: "slow", focus: false, ambient: true, mindSound: true },
       // The felt piano under the whole app. On until the reader turns it off
       // with the header's note; the choice outlives the visit, so someone who
       // silenced it is never met by music again.
@@ -269,7 +272,12 @@
       // stays and only the day's own number starts over.
       if (merged.sp.todayDate !== dateKey(new Date())) merged.sp.todayEarned = 0;
       // Voice choices: keep an older save working, and never let a stale value
-      // through to the speech profile.
+      // through to the speech profile. Only a real true/false is a saved choice;
+      // a save with no voice field at all (or a broken one) takes the default,
+      // which is now on. A reader who turned the voice off keeps it off.
+      if (typeof merged.settings.voice !== "boolean") {
+        merged.settings.voice = base.settings.voice;
+      }
       if (merged.settings.voiceGender !== "female" && merged.settings.voiceGender !== "male") {
         merged.settings.voiceGender = base.settings.voiceGender;
       }
@@ -1460,7 +1468,9 @@
   var pickedVoice = {}; // "ko:female" → SpeechSynthesisVoice
   var voiceHooked = false;
   var liveUtterance = null; // keep a reference; some browsers drop unreferenced speech
-  var voicePanelOpen = false;
+  // The options are unfolded from the first paint when the voice is already on,
+  // so a first visit does not look like someone just tapped the switch.
+  var voicePanelOpen = !!state.settings.voice;
 
   function voiceGenderOf(v) {
     if (!v) return null;
