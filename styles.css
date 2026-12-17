@@ -2144,9 +2144,18 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
    time (app.js keeps the id, not the DOM), and 닫기 sits beside 신청하기 rather
    than in a corner, because both are answers to the same question.
    -------------------------------------------------------------------- */
+/* Closed by default (2026-12-17): the head is a real button (card-fold), the
+   whole row is the target, and the caret turns to say which way it will go. The
+   title, the Testnet line and the count stand on the left so a folded card still
+   says what it holds; the rows rise under it only when the reader asks. */
 .refund-card { padding: 15px 16px 14px; }
 .refund-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.refund-title { font-size: 16px; font-weight: 800; line-height: normal; letter-spacing: normal; color: var(--ink); }
+.refund-head-text { flex: 1 1 auto; min-width: 0; display: block; }
+.refund-title {
+  display: block;
+  font-size: 16px; font-weight: 800; line-height: normal; letter-spacing: normal; color: var(--ink);
+  word-break: keep-all; overflow-wrap: break-word;
+}
 .refund-count {
   flex: 0 0 auto; min-width: 20px; padding: 1px 6px;
   border-radius: 999px;
@@ -2156,12 +2165,16 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   font-size: 11px; font-weight: 800; text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.refund-count[hidden], .refund-empty[hidden], .refund-status[hidden] { display: none; }
+.refund-count[hidden], .refund-empty[hidden], .refund-status[hidden],
+.refund-body[hidden], .refund-load[hidden] { display: none; }
 .refund-note {
-  margin: 8px 0 0;
+  display: block;
+  margin: 3px 0 0;
   font-size: 12.5px; line-height: 1.5; color: var(--muted);
   word-break: keep-all; overflow-wrap: break-word;
 }
+/* The rows and the tap that loads them, under the head once it is open. */
+.refund-body { margin-top: 5px; }
 .refund-empty { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 /* The one tap that lets a page with a remembered handle read the chain. It sits
    tight under the fine print, because it belongs to that sentence. */

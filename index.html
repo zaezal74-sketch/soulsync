@@ -796,17 +796,32 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
            in place and 신청하기 handing the payment to the server. A refunded
            row keeps its place wearing 환불 완료 and the transfer's short hash.
            app.js paints every row; nothing here is a hard-coded payment. -->
+      <!-- Closed by default (2026-12-17): a reader who came in from BoPi Avenue
+           saw twenty of her own payments standing open on the tab, so the list
+           now rests folded — the head is the card while it is closed, saying
+           what it holds (title, count, 테스트넷 전용 line) and wearing the same
+           caret as the three folded cards of 루틴. The head is a real button
+           with aria-expanded, a tap opens it and another closes it, and the
+           body stays in the DOM behind [hidden] so the rows can still be read
+           aloud, translated and tested. app.js keeps the state, so a repaint
+           after a refund step never slams shut a card the reader opened. -->
       <article class="card refund-card" id="piRefundCard" hidden>
-        <div class="refund-head">
-          <h3 class="refund-title" data-i18n="pi.historyTitle">내 결제 내역</h3>
+        <button class="refund-head card-fold" id="piRefundToggle" type="button"
+                aria-expanded="false" aria-controls="piRefundBody">
+          <span class="refund-head-text">
+            <span class="refund-title" role="heading" aria-level="3" data-i18n="pi.historyTitle">내 결제 내역</span>
+            <span class="refund-note" data-i18n="pi.historyNote">테스트넷 전용 · 앱 지갑이 받은 Test-Pi를 원금 그대로 돌려보내요</span>
+          </span>
           <span class="refund-count" id="piRefundCount" hidden>0</span>
+          <span class="card-fold-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="refund-body" id="piRefundBody" hidden>
+          <button class="text-link subtle refund-load" id="piRefundLoad" type="button"
+                  data-i18n="pi.historyLoad" hidden>지난 결제 불러오기</button>
+          <p class="refund-empty" id="piRefundEmpty" data-i18n="pi.historyEmpty">아직 결제 내역이 없어요</p>
+          <ul class="refund-list" id="piRefundList"></ul>
+          <p class="refund-status" id="piRefundStatus" role="status" hidden></p>
         </div>
-        <p class="refund-note" data-i18n="pi.historyNote">테스트넷 전용 · 앱 지갑이 받은 Test-Pi를 원금 그대로 돌려보내요</p>
-        <button class="text-link subtle refund-load" id="piRefundLoad" type="button"
-                data-i18n="pi.historyLoad" hidden>지난 결제 불러오기</button>
-        <p class="refund-empty" id="piRefundEmpty" data-i18n="pi.historyEmpty">아직 결제 내역이 없어요</p>
-        <ul class="refund-list" id="piRefundList"></ul>
-        <p class="refund-status" id="piRefundStatus" role="status" hidden></p>
       </article>
 
       <!-- The same shape, one card down: heading and pill on top, then the one

@@ -378,6 +378,7 @@
       "piAmountChips", "piMemo", "piOfferBtn", "piStatus", "piRecentToggle",
       "piA2uCard", "piA2uRow", "piA2uBtn", "piA2uStatus", "piA2uNote",
       "piRefundCard", "piRefundCount", "piRefundEmpty", "piRefundList", "piRefundStatus", "piRefundLoad",
+      "piRefundToggle", "piRefundBody",
       "piRecentLabel", "piRecentCount", "piRecentSummary", "piRecentList",
       "piShareCard", "shareApps", "shareMusicGo", "musicCredit",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
@@ -4829,6 +4830,21 @@
   var refundStatusKey = null;
   var refundDetail = "";
 
+  /* The list rests folded (2026-12-17): a reader who came in from BoPi Avenue met
+     twenty of her own payments standing open on the tab, so the card now opens
+     the way the three cards of 루틴 do — closed is the resting state, and one tap
+     on the head unfolds the rows. The flag lives here rather than on the DOM so a
+     repaint a moment later (a refund step, a language change, a tab return) keeps
+     whatever the reader opened; nothing is remembered past a reload, because a
+     card that reopens on its own is a card the reader has to tidy before reading. */
+  var refundListOpen = false;
+
+  function applyRefundFold() {
+    var open = !!refundListOpen;
+    if (el.piRefundToggle) el.piRefundToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (el.piRefundBody) el.piRefundBody.hidden = !open;
+  }
+
   /* The offerings this browser never recorded (2026-12-16): a pioneer who paid
      on the Testnet before this card existed — or on another phone — still owns
      those coins, so the server reads them back from the app wallet's own chain
@@ -5023,8 +5039,13 @@
       if (el.piRefundEmpty) el.piRefundEmpty.hidden = true;
       if (el.piRefundStatus) el.piRefundStatus.hidden = true;
       if (el.piRefundLoad) el.piRefundLoad.hidden = true;
+      if (el.piRefundBody) el.piRefundBody.hidden = true;
       return;
     }
+
+    // The fold is the reader's, not the paint's: every repaint below leaves it
+    // exactly where they left it.
+    applyRefundFold();
 
     var list = paymentRows();
     if (el.piRefundCount) {
@@ -6218,6 +6239,14 @@
     // the reason, 신청하기 hands the payment over, 닫기 puts the question away.
     if (el.piRefundLoad) {
       el.piRefundLoad.addEventListener("click", function () { loadChainPayments(true); });
+    }
+    // The head is the whole card while it is closed: one tap unfolds the list,
+    // and another folds it back.
+    if (el.piRefundToggle) {
+      el.piRefundToggle.addEventListener("click", function () {
+        refundListOpen = !refundListOpen;
+        applyRefundFold();
+      });
     }
     if (el.piRefundList) {
       el.piRefundList.addEventListener("click", function (e) {
