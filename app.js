@@ -101,11 +101,15 @@
       // Voice guidance arrives on (2026-12-15): a reader who opens a bead hears
       // the prayer without hunting for the switch. A saved "off" is a choice and
       // stays off, so nobody who silenced the prayer is met by a voice again.
-      settings: { voice: true, voiceGender: "male", voicePace: "slow", focus: false, ambient: true, mindSound: true },
-      // The felt piano under the whole app. On until the reader turns it off
-      // with the header's note; the choice outlives the visit, so someone who
-      // silenced it is never met by music again.
-      bgmEnabled: true,
+      // The two background sounds are the opposite by design (2026-12-22
+      // midpoint feedback: "Make music opt-in"): the cathedral organ (ambient)
+      // and the meditation pad (mindSound) stay silent until the reader turns
+      // them on with their own switch. A saved "on" is kept as their choice.
+      settings: { voice: true, voiceGender: "male", voicePace: "slow", focus: false, ambient: false, mindSound: false },
+      // The felt piano under the whole app. Opt-in since 2026-12-22: a fresh
+      // visit starts in silence, and only the reader's own tap on the ♫ note, a
+      // track, or the BGM room starts it. That choice outlives the visit.
+      bgmEnabled: false,
       // Which song of the playlist was last chosen: 0 '새로운 곳으로의 탈출',
       // 1 '호숫가의 물결 처럼', 2 '고요한 물', 3 'Dawn in the clearing'.
       // Its own choice, saved like the switch.
@@ -298,8 +302,14 @@
       if (["slow", "normal", "fast"].indexOf(merged.settings.voicePace) === -1) {
         merged.settings.voicePace = "slow";
       }
-      // Only a saved "off" is a choice; no record at all means the music plays.
-      merged.bgmEnabled = saved.bgmEnabled !== false;
+      // Music is opt-in (2026-12-22): only a saved "on" plays it. A fresh save
+      // (or one with no answer) opens in silence, never auto-playing on the
+      // first touch; an old save that already carried "on" is kept as it was.
+      merged.bgmEnabled = saved.bgmEnabled === true;
+      // The organ and the meditation pad follow the same rule: a boolean saved
+      // choice is kept, and anything else takes the opt-in default (off).
+      if (typeof merged.settings.ambient !== "boolean") merged.settings.ambient = base.settings.ambient;
+      if (typeof merged.settings.mindSound !== "boolean") merged.settings.mindSound = base.settings.mindSound;
       // A saved track number that the playlist no longer has (an older save,
       // a broken value) opens on the first song; bgmTrackIndex() guards too.
       var trackNo = Math.floor(Number(saved.bgmTrack));
@@ -352,7 +362,7 @@
       "medTopics", "medGuide", "medOrb", "medTime", "medPhase", "medBreathCount",
       "medRhythm", "medRhythmFill", "medDurations", "medStartBtn", "medResetBtn",
       "medDone", "medAgainBtn", "medRoutineBtn", "medFocusBtn",
-      "medSoundBtn", "medSoundState", "medTriSvg", "medTriIn", "medTriHold", "medTriOut",
+      "medSoundBtn", "medSoundState", "medSoundIco", "medTriSvg", "medTriIn", "medTriHold", "medTriOut",
       "medTriDot", "medTriHalo",
       "mysteryTabs", "rosaryRecNote", "mysteryStrip", "decadeDots", "rosaryStepInfo",
       "beads", "prayerLabel", "beadCounter", "prayerText", "stepProgress", "beadBtn",
@@ -383,7 +393,8 @@
       "piShareCard", "shareApps", "shareMusicGo", "musicCredit",
       "solidCount", "solidMine", "resetDataBtn", "minuteSheet", "minuteTitle",
       "minuteClose", "breathRing", "minuteTime", "minuteStep", "minuteText", "minuteFor",
-      "minuteVoiceRow", "minuteVoiceBtn", "minuteStartBtn", "minuteDoneBtn", "toast", "tabbar",
+      "minuteVoiceRow", "minuteVoiceBtn", "minuteSoundRow", "minuteSoundBtn", "minuteSoundIco",
+      "minuteSoundState", "minuteStartBtn", "minuteDoneBtn", "toast", "tabbar",
       "attendOverlay", "attendModal", "attendClose", "attendStreak", "attendTitle",
       "attendPlus", "attendBeads", "attendProgress", "attendBless", "attendBlessLabel",
       "attendBlessText", "attendBlessRef", "attendDoneBtn", "attendSeal", "attendSealText",
@@ -532,6 +543,19 @@
     catholic: ["prayer", "rosary", "word"],
     mind: ["breath", "mindLine", "journal"]
   };
+  // A reflection note is never asked for (2026-12-22 midpoint feedback: "Keep
+  // personal reflections optional" / "resume a short routine without requiring
+  // a journal entry"): the note keeps its row as an optional practice, marked
+  // 선택, and stays out of the day's N/M count — the breath and the line alone
+  // complete the mind-care routine.
+  var TODO_OPTIONAL = { mind: ["journal"] };
+  function todoOptional(key) {
+    var list = TODO_OPTIONAL[mode] || [];
+    return list.indexOf(key) !== -1;
+  }
+  function todoRequiredKeys() {
+    return todoKeys().filter(function (k) { return !todoOptional(k); });
+  }
   var TODO_LABEL = {
     prayer: "home.todo.prayer",
     rosary: "home.todo.rosary",
@@ -1083,18 +1107,20 @@
       el.homeVerseRef.textContent = v.ref[lang];
     }
 
-    // todo
+    // todo — optional rows (the gratitude note) carry their own 선택 tag and
+    // stay out of the day's count, so no reflection is ever required.
     var day = routineFor(todayKey());
     var items = todoKeys().map(function (key) {
-      return { key: key, label: t(TODO_LABEL[key]), meta: todoMeta(key) };
+      return { key: key, label: t(TODO_LABEL[key]), meta: todoMeta(key), optional: todoOptional(key) };
     });
+    var requiredTotal = todoRequiredKeys().length;
     var doneCount = 0;
     el.todoList.innerHTML = "";
     items.forEach(function (it) {
       var done = !!day[it.key];
-      if (done) doneCount += 1;
+      if (done && !it.optional) doneCount += 1;
       var li = document.createElement("li");
-      li.className = "todo-item" + (done ? " is-done" : "");
+      li.className = "todo-item" + (done ? " is-done" : "") + (it.optional ? " is-optional" : "");
       li.setAttribute("data-todo", it.key);
       li.setAttribute("role", "checkbox");
       li.setAttribute("aria-checked", done ? "true" : "false");
@@ -1107,11 +1133,12 @@
       li.innerHTML =
         '<span class="check" aria-hidden="true">✓</span>' +
         '<span class="label">' + it.label + "</span>" +
+        (it.optional ? '<span class="opt-tag">' + t("home.todoOptional") + "</span>" : "") +
         '<span class="meta">' + (done ? t("rosary.complete") : it.meta) + "</span>";
       el.todoList.appendChild(li);
     });
-    el.todoProgress.textContent = t("home.todoProgress", { done: doneCount, total: items.length });
-    el.todoHint.textContent = doneCount === items.length ? t("home.todoAllDone") : t("home.todoHint");
+    el.todoProgress.textContent = t("home.todoProgress", { done: doneCount, total: requiredTotal });
+    el.todoHint.textContent = doneCount === requiredTotal ? t("home.todoAllDone") : t("home.todoHint");
 
     paintCardChecks();
     renderHeader();
@@ -2032,6 +2059,8 @@
     toast((state.settings.mindSound ? "🌿 " : "") +
       t(state.settings.mindSound ? "med.soundToastOn" : "med.soundToastOff"));
     renderMeditation();
+    // One setting, two places: the 마음 명상 card and the 1분 호흡 sheet.
+    if (minute.open) renderMinute();
   }
 
   function toggleAmbient() {
@@ -2686,6 +2715,24 @@
     el.minuteStartBtn.hidden = minute.running || minute.finished;
     el.minuteDoneBtn.hidden = !minute.running;
     renderMinuteVoice();
+    renderMinuteSound();
+  }
+
+  // The breath sheet's own sound switch (2026-12-22 midpoint feedback). It is
+  // the 마음 명상 card's 🌿 setting in another place: the breathing pad and its
+  // soft bell are opt-in, and this large pill is the one-tap mute while the
+  // minute runs. The Catholic prayer uses its voice chip instead.
+  function renderMinuteSound() {
+    if (!el.minuteSoundRow || !el.minuteSoundBtn) return;
+    var shown = mode === "mind";
+    el.minuteSoundRow.hidden = !shown;
+    if (!shown) return;
+    var on = !!state.settings.mindSound;
+    var label = t(on ? "minute.soundOn" : "minute.soundOff");
+    el.minuteSoundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    el.minuteSoundBtn.setAttribute("aria-label", label);
+    if (el.minuteSoundIco) el.minuteSoundIco.textContent = on ? "🔊" : "🔇";
+    if (el.minuteSoundState) el.minuteSoundState.textContent = label;
   }
 
   // The sheet's own voice switch (2026-12-16). It is the rosary's 음성 chip in
@@ -2698,11 +2745,14 @@
     el.minuteVoiceRow.hidden = !shown;
     if (!shown) return;
     var on = !!state.settings.voice;
+    var label = t(on ? "minute.voiceOn" : "minute.voiceOff");
     el.minuteVoiceBtn.setAttribute("aria-pressed", on ? "true" : "false");
-    el.minuteVoiceBtn.setAttribute("aria-label", t(on ? "minute.voiceOn" : "minute.voiceOff"));
-    el.minuteVoiceBtn.innerHTML = on
-      ? '<span aria-hidden="true">🔊</span> <span>' + t("minute.voiceOn") + "</span>"
-      : '<span aria-hidden="true">🔇</span> <span>' + t("minute.voiceOff") + "</span>";
+    el.minuteVoiceBtn.setAttribute("aria-label", label);
+    var ico = el.minuteVoiceBtn.querySelector(".sound-ico");
+    var txt = el.minuteVoiceBtn.querySelector(".sound-text");
+    if (ico) ico.textContent = on ? "🔊" : "🔇";
+    if (txt) txt.textContent = label;
+    else el.minuteVoiceBtn.textContent = (on ? "🔊 " : "🔇 ") + label;
   }
 
   // Turning the reading on inside the sheet reads the step the sheet stands on,
@@ -2748,12 +2798,19 @@
     syncMindPad();
   }
 
+  // The soft bell belongs to the breathing pad's own sound in the mind mode,
+  // so a reader who muted the session hears no chime either (2026-12-22).
+  function minuteChime(kind) {
+    if (mode === "mind" && !state.settings.mindSound) return;
+    chime(kind);
+  }
+
   function startMinute() {
     minute.running = true;
     minute.finished = false;
     minute.elapsed = 0;
     buzz(10);
-    chime("soft");
+    minuteChime("soft");
     syncAmbient(); // the tap is the gesture: the pad swells in under the voice
     syncMindPad(); // the mind mode's own pad swells in with the first bell
     speakMinute();
@@ -2800,7 +2857,7 @@
     syncMindPad();
     if (completed) {
       recordRoutine(mode === "mind" ? "breath" : "prayer", { silent: true });
-      chime(mode === "mind" ? "soft" : "finish");
+      minuteChime(mode === "mind" ? "soft" : "finish");
     }
   }
 
@@ -3062,9 +3119,12 @@
     // the dictionary already holds in all five languages.
     if (el.medTriSvg) el.medTriSvg.setAttribute("aria-label", t("med.cycle"));
     if (el.medSoundBtn) {
-      el.medSoundBtn.setAttribute("aria-pressed", state.settings.mindSound ? "true" : "false");
-      el.medSoundBtn.setAttribute("aria-label", t("med.soundLabel"));
-      el.medSoundState.textContent = t(state.settings.mindSound ? "med.soundOn" : "med.soundOff");
+      var soundOn = !!state.settings.mindSound;
+      var soundWord = t(soundOn ? "med.soundOn" : "med.soundOff");
+      el.medSoundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+      el.medSoundBtn.setAttribute("aria-label", soundWord + " · " + t("med.soundLabel"));
+      if (el.medSoundIco) el.medSoundIco.textContent = soundOn ? "🔊" : "🔇";
+      el.medSoundState.textContent = soundWord;
     }
     el.medFocusBtn.setAttribute("aria-pressed", state.settings.focus ? "true" : "false");
     el.medFocusBtn.setAttribute("aria-label", t(state.settings.focus ? "rosary.focusOff" : "rosary.focusOn"));
@@ -3090,7 +3150,7 @@
     }
     med.running = true;
     ensureAudioCtx(); // the tap itself is the gesture the first quiet bell needs
-    chime("soft");
+    if (state.settings.mindSound) chime("soft"); // muted session, muted bells
     buzz(10);
     syncMindPad(); // the pad swells in under the breath and stays for the sit
     clearInterval(med.timer);
@@ -3125,7 +3185,7 @@
     med.elapsed = medTotal();
     paintMeditation();
     syncMindPad(); // the sit is over, so the pad lets go with the closing bell
-    chime("finish");
+    if (state.settings.mindSound) chime("finish");
     recordRoutine("meditation", { silent: true });
     toast("🌿 " + t("med.doneTitle"));
   }
@@ -3368,29 +3428,41 @@
     // feedback (오늘의 체크 is on the home plate only since 2026-12-09, so this
     // line reads under the week it comments on)
     var day = routineFor(todayKey());
-    var doneToday = todoKeys().filter(function (k) { return day[k]; }).length;
+    var required = todoRequiredKeys();
+    var total = required.length;
+    var doneToday = required.filter(function (k) { return day[k]; }).length;
+    var allIn = doneToday >= total;
     var anyHistory = Object.keys(state.routine).some(function (k) { return hasAny(k); });
     var key;
     if (!anyHistory) key = mode === "mind" ? "routine.fb.noneMind" : "routine.fb.none";
-    else if (doneToday === 3) key = "routine.fb.good";
+    else if (allIn) key = "routine.fb.good";
     else if (streak >= 2) key = "routine.fb.steady";
     else if (doneToday > 0) key = "routine.fb.steady";
-    else if (anyHistory) key = mode === "mind" ? "routine.fb.restartMind" : "routine.fb.restart";
-    else key = "routine.fb.start";
+    else key = mode === "mind" ? "routine.fb.restartMind" : "routine.fb.restart";
     el.routineFeedback.textContent = t(key);
 
-    // The line under it (2026-12-09): today's count, and the door to the list on
-    // the home plate that fills it. With all three in, the door becomes a
-    // statement — nothing left to go and fill.
-    var total = todoKeys().length;
-    var allIn = doneToday >= total;
+    // The line under it (2026-12-09; 2026-12-22): while today's routine is not
+    // in, it is the short routine's own door — one tap opens 1분 호흡 (mind) or
+    // 1분 기도 (catholic) directly, with no note to write in between and no
+    // trip to home. With every required tick in, the door becomes a statement.
+    var resumeKey;
+    if (doneToday === 0) {
+      resumeKey = anyHistory
+        ? (mode === "mind" ? "routine.resumeRestartMind" : "routine.resumeRestart")
+        : (mode === "mind" ? "routine.resumeStartMind" : "routine.resumeStart");
+    } else {
+      resumeKey = mode === "mind" ? "routine.resumeContinueMind" : "routine.resumeContinue";
+    }
     if (el.routineTodayText) {
-      el.routineTodayText.textContent = t("routine.todayLink", { done: doneToday, total: total });
+      el.routineTodayText.textContent = allIn ? "" : t(resumeKey, { done: doneToday, total: total });
     }
     if (el.routineTodayDoneText) {
       el.routineTodayDoneText.textContent = t("routine.todayDone", { done: doneToday, total: total });
     }
-    if (el.routineTodayLink) el.routineTodayLink.hidden = allIn;
+    if (el.routineTodayLink) {
+      el.routineTodayLink.hidden = allIn;
+      el.routineTodayLink.setAttribute("data-act", "minute");
+    }
     if (el.routineTodayDone) el.routineTodayDone.hidden = !allIn;
 
     renderPi();
@@ -5546,7 +5618,15 @@
   function writeFlag(key, value) {
     try { window.localStorage.setItem(key, value); } catch (err) { /* private mode */ }
   }
-  function welcomeWanted() { return readFlag(WELCOME_SEEN_KEY) !== "1"; }
+  // Remembering the choice is what lets the welcome rest (2026-12-22, the
+  // reader's note plus midpoint feedback): an answer from the two cards is both
+  // flags; "seen" without a mode chosen (a dismissal) still wants the choice,
+  // so the next start opens with the guide before the day's bead.
+  function modeChosen() {
+    var v = readFlag(MODE_CHOSEN_KEY);
+    return v === "mind" || v === "catholic";
+  }
+  function welcomeWanted() { return readFlag(WELCOME_SEEN_KEY) !== "1" || !modeChosen(); }
 
   function renderWelcome() {
     if (!el.welcomeCards) return;
@@ -5704,6 +5784,9 @@
       var btn = e.target.closest("[data-mode]");
       if (!btn) return;
       buzz(8);
+      // Picking a mode from the bar is just as much an answer as the welcome
+      // cards: remember it, so the welcome stops asking for one (2026-12-22).
+      writeFlag(MODE_CHOSEN_KEY, btn.getAttribute("data-mode") === "catholic" ? "catholic" : "mind");
       applyMode(btn.getAttribute("data-mode"), { toast: true });
     });
 
@@ -5961,17 +6044,13 @@
       });
     }
 
-    // 오늘 N/3 완료 · 홈에서 채우기 →: the count is the door to the list that
-    // fills it, so the tap lands on home with 오늘의 작은 루틴 in view instead of
-    // at the top of a screen the reader would have to scroll again.
+    // 흐름 피드백의 한 줄 (2026-12-22): one tap resumes the short routine right
+    // where the reader is — the 1분 호흡 sheet in Mind Care or the 1분 기도 sheet
+    // in Catholic mode — so a routine is never held behind a journal entry.
     if (el.routineTodayLink) {
       el.routineTodayLink.addEventListener("click", function () {
-        switchTab("home");
         buzz(6);
-        var card = el.homeTodoCard;
-        if (card && typeof card.scrollIntoView === "function") {
-          card.scrollIntoView({ block: "center", behavior: "smooth" });
-        }
+        openMinute();
       });
     }
 
@@ -6179,6 +6258,7 @@
     el.minuteStartBtn.addEventListener("click", startMinute);
     el.minuteDoneBtn.addEventListener("click", function () { finishMinute(true); });
     if (el.minuteVoiceBtn) el.minuteVoiceBtn.addEventListener("click", toggleMinuteVoice);
+    if (el.minuteSoundBtn) el.minuteSoundBtn.addEventListener("click", toggleMindSound);
     el.minuteSheet.addEventListener("click", function (e) {
       if (e.target === el.minuteSheet) closeMinute();
     });
@@ -6394,7 +6474,8 @@
       return {
         open: welcome.open,
         marked: welcome.mark,
-        seen: !welcomeWanted(),
+        seen: readFlag(WELCOME_SEEN_KEY) === "1",
+        wanted: welcomeWanted(),
         chosen: readFlag(MODE_CHOSEN_KEY)
       };
     },

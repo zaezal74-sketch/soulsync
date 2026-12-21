@@ -1059,6 +1059,20 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .todo-item.is-done .label { color: var(--muted); }
 .todo-item .label { flex: 1; }
 .todo-item .meta { font-size: 11px; color: var(--muted); }
+/* A small 선택 / Optional tag on the gratitude note (2026-12-22): the row
+   stays in today's list as a practice one may keep, never a box to tick for
+   the day to count. */
+.todo-item .opt-tag {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--violet) 22%, transparent);
+  background: var(--violet-soft);
+  color: var(--violet-strong);
+  font-size: 10.5px; font-weight: 800; line-height: 1.45;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
 .todo-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 .todo-list.compact .todo-item { font-size: 14.5px; }
 /* The gratitude row offers a second door: its circle ticks the day, its words
@@ -3188,19 +3202,31 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .minute-text { font-family: var(--font-serif); font-size: 15px; line-height: 1.8; text-align: center; font-weight: 600; color: var(--scripture-ink); margin: 6px 4px 14px; min-height: 0; word-break: keep-all; overflow-wrap: break-word; }
 .sheet-actions { display: grid; gap: 8px; }
 
-/* The prayer's own voice switch inside the sheet (2026-12-16): a small pill
-   between the words and 시작하기, so the reading can be turned on or off where
-   the prayer is actually read, without a trip to the rosary's 음성 chip. */
-.minute-voice-row { display: flex; justify-content: center; margin: -2px 0 10px; }
+/* The prayer's own voice switch inside the sheet (2026-12-16), and the breath
+   sheet's own sound switch (2026-12-22 midpoint feedback: "keep a prominent
+   mute button during breathing sessions"). One family of large pills between
+   the words and 시작하기: the prayer's voice in Catholic mode, the breathing
+   pad in Mind Care. Each keeps a 44px thumb target and says its state in
+   words as well as a glyph, so it is unmistakably a mute while the minute
+   runs. */
+.minute-voice-row { display: flex; justify-content: center; margin: 2px 0 12px; }
 .minute-voice-row[hidden] { display: none; }
-.minute-voice.chip-btn {
+.sound-toggle.chip-btn {
   flex: 0 0 auto;
-  min-height: 32px;
-  padding: 0 13px;
-  gap: 6px;
+  min-height: 44px;
+  min-width: 168px;
+  padding: 0 20px;
+  gap: 8px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 13.5px;
+  font-weight: 800;
   letter-spacing: -.01em;
+}
+.sound-toggle .sound-ico { font-size: 16px; line-height: 1; }
+.sound-toggle .sound-text { line-height: 1; }
+.sound-toggle[aria-pressed="false"] {
+  border-color: color-mix(in srgb, var(--violet) 32%, transparent);
+  color: var(--ink);
 }
 
 /* Short phones (and a browser toolbar taking its share): keep the whole sheet —
@@ -3210,7 +3236,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   .breath-ring { width: 104px; height: 104px; font-size: 21px; }
   .minute-text { font-size: 14.5px; line-height: 1.7; margin: 4px 2px 12px; }
   .minute-voice-row { margin-bottom: 8px; }
-  .minute-voice.chip-btn { min-height: 30px; }
+  .sound-toggle.chip-btn { min-height: 42px; font-size: 13px; }
   .sheet-head h3 { font-size: 15px; }
 }
 
@@ -4125,7 +4151,7 @@ body.login-open { overflow: hidden; }
   opacity: .8;
   transition: width .11s linear;
 }
-.med-durations { display: flex; justify-content: center; gap: 7px; margin: 15px 0 12px; }
+.med-durations { display: flex; justify-content: center; gap: 7px; margin: 13px 0 8px; }
 .med-dur {
   min-height: 34px;
   padding: 0 15px;
@@ -4147,18 +4173,20 @@ body.login-open { overflow: hidden; }
 .med-actions { display: flex; align-items: center; gap: 8px; }
 .med-actions .btn { flex: 1 1 auto; }
 .med-actions .chip-btn { flex: 0 0 auto; }
-/* The pad's own switch, drawn like the cathedral's ⛪ chip so the two sounds
-   read as one family: an icon with its state under it, narrow enough that the
-   start button keeps its width. */
-.med-actions .med-sound-chip {
-  flex-direction: column;
-  gap: 0;
-  min-width: 44px;
-  padding: 0 4px;
-  line-height: 1;
+/* The pad's own switch, now a full-width pill on its own row under the start
+   button (2026-12-22 midpoint feedback): prominent and always in reach while
+   the breath runs, instead of a small leaf chip squeezed beside it. */
+.med-actions { flex-wrap: wrap; row-gap: 6px; }
+.med-card .card-note { margin-top: 6px; }
+.med-actions .med-sound-btn {
+  flex: 1 0 100%;
+  margin-top: 2px;
+  min-width: 0;
 }
-.med-actions .med-sound-chip[aria-pressed="false"] { opacity: .55; }
-.med-actions .med-sound-chip[aria-pressed="false"] .bgm-icon { filter: grayscale(1); }
+.med-actions .med-sound-btn[aria-pressed="false"] {
+  border-color: color-mix(in srgb, var(--violet) 32%, transparent);
+  color: var(--ink);
+}
 .phone-frame.focus-mode .med-topic-label,
 .phone-frame.focus-mode .med-topics,
 .phone-frame.focus-mode .med-durations { display: none; }

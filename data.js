@@ -31,29 +31,29 @@
     "welcome.sub": { ko: "편한 쪽을 고르면 그 마음에 맞춰 열어 드려요. 언제든 바꿀 수 있어요.",
       en: "Choose the one that feels right today — you can change it any time.", zh: "选择让你舒服的一边，我们会按那份心情为你打开。随时都可以更换。", vi: "Chọn bên bạn thấy thoải mái, chúng tôi sẽ mở theo tâm trạng đó. Bạn có thể đổi bất cứ lúc nào.", ja: "心地よいほうを選べば、その気持ちに合わせて開きます。いつでも変えられます。" },
     "welcome.tap": { ko: "카드를 누르면 바로 시작해요", en: "Tap a card to start", zh: "点一下卡片就开始了", vi: "Chạm vào thẻ là bắt đầu ngay", ja: "カードを押すとすぐ始まります" },
-    "welcome.mindTitle": { ko: "모두를 위한 마음 돌봄", en: "Mind care for everyone", zh: "为所有人而设的心灵照护", vi: "Chăm sóc tâm trí cho mọi người", ja: "すべての人のための心のケア" },
-    "welcome.mindDesc": { ko: "감정 체크 · 1분 호흡 명상",
-      en: "Mood check · a minute of breathing", zh: "情绪打卡 · 1分钟呼吸冥想", vi: "Cảm xúc · 1 phút thở thiền", ja: "気分チェック・1分の呼吸瞑想" },
+    "welcome.mindTitle": { ko: "모두를 위한 마음 돌봄", en: "Mind Care · for everyone", zh: "为所有人而设的心灵照护", vi: "Chăm sóc tâm trí cho mọi người", ja: "すべての人のための心のケア" },
+    "welcome.mindDesc": { ko: "마음 돌봄 · 1분 호흡",
+      en: "Mind Care · 1-min breathing", zh: "心灵照护 · 1分钟呼吸", vi: "Chăm sóc tâm trí · 1 phút thở", ja: "心のケア・1分の呼吸" },
     "welcome.catholicTitle": { ko: "천주교 신자 · 묵상·묵주기도", en: "Catholic · Reflection & Rosary", zh: "天主教徒 · 默想与玫瑰经", vi: "Công giáo · Suy niệm & Chuỗi Mân Côi", ja: "カトリック・黙想とロザリオ" },
-    "welcome.catholicDesc": { ko: "오늘의 말씀 · 묵주기도",
-      en: "Today's scripture · the rosary", zh: "今日圣言 · 玫瑰经", vi: "Lời Chúa · Chuỗi Mân Côi", ja: "今日のみことば・ロザリオ" },
+    "welcome.catholicDesc": { ko: "묵주기도 · 오늘의 말씀",
+      en: "Rosary · today's scripture", zh: "玫瑰经 · 今日圣言", vi: "Chuỗi Mân Côi · Lời Chúa", ja: "ロザリオ・今日のみことば" },
     "welcome.guideTitle": { ko: "이렇게 써요", en: "How it works", zh: "这样使用", vi: "Cách dùng", ja: "使い方" },
     "welcome.step1Title": { ko: "지금 내 마음 고르기", en: "Choose how you feel", zh: "选择此刻的心情", vi: "Chọn cảm xúc hiện tại", ja: "今の気持ちを選ぶ" },
     "welcome.step1Body": { ko: "감정 칩을 누르면 맞춤 한마디와 추천 루틴이 와요.",
       en: "Tap a mood, and a line and a small routine will follow.", zh: "点一下情绪标签，就会送上为你的一句话和推荐的小习惯。", vi: "Chạm vào thẻ cảm xúc, một lời dành riêng và một thói quen nhỏ sẽ đến.", ja: "気分のチップを押すと、あなたに合わせた一言と小さな習慣が届きます。" },
     "welcome.step2Title": { ko: "1분 호흡 · 명상 / 묵주기도 듣기", en: "A minute of breathing, or the rosary", zh: "1分钟呼吸·冥想 / 聆听玫瑰经", vi: "1 phút thở · thiền / nghe Chuỗi Mân Côi", ja: "1分の呼吸・瞑想／ロザリオを聴く" },
-    "welcome.step2Body": { ko: "소리와 함께 천천히 마음을 가다듬어요.",
-      en: "A voice and soft music to settle by.", zh: "伴着声音慢慢安定心情。", vi: "Cùng âm thanh, chậm rãi lắng lòng.", ja: "音と一緒にゆっくり心を整えます。" },
+    "welcome.step2Body": { ko: "소리는 원할 때만 켜요.",
+      en: "Sound is off until you turn it on.", zh: "声音想听时再打开。", vi: "Chỉ bật âm thanh khi bạn muốn.", ja: "音は必要なときだけオンにします。" },
     "welcome.step3Title": { ko: "AI 코치 & 하루 루틴·Pi", en: "The AI coach and your daily routine", zh: "AI 教练 & 每日习惯·Pi", vi: "AI Coach & thói quen mỗi ngày·Pi", ja: "AIコーチ＆毎日の習慣・Pi" },
-    "welcome.step3Body": { ko: "짧은 대화를 남기고 스트릭을 이어가요.",
-      en: "Leave a short note and keep the streak going.", zh: "留下一句短话，延续连续记录。", vi: "Lưu lại một lời ngắn và giữ chuỗi ngày liên tục.", ja: "短い一言を残して、連続記録をつなげます。" },
+    "welcome.step3Body": { ko: "작은 루틴 하나로 스트릭이 이어져요. 기록은 선택이에요.",
+      en: "One small routine keeps your streak going. Writing a note is optional.", zh: "一个小小的习惯就能延续连续记录。记录是可选的。", vi: "Chỉ một thói quen nhỏ cũng giữ được chuỗi ngày. Ghi chép là tùy chọn.", ja: "小さな習慣ひとつで連続記録がつながります。記録は任意です。" },
     "welcome.switchHint": { ko: "고른 모드는 홈 위쪽 바에서 언제든 바꿀 수 있어요.",
       en: "You can change modes any time from the bar at the top of Home.", zh: "所选模式可以随时在首页上方的栏里更换。", vi: "Bạn có thể đổi chế độ bất cứ lúc nào ở thanh phía trên Trang chủ.", ja: "選んだモードはホーム上部のバーからいつでも変えられます。" },
     /* Where the app-wide note lives now: on the home plate's photograph, not in
        the header, so the welcome sheet tells a first-time reader where to look
        for the music. */
-    "welcome.bgmHint": { ko: "홈 배너 위 ♫ 버튼으로 배경음악을 켜고 끌 수 있어요.",
-      en: "Use the ♫ button on the home banner to turn the background music on or off.", zh: "用首页横幅上的 ♫ 按钮可以开关背景音乐。", vi: "Dùng nút ♫ trên banner Trang chủ để bật hoặc tắt nhạc nền.", ja: "ホームバナーの ♫ ボタンでBGMをオン・オフできます。" },
+    "welcome.bgmHint": { ko: "배경음악은 꺼진 채 시작해요. 홈 배너 ♫ 버튼으로 켤 수 있어요.",
+      en: "Background music starts off. Tap ♫ on the home banner whenever you want it.", zh: "背景音乐默认关闭。想听时点首页横幅上的 ♫ 就能开启。", vi: "Nhạc nền mặc định tắt. Chạm ♫ trên banner Trang chủ khi nào bạn muốn bật.", ja: "BGMはオフの状態で始まります。聴きたいときはホームバナーの ♫ ボタンでオンにできます。" },
     "welcome.close": { ko: "안내 닫기", en: "Close the guide", zh: "关闭说明", vi: "Đóng hướng dẫn", ja: "ガイドを閉じる" },
     /* The header's guide pill is a word now: the label and the longer name a
        screen reader hears. Both carry the visible word, so "안내" / "Guide"
@@ -92,6 +92,7 @@
     "home.todo.meditation": { ko: "마음 명상 10분", en: "Ten minutes of meditation", zh: "心灵冥想 10分钟", vi: "Thiền tâm trí 10 phút", ja: "心の瞑想10分" },
     "home.todo.mindLine": { ko: "오늘의 한 줄", en: "One mindful line", zh: "今日一句", vi: "Một câu hôm nay", ja: "今日のひとこと" },
     "home.todo.journal": { ko: "감사·감정 기록 1회", en: "One gratitude note", zh: "感恩·情绪记录 1次", vi: "Ghi lòng biết ơn & cảm xúc 1 lần", ja: "感謝・感情の記録 1回" },
+    "home.todoOptional": { ko: "선택", en: "Optional", zh: "可选", vi: "Tùy chọn", ja: "任意" },
 
     /* --- mind mode: the one-minute breathing sheet ----------------------- */
     "minute.titleMind": { ko: "1분 호흡 명상", en: "One-minute breathing", zh: "1分钟呼吸冥想", vi: "Thở thiền 1 phút", ja: "1分の呼吸瞑想" },
@@ -138,8 +139,8 @@
     "med.again": { ko: "한 번 더", en: "Go again", zh: "再一次", vi: "Thêm lần nữa", ja: "もう一度" },
     "med.routine": { ko: "루틴 보기", en: "See my routine", zh: "查看习惯", vi: "Xem thói quen", ja: "習慣を見る" },
     "med.soundLabel": { ko: "잔잔한 배경음", en: "Soft background sound", zh: "轻柔的背景音", vi: "Âm nền nhẹ nhàng", ja: "静かなBGM" },
-    "med.soundOn": { ko: "켜짐", en: "On", zh: "开", vi: "Bật", ja: "オン" },
-    "med.soundOff": { ko: "꺼짐", en: "Off", zh: "关", vi: "Tắt", ja: "オフ" },
+    "med.soundOn": { ko: "소리 켜짐", en: "Sound on", zh: "声音已开", vi: "Đã bật âm thanh", ja: "音オン" },
+    "med.soundOff": { ko: "소리 꺼짐", en: "Sound off", zh: "声音已关", vi: "Đã tắt âm thanh", ja: "音オフ" },
     "med.soundToastOn": { ko: "잔잔한 배경음 켜짐", en: "Soft background sound on", zh: "轻柔的背景音已开启", vi: "Đã bật âm nền nhẹ nhàng", ja: "静かなBGMをオンにしました" },
     "med.soundToastOff": { ko: "배경음 꺼짐", en: "Background sound off", zh: "背景音已关闭", vi: "Đã tắt âm nền", ja: "BGMをオフにしました" },
 
@@ -331,6 +332,13 @@
     // are drawn by the mark-up, so the copy ends with the words.
     "routine.todayLink": { ko: "오늘 {done}/{total} 완료 · 홈에서 채우기", en: "{done}/{total} done today · Fill in at home", zh: "今天已完成 {done}/{total} · 去首页补充", vi: "Hôm nay {done}/{total} · Bổ sung ở trang chủ", ja: "今日 {done}/{total} 完了 · ホームで埋める" },
     "routine.todayDone": { ko: "오늘 {done}/{total} 모두 완료", en: "All {done}/{total} done today", zh: "今天 {done}/{total} 全部完成", vi: "Hôm nay hoàn thành đủ {done}/{total}", ja: "今日 {done}/{total} すべて完了" },
+    /* 흐름 피드백의 한 줄 — 일기를 쓰지 않고도 짧은 루틴을 바로 다시 시작하는 문 (2026-12-22) */
+    "routine.resumeRestart": { ko: "1분 기도부터 다시 시작하기", en: "Restart with one minute of prayer", zh: "从1分钟祈祷重新开始", vi: "Bắt đầu lại với 1 phút cầu nguyện", ja: "1分の祈りから再開する" },
+    "routine.resumeRestartMind": { ko: "1분 호흡부터 다시 시작하기", en: "Restart with one minute of breathing", zh: "从1分钟呼吸重新开始", vi: "Bắt đầu lại với 1 phút thở", ja: "1分の呼吸から再開する" },
+    "routine.resumeStart": { ko: "1분 기도로 시작하기", en: "Start with one minute of prayer", zh: "从1分钟祈祷开始", vi: "Bắt đầu với 1 phút cầu nguyện", ja: "1分の祈りから始める" },
+    "routine.resumeStartMind": { ko: "1분 호흡으로 시작하기", en: "Start with one minute of breathing", zh: "从1分钟呼吸开始", vi: "Bắt đầu với 1 phút thở", ja: "1分の呼吸から始める" },
+    "routine.resumeContinue": { ko: "오늘 {done}/{total} 완료 · 이어서 1분 기도", en: "{done}/{total} done today · Continue with one minute of prayer", zh: "今天已完成 {done}/{total} · 继续1分钟祈祷", vi: "Hôm nay {done}/{total} · Tiếp tục cầu nguyện 1 phút", ja: "今日 {done}/{total} 完了 · 続けて1分の祈り" },
+    "routine.resumeContinueMind": { ko: "오늘 {done}/{total} 완료 · 이어서 1분 호흡", en: "{done}/{total} done today · Continue with one minute of breathing", zh: "今天已完成 {done}/{total} · 继续1分钟呼吸", vi: "Hôm nay {done}/{total} · Tiếp tục thở 1 phút", ja: "今日 {done}/{total} 完了 · 続けて1分の呼吸" }, 
     "routine.fb.good": { ko: "아주 좋은 흐름이에요. 이 결을 오래 지켜 가요.", en: "This is a good flow. Keep it going.", zh: "非常好的节奏。就这样长久保持下去吧。", vi: "Một nhịp đi rất tốt. Hãy giữ mãi như vậy.", ja: "とても良い流れです。この調子を長く続けましょう。" },
     "routine.fb.steady": { ko: "꾸준히 오고 계세요. 오늘 한 가지만 더 채워 볼까요?", en: "You've been steady. One more small thing today?", zh: "你一直很稳定。今天再多完成一件好吗？", vi: "Bạn vẫn đều đặn. Hôm nay thêm một việc nhỏ nữa nhé?", ja: "ずっと続いていますね。今日はもう一つだけ満たしてみましょうか？" },
     "routine.fb.restart": { ko: "잠시 쉬어 갔네요. 오늘은 1분 기도부터 다시 시작해요.", en: "You rested for a while. Start again with one minute today.", zh: "你休息了一阵子。今天从1分钟祈祷重新开始吧。", vi: "Bạn đã nghỉ một lúc. Hôm nay hãy bắt đầu lại với 1 phút cầu nguyện.", ja: "少し休んでいましたね。今日は1分の祈りから再開しましょう。" },
@@ -659,6 +667,8 @@
        rosary's 음성 chip, so its two faces speak in the reader's language too. */
     "minute.voiceOn": { ko: "음성 켜짐", en: "Voice on", zh: "语音已开", vi: "Đã bật giọng nói", ja: "音声オン" },
     "minute.voiceOff": { ko: "음성 꺼짐", en: "Voice off", zh: "语音已关", vi: "Đã tắt giọng nói", ja: "音声オフ" },
+    "minute.soundOn": { ko: "소리 켜짐", en: "Sound on", zh: "声音已开", vi: "Đã bật âm thanh", ja: "音オン" },
+    "minute.soundOff": { ko: "소리 꺼짐", en: "Sound off", zh: "声音已关", vi: "Đã tắt âm thanh", ja: "音オフ" },
 
     "common.amen": { ko: "아멘", en: "Amen", zh: "阿门", vi: "Amen", ja: "アーメン" },
     "common.cancel": { ko: "취소", en: "Cancel", zh: "取消", vi: "Hủy", ja: "キャンセル" },

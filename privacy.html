@@ -139,7 +139,7 @@
   <div class="head">
     <div class="eyebrow">Privacy Policy</div>
     <h1>개인정보처리방침 · Privacy Policy</h1>
-    <p class="updated">최종 수정 · Last updated: 2026년 11월 22일 · 22 November 2026</p>
+    <p class="updated">최종 수정 · Last updated: 2026년 12월 22일 · 22 December 2026</p>
   </div>
 
   <div class="langbar" role="group" aria-label="Language">
@@ -172,7 +172,7 @@
         <li><b>기도·묵주기도 진행</b> — 오늘의 작은 루틴 체크, 10알(1단) 진행, 연속 일수</li>
         <li><b>AI 코치 대화</b> — 코치 화면에 적은 글과 코치의 답변</li>
         <li><b>Pi 로그인 정보</b> — "Pi로 로그인"을 직접 눌렀을 때 Pi SDK가 알려 주는 <b>사용자 이름(username)</b>만 화면에 표시합니다. 인증 토큰은 저장하지 않습니다.</li>
-        <li><b>감사 봉헌 기록</b> — 봉헌한 금액, 한 줄 메모, 시간 (데모 모드에서는 실제 결제가 없습니다)</li>
+        <li><b>감사 봉헌 기록</b> — 봉헌한 금액, 한 줄 메모, 시간 (Pi Browser에서 Pi 지갑으로 결제한 경우에만 기록됩니다)</li>
       </ul>
       <p>이름, 이메일, 전화번호, 주소, 연락처, 위치, 광고 식별자, 기기 고유번호는 수집하지 않습니다.</p>
     </section>
@@ -199,8 +199,8 @@
       <p>앱을 Pi Browser에서 열면 Pi SDK로 동작합니다.</p>
       <ul>
         <li><b>로그인</b> — <code>username</code> 권한만 사용하며, 화면에 표시할 사용자 이름을 받습니다.</li>
-        <li><b>감사 봉헌(선택)</b> — 결제는 Pi Network가 처리합니다. 현재 데모 모드에서는 실제 결제가 이뤄지지 않고, 결제를 켠 경우에도 SoulSync는 결제 식별자·금액·메모·상태만 보관하며 카드번호 같은 결제 수단 정보는 받지 않습니다.</li>
-        <li>일반 브라우저에서는 안전한 데모 모드로 동작하며, Pi 로그인 없이도 앱 전체를 쓸 수 있습니다.</li>
+        <li><b>감사 봉헌(선택)</b> — 결제는 <b>Pi Browser에서 Pi 지갑을 연결한 경우에만</b> Pi Network를 통해 이루어집니다. SoulSync는 <b>Pi 외의 결제 수단(카드·현금·계좌 등)을 받지 않으며</b>, 일반 브라우저에서는 결제가 이루어지지 않습니다. Pi Network가 처리한 결제 식별자·금액·메모·상태만 보관하며 카드번호 같은 결제 수단 정보는 받지 않습니다.</li>
+        <li>일반 브라우저에서는 Pi 로그인과 결제 없이 앱 전체를 쓸 수 있습니다.</li>
       </ul>
       <p>Pi 사용자 인증과 결제에 관한 정보는 Pi Network의 개인정보처리방침을 따릅니다.</p>
     </section>
@@ -216,7 +216,7 @@
         <li><b>앱 안에서 초기화</b> — 루틴 · Pi 화면의 "내 기록 초기화"</li>
         <li><b>브라우저에서 삭제</b> — 브라우저 설정 → 사이트 데이터/쿠키 삭제</li>
         <li><b>Pi 연결 해제</b> — Pi로 로그인한 경우 "연결 해제"</li>
-        <li>Pi 로그인 없이 데모 모드로 계속 쓸 수 있습니다.</li>
+        <li>Pi 로그인과 결제는 선택이며, 로그인 없이도 앱 전체를 쓸 수 있습니다.</li>
       </ul>
     </section>
 
@@ -268,7 +268,7 @@
         <li><b>Prayer and rosary progress</b> — today's small routine, the decade you are on, your consecutive days</li>
         <li><b>AI coach conversation</b> — the words you write on the coach screen and the coach's reply</li>
         <li><b>Pi sign-in</b> — if you press "Sign in with Pi", we show only the <b>username</b> returned by the Pi SDK. The access token is not stored.</li>
-        <li><b>Gratitude offerings</b> — amount, optional one-line memo and time (nothing is charged in demo mode)</li>
+        <li><b>Gratitude offerings</b> — amount, optional one-line memo and time (recorded only when paid inside Pi Browser with a Pi wallet)</li>
       </ul>
       <p>We do not collect your name, email, phone number, postal address, contacts, location, advertising identifiers or device identifiers.</p>
     </section>
@@ -295,8 +295,8 @@
       <p>Opened inside the Pi Browser, the app runs on the Pi SDK.</p>
       <ul>
         <li><b>Sign-in</b> — uses the <code>username</code> scope only, to show who is signed in.</li>
-        <li><b>Gratitude offering (optional)</b> — payments are processed by Pi Network. In demo mode no real payment is taken; with live payments enabled, SoulSync keeps only the payment identifier, amount, memo and status, and never receives card details.</li>
-        <li>In an ordinary browser the app runs in a safe demo mode, and it is fully usable without signing in with Pi.</li>
+        <li><b>Gratitude offering (optional)</b> — a payment is taken <b>only inside Pi Browser with a Pi wallet connected</b>, through Pi Network. SoulSync <b>accepts no payment method other than Pi</b> (no card, cash or bank transfer), and nothing is charged in an ordinary browser. SoulSync keeps only the payment identifier, amount, memo and status, and never receives card details.</li>
+        <li>In an ordinary browser the app runs without Pi sign-in or payment, and it is fully usable without signing in with Pi.</li>
       </ul>
       <p>Information handled by Pi for authentication and payments is governed by Pi Network's own privacy policy.</p>
     </section>
@@ -312,7 +312,7 @@
         <li><b>Reset in the app</b> — "Reset my data" on the Routine &amp; Pi screen</li>
         <li><b>Clear in the browser</b> — browser settings → clear site data / cookies</li>
         <li><b>Disconnect Pi</b> — "Disconnect" after signing in with Pi</li>
-        <li>You can keep using the app in demo mode without signing in with Pi.</li>
+        <li>Pi sign-in and payments are optional; you can use the whole app without signing in with Pi.</li>
       </ul>
     </section>
 

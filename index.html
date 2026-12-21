@@ -417,12 +417,16 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
 
         <div class="med-durations" id="medDurations" role="group" aria-label="length"></div>
 
+        <!-- The session's own sound switch (2026-12-22 midpoint feedback): the
+             breathing pad is opt-in and off until the reader turns it on, and
+             this full-width pill is its mute, always in reach while the breath
+             runs instead of a tiny chip squeezed beside the start button. -->
         <div class="med-actions">
           <button class="btn btn-primary" id="medStartBtn" type="button" data-i18n="med.start">시작하기</button>
           <button class="chip-btn" id="medResetBtn" type="button"><span aria-hidden="true">↺</span> <span data-i18n="med.reset">처음부터</span></button>
-          <button class="chip-btn bgm-chip med-sound-chip" id="medSoundBtn" type="button" aria-pressed="true" aria-label="배경음">
-            <span class="bgm-icon" aria-hidden="true">🌿</span>
-            <span class="bgm-state" id="medSoundState">켜짐</span>
+          <button class="chip-btn sound-toggle med-sound-btn" id="medSoundBtn" type="button" aria-pressed="false" aria-label="잔잔한 배경음">
+            <span class="sound-ico" id="medSoundIco" aria-hidden="true">🔇</span>
+            <span class="sound-text" id="medSoundState">소리 꺼짐</span>
           </button>
         </div>
         <p class="card-note" data-i18n="med.doneNote">3분도 10분도 같은 마음이에요. 앉았다는 것만으로 충분해요.</p>
@@ -1052,7 +1056,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           </span>
           <div class="guide-body">
             <b data-i18n="welcome.step2Title">1분 호흡 · 명상 / 묵주기도 듣기</b>
-            <p data-i18n="welcome.step2Body">소리와 함께 천천히 마음을 가다듬어요.</p>
+            <p data-i18n="welcome.step2Body">소리는 원할 때만 켜요.</p>
           </div>
         </li>
         <li class="guide-step">
@@ -1061,7 +1065,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           </span>
           <div class="guide-body">
             <b data-i18n="welcome.step3Title">AI 코치 &amp; 하루 루틴·Pi</b>
-            <p data-i18n="welcome.step3Body">짧은 대화를 남기고 스트릭을 이어가요.</p>
+            <p data-i18n="welcome.step3Body">작은 루틴 하나로 스트릭이 이어져요. 기록은 선택이에요.</p>
           </div>
         </li>
       </ol>
@@ -1096,14 +1100,14 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
           <span class="mode-card-ico" aria-hidden="true">🌿</span>
           <span class="mode-card-text">
             <span class="mode-card-title" data-i18n="welcome.mindTitle">모두를 위한 마음 돌봄</span>
-            <span class="mode-card-desc" data-i18n="welcome.mindDesc">감정 체크 · 1분 호흡 명상</span>
+            <span class="mode-card-desc" data-i18n="welcome.mindDesc">마음 돌봄 · 1분 호흡</span>
           </span>
         </button>
         <button class="mode-card" type="button" data-welcome-mode="catholic">
           <span class="mode-card-ico" aria-hidden="true">✝</span>
           <span class="mode-card-text">
             <span class="mode-card-title" data-i18n="welcome.catholicTitle">천주교 신자 · 묵상·묵주기도</span>
-            <span class="mode-card-desc" data-i18n="welcome.catholicDesc">오늘의 말씀 · 묵주기도</span>
+            <span class="mode-card-desc" data-i18n="welcome.catholicDesc">묵주기도 · 오늘의 말씀</span>
           </span>
         </button>
       </div>
@@ -1111,7 +1115,7 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     </div>
 
     <p class="welcome-foot" data-i18n="welcome.switchHint">고른 모드는 홈 위쪽 바에서 언제든 바꿀 수 있어요.</p>
-    <p class="welcome-hint" id="welcomeBgmHint" data-i18n="welcome.bgmHint">홈 배너 위 ♫ 버튼으로 배경음악을 켜고 끌 수 있어요.</p>
+    <p class="welcome-hint" id="welcomeBgmHint" data-i18n="welcome.bgmHint">배경음악은 꺼진 채 시작해요. 홈 배너 ♫ 버튼으로 켤 수 있어요.</p>
   </div>
 </div>
 
@@ -1136,8 +1140,16 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
          chips can never disagree. The breath sheet never shows it — a breathing
          exercise has no words to read — and app.js paints it in renderMinuteVoice. -->
     <div class="minute-voice-row" id="minuteVoiceRow" hidden>
-      <button class="chip-btn minute-voice" id="minuteVoiceBtn" type="button" aria-pressed="true">
-        <span aria-hidden="true">🔊</span> <span data-i18n="minute.voiceOn">음성 켜짐</span>
+      <button class="chip-btn sound-toggle minute-voice" id="minuteVoiceBtn" type="button" aria-pressed="true">
+        <span class="sound-ico" aria-hidden="true">🔊</span> <span class="sound-text" data-i18n="minute.voiceOn">음성 켜짐</span>
+      </button>
+    </div>
+    <!-- The breath sheet's own sound switch (2026-12-22 midpoint feedback):
+         the breathing pad and its soft bell are opt-in, so the session opens
+         silent and its mute stays a large, one-tap pill while the minute runs. -->
+    <div class="minute-voice-row minute-sound-row" id="minuteSoundRow" hidden>
+      <button class="chip-btn sound-toggle minute-sound" id="minuteSoundBtn" type="button" aria-pressed="false" aria-label="소리 꺼짐">
+        <span class="sound-ico" id="minuteSoundIco" aria-hidden="true">🔇</span> <span class="sound-text" id="minuteSoundState">소리 꺼짐</span>
       </button>
     </div>
     <div class="sheet-actions">
