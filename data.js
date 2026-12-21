@@ -211,6 +211,10 @@
     // or meditation that starts. The label always names the next tap.
     "bgm.turnOff": { ko: "배경음악 끄기", en: "Turn background music off", zh: "关闭背景音乐", vi: "Tắt nhạc nền", ja: "BGMをオフにする" },
     "bgm.turnOn": { ko: "배경음악 켜기", en: "Turn background music on", zh: "开启背景音乐", vi: "Bật nhạc nền", ja: "BGMをオンにする" },
+    // The home plate's button while the music is off (its default): the pill is
+    // the way in, so it wears the words of the tap itself — short enough to sit
+    // on one line in every language, beside the note its icon draws.
+    "bgm.play": { ko: "음악 켜기", en: "Play Music", zh: "播放音乐", vi: "Phát nhạc", ja: "音楽を再生" },
     "bgm.toastOn": { ko: "배경음악 켜짐", en: "Background music on", zh: "背景音乐已开启", vi: "Đã bật nhạc nền", ja: "BGMをオンにしました" },
     "bgm.toastOff": { ko: "배경음악 꺼짐", en: "Background music off", zh: "背景音乐已关闭", vi: "Đã tắt nhạc nền", ja: "BGMをオフにしました" },
     // The home plate's note names the song it is playing — 므나 님's credit, in

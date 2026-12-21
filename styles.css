@@ -512,34 +512,44 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset;
 }
 
-/* The app's background music lives on the home plate now: a small frosted
-   glass note in the top-right corner of the photograph. It left the header
-   after a signed-in phone showed the row of pills (안내 · ♪ · KR · @handle)
-   squeezing the brand name into "SoulS…"; the note is still one tap away at the
-   top of Home, and every other screen it matters on — the rosary, the 1-minute
-   prayer, a meditation — is a room the piano steps out of anyway.
-   It must read on a bright sky as clearly as on the dark evening plate, so the
-   lit state is a near-opaque cream pearl with a deep violet note and its own
-   shadow, and the off state is a dimmed dark glass with the strike drawn. */
+/* The app's background music lives on the home plate now: a pill in the
+   top-right corner of the photograph. It left the header after a signed-in
+   phone showed the row of pills (안내 · ♪ · KR · @handle) squeezing the brand
+   name into "SoulS…"; the note is still one tap away at the top of Home, and
+   every other screen it matters on — the rosary, the 1-minute prayer, a
+   meditation — is a room the piano steps out of anyway.
+   Off is the way in (music is opt-in, so this is the first look): the pill
+   wears the same satin violet, top light, bottom shade and thin champagne rim
+   as the chosen mode pill (.mode-opt.is-active), white note and white words
+   on deep purple, so it lifts off the forest photograph as a button. Playing,
+   it turns to a lit cream pearl with a deep violet note and the selected
+   track's credit, crisp on a bright sky as on the evening plate. */
 .bgm-toggle {
   flex: 0 0 auto;
   max-width: 100%;
-  height: 24px;
+  height: 26px;
   display: inline-flex; align-items: center; justify-content: center;
   gap: 5px;
-  padding: 0 10px 0 6px;
+  padding: 0 11px 0 7px;
   border-radius: 999px;
   color: #4c2d8f;
-  font-size: 10px; font-weight: 700; letter-spacing: -.005em; line-height: 1.3;
+  font-size: 10.5px; font-weight: 800; letter-spacing: -.005em; line-height: 1.3;
   white-space: nowrap;
   background: rgba(255, 253, 248, .94);
   border: 1px solid rgba(255, 255, 255, .95);
   -webkit-backdrop-filter: blur(10px) saturate(150%);
   backdrop-filter: blur(10px) saturate(150%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 5px 14px -6px rgba(38, 24, 62, .55);
-  transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .9) inset,
+    0 0 0 1px rgba(111, 77, 174, .18),
+    0 5px 14px -6px rgba(38, 24, 62, .55);
+  transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .bgm-toggle:active { transform: scale(.96); }
+/* Off: the words of the tap itself (음악 켜기 · Play Music …) take the place
+   of the credit window. They are hidden while the music plays, so the pill
+   never grows to carry both. */
+.bgm-toggle .bgm-cta { display: none; }
 /* The credit's window: one small, fixed width in every language, so the tag
    never grows into the photograph's middle and never changes size as the
    playlist moves. Resting, the line is clipped there with an ellipsis. */
@@ -591,22 +601,25 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   fill: none; stroke: currentColor; stroke-width: 2.1;
   stroke-linecap: round; stroke-linejoin: round;
 }
-/* The strike: drawn only once the music is off, so the two states differ at a
-   glance and not only in colour. */
-.bgm-toggle .bgm-slash { opacity: 0; stroke-width: 2.6; transition: opacity .18s ease; }
-/* Off: the pearl turns to dark glass and the note is struck through in gold.
-   The two states must be readable on a photograph, so the mark that says
-   "off" is a colour the white note cannot hide behind. */
+/* Off: the pearl turns to the app's satin violet — the same gradient, top
+   line, bottom shade and hairline champagne rim as .mode-opt.is-active — and
+   the white note and words sit crisp on it. The credit window steps aside for
+   the CTA so the pill keeps the compact width of a tap target, not a label. */
 .bgm-toggle[aria-pressed="false"] {
-  color: #ffffff;
-  background: rgba(28, 20, 48, .6);
-  border-color: rgba(255, 255, 255, .38);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .16) inset, 0 4px 12px -6px rgba(16, 8, 34, .7);
+  color: #fdfbff;
+  background: var(--satin-violet);
+  border-color: transparent;
+  text-shadow: 0 1px 1px rgba(20, 12, 38, .38);
+  box-shadow:
+    0 1px 0 var(--satin-violet-line) inset,
+    0 -1px 0 rgba(20, 12, 38, .42) inset,
+    0 0 0 1px rgba(176, 136, 68, .34),
+    0 12px 20px -14px rgba(41, 22, 66, .98);
 }
-.bgm-toggle[aria-pressed="false"] .bgm-note { opacity: .9; }
-.bgm-toggle[aria-pressed="false"] .bgm-slash { opacity: 1; stroke: #f6cf8a; }
+.bgm-toggle[aria-pressed="false"] .bgm-cta { display: block; }
+.bgm-toggle[aria-pressed="false"] .bgm-marquee { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .bgm-toggle, .bgm-toggle .bgm-slash { transition: none; }
+  .bgm-toggle { transition: none; }
   .bgm-toggle .bgm-track { animation: none !important; }
 }
 

@@ -2324,9 +2324,11 @@
   function renderBgm() {
     var on = bgmOn();
     // The label names the next tap; the credit names what the tap starts, so a
-    // screen reader hears both. renderMusic() paints the BGM 듣기 screen from
-    // the same state, in every language and on every change.
-    var label = t(on ? "bgm.turnOff" : "bgm.turnOn") + " · " + bgmCredit();
+    // screen reader hears both. Off, the words match the pill's visible CTA
+    // (bgm.play); on, the pill shows the credit and the label offers the stop.
+    // renderMusic() paints the BGM 듣기 screen from the same state, in every
+    // language and on every change.
+    var label = t(on ? "bgm.turnOff" : "bgm.play") + " · " + bgmCredit();
     if (el.bgmToggle) {
       el.bgmToggle.setAttribute("aria-pressed", on ? "true" : "false");
       el.bgmToggle.setAttribute("aria-label", label);

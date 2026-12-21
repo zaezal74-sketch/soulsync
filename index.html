@@ -120,21 +120,26 @@ window.__SS_PI_INJECTED = !!(window.Pi && window.Pi.authenticate);
     <section class="view is-active" id="view-home" data-view="home" aria-label="Home">
       <div class="hero">
         <!-- The app's background music: 므나 님's song, playing in full. It moved
-             from a bare 34px note into a small frosted tag in the photograph's
-             top-right corner, so the home plate itself carries the credit —
-             ♫ 새로운 곳으로의 탈출 by 므나 — without a new bar or a new row
-             under the greeting. Lit while the music plays and struck through
-             when it is off; the label says what the next tap does, and
-             renderBgm() paints aria-pressed from state.bgmEnabled so a reader
-             who turned it off once is never surprised by it again. -->
+             from a bare 34px note into a pill in the photograph's top-right
+             corner, so the home plate itself carries the credit —
+             새로운 곳으로의 탈출 by 므나 — without a new bar or a new row under
+             the greeting. Off (the default, since music is opt-in) it is the
+             way in: the same satin violet as the chosen mode pill, with the
+             white note and 음악 켜기. Playing, it turns to a lit cream pearl
+             and shows the selected track's credit; renderBgm() paints
+             aria-pressed from state.bgmEnabled, so the words and the look
+             always agree with the music. -->
         <button class="bgm-toggle" id="bgmToggle" type="button" aria-pressed="true"
                 data-i18n-aria="bgm.turnOff" aria-label="배경음악 끄기" title="배경음악 끄기">
           <svg class="bgm-note" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9.4 16.8V6.2l8.2-1.7v10.4" />
             <ellipse cx="7.4" cy="17.2" rx="2.5" ry="2.1" transform="rotate(-18 7.4 17.2)" />
             <ellipse cx="15.6" cy="15.4" rx="2.5" ry="2.1" transform="rotate(-18 15.6 15.4)" />
-            <line class="bgm-slash" x1="4.6" y1="19.6" x2="19.4" y2="4.4" />
           </svg>
+          <!-- Off: the invitation. The words name the tap and are swapped in
+               the five languages by data-i18n; the stylesheet shows this line
+               and hides the credit window while aria-pressed is false. -->
+          <span class="bgm-cta" id="bgmCta" data-i18n="bgm.play">음악 켜기</span>
           <!-- The credit lives in a little window of its own: the same line
                twice, a breath apart, so the copy sliding out on the left is
                followed by the one coming in on the right. The window is
