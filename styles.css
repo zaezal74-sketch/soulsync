@@ -3399,6 +3399,16 @@ body[data-mode="mind"][data-hero="evening"] { --hero-photo: url("assets/hero-min
   animation: fade .18s ease both;
 }
 .welcome-overlay[hidden] { display: none; }
+/* When the glass shows a narrower strip than the layout box (a zoomed,
+   text-scaled or overflow-widened phone), app.js stamps .welcome-cap and
+   hands over the visible width (--welcome-vvw) and its left offset
+   (--welcome-vvx). The sheet then starts at the visible strip's left gutter
+   instead of the middle of the wider box, and .welcome-panel caps its own
+   width to the strip, so no line can end up past the right edge. */
+.welcome-overlay.welcome-cap {
+  justify-content: flex-start;
+  padding-left: calc(14px + var(--welcome-vvx, 0px));
+}
 /* While the welcome is up, the page behind it stays put. */
 body.welcome-open { overflow: hidden; }
 body.login-open { overflow: hidden; }
@@ -3522,12 +3532,21 @@ body.login-open { overflow: hidden; }
   position: relative;
   width: 100%;
   max-width: 402px;
+  /* The sheet never grows past the glass either: on a zoomed or scaled phone
+     the layout box can be wider than the strip actually on screen, and the
+     reader's screenshot showed the right column (the second card, +10 SP, the
+     closing line) cut off at the edge. app.js writes the visible viewport's
+     width into --welcome-vvw whenever it is narrower than the layout box;
+     100vw is the same answer in an ordinary window. */
+  max-width: min(402px, calc(var(--welcome-vvw, 100vw) - 28px));
+  min-width: 0;
   /* svh is the viewport with the browser's own bars showing, which is the
      height the reader can always count on; dvh (and the vh fallback) stay for
      engines without it. */
   max-height: calc(100vh - 16px);
   max-height: calc(100dvh - 16px);
   max-height: calc(100svh - 16px);
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -3829,6 +3848,7 @@ body.login-open { overflow: hidden; }
   grid-template-columns: 1fr 1fr;
   gap: 9px;
   margin-top: 5px;
+  min-width: 0;
 }
 /* No square any more: the pair only needs the room its icon, its name and two
    lines of description take, so a phone shows them as two low, wide-ish cards
@@ -3840,28 +3860,36 @@ body.login-open { overflow: hidden; }
   justify-content: center;
   min-width: 0;
   min-height: 96px;
-  padding: 4px 7px;
+  padding: 5px 5px;
   text-align: center;
   color: var(--ink);
   background: var(--card-face);
-  border: 1px solid rgba(255, 255, 255, .96);
+  /* A mode card is a choice, so its edge is drawn and not hinted (2026-12-22,
+     the reader circled both cards and asked for the border darker): a solid
+     2px violet line (1.5px lands as a plain 1px hairline in Chromium, which
+     floors border widths), a soft violet halo outside it and a lifted shadow,
+     so the pair reads as two buttons on the sheet rather than two pale
+     patches. */
+  border: 2px solid var(--violet);
   border-radius: 16px;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, .99) inset,
-    0 0 0 1px rgba(72, 46, 116, .10),
-    0 14px 26px -24px rgba(30, 18, 52, .9);
+    0 0 0 3px rgba(100, 68, 159, .12),
+    0 10px 20px -14px rgba(46, 28, 82, .55);
   transition: transform .16s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .mode-card:active { transform: scale(.985); }
 /* Only when the panel was opened from ? does the card that is already in use
-   take a ring: a first visit has no preference to show. */
+   take a ring: a first visit has no preference to show. Its line deepens to
+   --violet-strong and the champagne ring sits just outside it, so the one in
+   use still stands apart from its plain-bordered twin. */
 .mode-card.is-current {
-  border-color: color-mix(in srgb, var(--violet) 30%, transparent);
+  border-color: var(--violet-strong);
   box-shadow:
-    0 0 0 1.5px rgba(176, 136, 68, .45),
-    0 0 0 4px rgba(100, 68, 159, .10),
+    0 0 0 1.5px rgba(176, 136, 68, .55),
+    0 0 0 4px rgba(100, 68, 159, .14),
     0 1px 0 rgba(255, 255, 255, .99) inset,
-    0 12px 24px -22px rgba(34, 20, 56, .8);
+    0 12px 24px -18px rgba(34, 20, 56, .75);
 }
 .mode-card-ico {
   width: 26px; height: 26px;
@@ -3881,7 +3909,7 @@ body.login-open { overflow: hidden; }
   /* Two lines of room for every card, so a one-line name still puts its
      description on the same line as a two-line name's. */
   min-height: 2.5em;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -.01em;
@@ -3899,7 +3927,7 @@ body.login-open { overflow: hidden; }
   margin-top: 1px;
   /* Two lines of room again, so the two cards' descriptions sit level. */
   min-height: 2.6em;
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.3;
   color: var(--muted);
   word-break: keep-all;
@@ -3921,11 +3949,12 @@ body.login-open { overflow: hidden; }
 }
 .welcome-tap {
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .01em;
   color: var(--violet);
   text-align: center;
+  text-wrap: balance;
 }
 .welcome-foot {
   margin-top: 7px;
@@ -3987,13 +4016,21 @@ body.login-open { overflow: hidden; }
   /* A desktop window has room to spare, so the sheet goes back to the middle
      of the screen where a wide window expects a dialog. */
   .welcome-overlay { align-items: center; }
-  .welcome-panel { max-width: 560px; padding: 24px 24px 18px; }
+  .welcome-panel { max-width: min(560px, calc(var(--welcome-vvw, 100vw) - 28px)); padding: 24px 24px 18px; }
   .mode-cards { gap: 10px; max-width: 420px; margin: 10px auto 0; }
   .mode-card { padding: 12px; }
   .mode-card-ico { width: 36px; height: 36px; font-size: 19px; }
-  .mode-card-title { font-size: 14px; }
-  .mode-card-desc { font-size: 11px; }
+  .mode-card-title { font-size: 15px; }
+  .mode-card-desc { font-size: 12.5px; }
   .guide-steps { gap: 10px; }
+}
+
+/* A narrow phone (320–340px): the two cards keep their one-step-larger type
+   but give back a little inner and gap room, so the longer names still break
+   between words instead of running past the card edge. */
+@media (max-width: 340px) {
+  .mode-cards { gap: 7px; }
+  .mode-card { padding: 5px 3px; }
 }
 
 /* A short window (a phone lying on its side) scrolls the panel rather than

@@ -5643,12 +5643,38 @@
     }
   }
 
+  // The sheet can only be as wide as what the glass actually shows. On a
+  // phone whose browser is zoomed, text-scaled or laid out wider than its
+  // screen (the 2026-12-22 screenshot: the right column of the cards and
+  // +10 SP were cut at the edge), the overlay still spans the layout box
+  // while the reader sees a narrower strip. The visible width goes into
+  // --welcome-vvw and the stylesheet caps the panel to it minus its gutters.
+  function syncWelcomeViewport() {
+    if (!el.welcomeOverlay) return;
+    var vv = window.visualViewport;
+    var visible = vv && vv.width ? Math.round(vv.width) : 0;
+    var layout = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0;
+    if (visible && layout && visible < layout - 1) {
+      var off = vv && typeof vv.offsetLeft === "number" ? Math.round(vv.offsetLeft) : 0;
+      el.welcomeOverlay.style.setProperty("--welcome-vvw", visible + "px");
+      el.welcomeOverlay.style.setProperty("--welcome-vvx", off + "px");
+      el.welcomeOverlay.classList.add("welcome-cap");
+    } else {
+      try {
+        el.welcomeOverlay.style.removeProperty("--welcome-vvw");
+        el.welcomeOverlay.style.removeProperty("--welcome-vvx");
+      } catch (err) { /* ignore */ }
+      el.welcomeOverlay.classList.remove("welcome-cap");
+    }
+  }
+
   function openWelcome(opts) {
     if (!el.welcomeOverlay) return;
     welcome.open = true;
     welcome.mark = !!(opts && opts.mark);
     el.welcomeOverlay.hidden = false;
     document.body.classList.add("welcome-open");
+    syncWelcomeViewport();
     renderWelcome();
     // Focus the panel itself, not a card: a card that takes focus also takes
     // the violet focus ring, and on a first visit that reads as "already
@@ -5814,6 +5840,12 @@
       el.welcomeOverlay.addEventListener("click", function (e) {
         if (e.target === el.welcomeOverlay) closeWelcome();
       });
+      // A pinch, a rotation or a font-scale change alters what the glass
+      // shows while the sheet is up: keep the width cap in step with it.
+      window.addEventListener("resize", syncWelcomeViewport);
+      if (window.visualViewport && window.visualViewport.addEventListener) {
+        window.visualViewport.addEventListener("resize", syncWelcomeViewport);
+      }
     }
     if (el.welcomeCards) {
       el.welcomeCards.addEventListener("click", function (e) {
