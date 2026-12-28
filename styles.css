@@ -2675,7 +2675,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 #view-music.is-active {
   display: flex;
   flex-direction: column;
-  /* Four rows of playlist fill the screen, so the column starts at the top and
+  /* Five rows of playlist fill the screen, so the column starts at the top and
      scrolls if a small phone needs it: a centred column that overflows would
      have its crown clipped, which is worse than a card that begins a little
      high. */

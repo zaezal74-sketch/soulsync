@@ -2080,13 +2080,14 @@
   }
 
   /* ------------------------------------------------- app background music */
-  // Four songs 므나 님 allowed SoulSync to use, on one playlist. '새로운 곳으로의
+  // Five songs 므나 님 allowed SoulSync to use, on one playlist. '새로운 곳으로의
   // 탈출'(Without Lead Vocal) starts at 2.0s of the recording — the soft pedal
   // swell before the first note is trimmed away — so its file is 3:06 long and
-  // begins on the music. The other three arrived whole and untouched from their
-  // first note to their last: '호숫가의 물결 처럼' (2:59), '고요한 물' (2:59) and
-  // 'Dawn in the clearing' (just under 3:00). One runs into the next — 1 → 2 →
-  // 3 → 4 — and after the last the first comes round again. They play under every screen a
+  // begins on the music. The other four arrived whole and untouched from their
+  // first note to their last: '호숫가의 물결 처럼' (2:59), '고요한 물' (2:59),
+  // 'Dawn in the clearing' (just under 3:00) and '겨울과 나' (3:47, mastered
+  // to the playlist's -16.4 LUFS). One runs into the next — 1 → 2 → 3 → 4 → 5
+  // — and after the last the first comes round again. They play under every screen a
   // reader browses and never under a prayer: the moment a recording, the device
   // voice, the cathedral organ or the meditation pad sounds — or a rosary,
   // 1-minute prayer or 마음 명상 is under way even with its own sound switched
@@ -2096,7 +2097,8 @@
     { id: "escape", src: "audio/bgm-escape-by-euna.mp3", dur: 186, titleKey: "music.title" },
     { id: "lake-ripples", src: "audio/bgm-lake-ripples-by-euna.mp3", dur: 179.6, titleKey: "music.title2" },
     { id: "quiet-water", src: "audio/bgm-quiet-water-by-euna.mp3", dur: 179.76, titleKey: "music.title3" },
-    { id: "dawn-clearing", src: "audio/bgm-dawn-clearing-by-euna.mp3", dur: 179.96, titleKey: "music.title4" }
+    { id: "dawn-clearing", src: "audio/bgm-dawn-clearing-by-euna.mp3", dur: 179.96, titleKey: "music.title4" },
+    { id: "winter-and-i", src: "audio/bgm-winter-and-i-by-euna.mp3", dur: 226.8, titleKey: "music.title5" }
   ];
   // Two levels, one element. Under the app it is a quiet bed (0.45 of a file
   // mastered at -17.2 LUFS, about -24 LUFS on the phone) — audible but never

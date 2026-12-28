@@ -221,9 +221,9 @@
     // the same one line as the ♫ so the photograph stays uncluttered. Her name
     // stays in Latin letters outside Korean, as on her channel 'Muna's Music'.
     "hero.bgmCredit": { ko: "{title} by 므나", en: "{title} by Muna", zh: "{title} by Muna", vi: "{title} by Muna", ja: "{title} by Muna" },
-    // The BGM 듣기 screen: four songs 므나 님 allowed the app, one playlist. The
-    // card names the track now playing; the list holds all four, numbered.
-    "music.eyebrow": { ko: "배경음악 · 네 곡", en: "Background music · four songs", zh: "背景音乐 · 四首", vi: "Nhạc nền · bốn bài", ja: "BGM・4曲" },
+    // The BGM 듣기 screen: five songs 므나 님 allowed the app, one playlist. The
+    // card names the track now playing; the list holds all five, numbered.
+    "music.eyebrow": { ko: "배경음악 · 다섯 곡", en: "Background music · five songs", zh: "背景音乐 · 五首", vi: "Nhạc nền · năm bài", ja: "BGM・5曲" },
     "music.listLabel": { ko: "BGM 목록", en: "Playlist", zh: "播放列表", vi: "Danh sách nhạc", ja: "プレイリスト" },
     "music.title": { ko: "새로운 곳으로의 탈출", en: "Escape to Somewhere New", zh: "逃往新的地方", vi: "Trốn đến nơi mới", ja: "新しい場所への脱出" },
     "music.title2": { ko: "호숫가의 물결 처럼", en: "Like Ripples on the Lake", zh: "如湖面的涟漪", vi: "Như gợn sóng hồ", ja: "湖のさざなみのように" },
@@ -231,11 +231,12 @@
     // 므나 님이 붙인 영어 제목 그대로. 한국어 독자에게도 작품의 제목은 그대로
     // 두고, 다른 언어에서는 뜻을 옮겼습니다.
     "music.title4": { ko: "Dawn in the clearing", en: "Dawn in the clearing", zh: "林间空地的黎明", vi: "Bình minh nơi quảng trống", ja: "森の空き地の夜明け" },
+    "music.title5": { ko: "겨울과 나", en: "Winter and I", zh: "冬天与我", vi: "Mùa đông và tôi", ja: "冬と私" },
     "music.by": { ko: "by 므나", en: "by Muna", zh: "by Muna", vi: "by Muna", ja: "by Muna" },
     "music.play": { ko: "BGM 재생", en: "Play the music", zh: "播放音乐", vi: "Phát nhạc", ja: "音楽を再生" },
     "music.pause": { ko: "BGM 일시정지", en: "Pause the music", zh: "暂停音乐", vi: "Tạm dừng nhạc", ja: "音楽を一時停止" },
     "music.seek": { ko: "곡 진행 위치", en: "Song position", zh: "歌曲进度位置", vi: "Vị trí bài hát", ja: "曲の再生位置" },
-    "music.hint": { ko: "네 곡을 차례로 들어요. 한 곡이 끝나면 다음 곡이 이어지고, 기도하거나 명상할 때는 잠시 멈춰요.", en: "Four songs, one after the other — the next follows on its own. It pauses while you pray or meditate.", zh: "四首歌，依次播放——一首结束就接下一首。祈祷或冥想时会暂停。", vi: "Bốn bài nối tiếp nhau — hết bài này sẽ sang bài kia. Nhạc tạm dừng khi bạn cầu nguyện hoặc thiền.", ja: "4曲を続けて。1曲が終わると次の曲へ。祈りや瞑想のあいだは止まります。" },
+    "music.hint": { ko: "다섯 곡을 차례로 들어요. 한 곡이 끝나면 다음 곡이 이어지고, 기도하거나 명상할 때는 잠시 멈춰요.", en: "Five songs, one after the other — the next follows on its own. It pauses while you pray or meditate.", zh: "五首歌，依次播放——一首结束就接下一首。祈祷或冥想时会暂停。", vi: "Năm bài nối tiếp nhau — hết bài này sẽ sang bài kia. Nhạc tạm dừng khi bạn cầu nguyện hoặc thiền.", ja: "5曲を続けて。1曲が終わると次の曲へ。祈りや瞑想のあいだは止まります。" },
     /* The credit under the playlist (2026-12-14): every track here is 므나's own,
        and a fifth of what the app receives goes back into new music. The two
        modes say it in their own words — offerings in the Catholic mode, the
