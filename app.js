@@ -111,8 +111,8 @@
       // track, or the BGM room starts it. That choice outlives the visit.
       bgmEnabled: false,
       // Which song of the playlist was last chosen: 0 '새로운 곳으로의 탈출',
-      // 1 '호숫가의 물결 처럼', 2 '고요한 물', 3 'Dawn in the clearing'.
-      // Its own choice, saved like the switch.
+      // 1 '호숫가의 물결 처럼', 2 '고요한 물', 3 'Dawn in the clearing',
+      // 4 '겨울과 나'. Its own choice, saved like the switch.
       bgmTrack: 0,
       // 소울포인트 (SP): the app's own activity point, never Pi. `balance` is
       // the running total, `todayEarned` the day's slice (kept with the day it
