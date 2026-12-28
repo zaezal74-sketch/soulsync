@@ -2682,10 +2682,14 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   justify-content: flex-start;
   min-height: 100%;
 }
+/* The player card is compact on purpose (2026-12-28, 혀니 님: "이부분을 줄여서
+   리스트 잘보이게"): a small cover, tight air between the lines and a 48px
+   button, so all five songs of the playlist sit above the tab bar at 390×844
+   with no scroll and the credit still reads under them. */
 .music-stage {
   position: relative;
-  margin: 2px 0 10px;
-  padding: 18px 18px 18px;
+  margin: 2px 0 8px;
+  padding: 12px 16px 12px;
   border-radius: var(--radius-lg);
   background: var(--card-face);
   border: 1px solid var(--card-edge);
@@ -2705,30 +2709,30 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 
 .music-art {
   position: relative;
-  width: 140px; height: 140px;
-  margin: 0 auto 14px;
+  width: 92px; height: 92px;
+  margin: 0 auto 8px;
   display: grid; place-items: center;
-  border-radius: 30px;
+  border-radius: 24px;
   background:
     linear-gradient(126deg, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, .45) 100%),
     radial-gradient(122% 122% at 26% 12%, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0) 58%),
     linear-gradient(154deg, #e9dcff 0%, #f6eefb 46%, #fdf1e0 100%);
   box-shadow:
-    0 24px 38px -26px rgba(52, 32, 88, .72),
+    0 16px 26px -20px rgba(52, 32, 88, .72),
     0 0 0 1px rgba(255, 255, 255, .8) inset,
     0 1px 0 rgba(255, 255, 255, .99) inset,
     0 0 0 1px rgba(176, 136, 68, .16);
   overflow: hidden;
 }
 .music-art-ring {
-  position: absolute; inset: 11px;
+  position: absolute; inset: 7px;
   border-radius: 999px;
   border: 1px solid rgba(120, 92, 190, .16);
-  box-shadow: inset 0 0 0 10px rgba(255, 255, 255, .14);
+  box-shadow: inset 0 0 0 7px rgba(255, 255, 255, .14);
 }
 .music-art-halo {
   position: absolute;
-  width: 96px; height: 96px;
+  width: 62px; height: 62px;
   border-radius: 999px;
   background: radial-gradient(circle, rgba(255, 255, 255, .92), rgba(255, 255, 255, 0) 70%);
 }
@@ -2739,7 +2743,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 }
 .music-art-note {
   position: relative;
-  width: 40px; height: 40px;
+  width: 26px; height: 26px;
   fill: none; stroke: #6b4cae; stroke-width: 1.55;
   stroke-linecap: round; stroke-linejoin: round;
 }
@@ -2749,14 +2753,14 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
   text-transform: uppercase; color: var(--muted);
 }
 .music-title {
-  margin: 7px auto 0;
+  margin: 4px auto 0;
   max-width: 300px;
-  font-size: 21px; font-weight: 800; letter-spacing: -.028em; line-height: 1.3;
+  font-size: 20px; font-weight: 800; letter-spacing: -.028em; line-height: 1.28;
   color: var(--ink);
 }
 .music-by {
-  margin-top: 6px;
-  font-size: 12.5px; font-weight: 700; letter-spacing: .04em;
+  margin-top: 3px;
+  font-size: 12px; font-weight: 700; letter-spacing: .04em;
   color: #7a5cc0;
 }
 
@@ -2765,7 +2769,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 .music-bar {
   position: relative;
   height: 18px;
-  margin: 14px 6px 0;
+  margin: 8px 6px 0;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -2793,7 +2797,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 }
 .music-clock {
   display: flex; justify-content: space-between;
-  margin: 4px 6px 0;
+  margin: 2px 6px 0;
   font-size: 11px; font-weight: 600; letter-spacing: .02em;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -2801,8 +2805,8 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 
 .music-play {
   position: relative;
-  width: 56px; height: 56px;
-  margin: 12px auto 0;
+  width: 48px; height: 48px;
+  margin: 8px auto 0;
   display: grid; place-items: center;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .22);
@@ -2828,15 +2832,15 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
 }
 .music-play svg { position: relative; z-index: 1; }
 .music-play:active { transform: scale(.95); }
-.music-ico { width: 26px; height: 26px; fill: #fff; stroke: none; }
+.music-ico { width: 22px; height: 22px; fill: #fff; stroke: none; }
 .music-ico-pause { display: none; }
 .music-play[aria-pressed="true"] .music-ico-play { display: none; }
 .music-play[aria-pressed="true"] .music-ico-pause { display: block; }
 
 .music-hint {
-  margin: 11px auto 0;
+  margin: 7px auto 0;
   max-width: 268px;
-  font-size: 11.5px; font-weight: 600; line-height: 1.55;
+  font-size: 11.5px; font-weight: 600; line-height: 1.5;
   color: var(--muted);
 }
 
@@ -2846,7 +2850,7 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
    only on the row that is really sounding. Nothing here is wider than the
    screen: a title that runs long ellipsizes instead of pushing the row out. */
 .music-list {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   padding: 6px;
   border-radius: var(--radius-lg);
   background: var(--card-face);
@@ -2955,8 +2959,8 @@ body[data-hero="evening"] { --hero-size: 132% auto; --hero-pos: 0% 56%; }
    rule above it, 11.5px ink: readable on a phone, never louder than the songs. */
 .music-credit {
   position: relative;
-  margin: 2px 4px 14px;
-  padding-top: 11px;
+  margin: 2px 4px 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--champagne-line);
   font-size: 11.5px; font-weight: 650; line-height: 1.6;
   color: var(--muted);
