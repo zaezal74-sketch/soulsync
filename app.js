@@ -312,8 +312,10 @@
       if (typeof merged.settings.mindSound !== "boolean") merged.settings.mindSound = base.settings.mindSound;
       // A saved track number that the playlist no longer has (an older save,
       // a broken value) opens on the first song; bgmTrackIndex() guards too.
+      // loadState() runs before BGM_TRACKS is filled, so the last index is
+      // written here: 4 is the fifth song, '겨울과 나' (bgm.test.js keeps it so).
       var trackNo = Math.floor(Number(saved.bgmTrack));
-      merged.bgmTrack = trackNo >= 0 && trackNo <= 3 ? trackNo : 0;
+      merged.bgmTrack = trackNo >= 0 && trackNo <= 4 ? trackNo : 0;
       return merged;
     } catch (err) {
       return base;

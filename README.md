@@ -346,7 +346,7 @@ node tests/verse-check.test.js                                                  
 node tests/journal-go.test.js                                                          # 감사·감정 기록 라벨 → AI 코치 이동·포커스 13개 항목 통과
 node tests/rosary-mysteries.test.js                                                    # 신비 정식 문구·요일 매핑 14개 항목 통과
 node tests/modal-close.test.js                                                         # 모달 × 한 번 탭 닫힘·물결 클래스 미부여 7개 항목 통과
-node tests/bgm.test.js                                                                 # 배경음악 다섯 곡·플레이리스트·자동 다음 곡·홈 태그·두 단계 음량·토글·저장·자동 양보 70개 항목 통과
+node tests/bgm.test.js                                                                 # 배경음악 다섯 곡·플레이리스트·자동 다음 곡·홈 태그·두 단계 음량·토글·저장·자동 양보 71개 항목 통과
 node tests/meditation-audio.test.js                                                    # 명상 소리의 이음새(클릭·튐 없음) 16개 항목 통과
 node tests/soulpoint.test.js                                                           # 소울포인트 규칙·하루 원장·무료 챌린지 보너스·5개 국어·ⓘ 안내창 20개 항목 통과
 node tests/gem-pin-cards.test.js                                                        # 보석 핀 3단계·테마 카드 발급·일련번호·상세·그림·홀더 부스터·5개 국어·이전 저장·봉인 카드의 보석/워터마크 48개 항목 통과
