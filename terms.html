@@ -149,6 +149,26 @@
   .gold-note { background: var(--gold-soft); border: 1px solid #f0e3c8; border-radius: var(--radius-sm); padding: 12px 14px; color: #6b4a17; font-size: 14px; }
   .gold-note b { color: #533806; }
 
+  /* --------------------------------------------- repository address + copy */
+  /* GitHub answers with X-Frame-Options: deny, so a clickable link to it dies
+     inside Pi Browser's frame (net::ERR_BLOCKED_BY_RESPONSE). The address is
+     plain selectable text with a copy button; nothing here navigates away. */
+  .repo-box { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 9px 10px 9px 13px;
+    background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); }
+  .repo-box code { flex: 1 1 auto; min-width: 0; padding: 0; background: none; color: var(--violet-strong);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; word-break: break-all;
+    -webkit-user-select: all; user-select: all; }
+  .copy-btn { flex: 0 0 auto; min-width: 54px; min-height: 34px; padding: 0 13px; border: 1px solid transparent;
+    border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap;
+    color: #fff; background: linear-gradient(150deg, #6e51a9 0%, #4f3a86 60%, #3a2a68 100%);
+    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: background .16s ease, color .16s ease, border-color .16s ease; }
+  .copy-btn:active { transform: translateY(1px); }
+  .copy-btn.is-copied { color: var(--violet-strong); background: #efe7fb; border-color: var(--line); }
+  .copy-btn.is-failed { color: var(--violet-strong); background: #fff; border-color: var(--line); }
+  .repo-help { margin: 0 0 12px; font-size: 12px; line-height: 1.55; }
+
   footer.foot { margin-top: 26px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.8; }
   footer.foot a { color: var(--muted); }
 
@@ -208,7 +228,12 @@
     <section class="card">
       <h2><span class="num">1</span> 서비스와 운영자</h2>
       <p>SoulSync는 하루의 리듬에 맞춘 마음 돌봄과 기도(묵상·묵주기도)를 돕는 앱입니다. 개발자 닉네임은 <b>재잘베니</b>이며, 이 앱은 Pi Next Hackathon(2027년 1월 마감)에 출품하기 위해 만들어졌습니다.</p>
-      <p class="note">앱 소개와 소스: <a href="https://github.com/zaezal74-sketch/soulsync">github.com/zaezal74-sketch/soulsync</a></p>
+      <p class="note">앱 소개와 소스</p>
+      <div class="repo-box">
+        <code>https://github.com/zaezal74-sketch/soulsync</code>
+        <button type="button" class="copy-btn" data-copy="https://github.com/zaezal74-sketch/soulsync" data-label="복사" data-copied="복사됨" data-failed="길게 눌러 복사" aria-live="polite">복사</button>
+      </div>
+      <p class="note repo-help">Pi 브라우저에서는 GitHub이 앱 안에서 열리지 않을 수 있어, 주소를 복사해 외부 브라우저(크롬·사파리 등)에서 열어 주세요.</p>
     </section>
 
     <section class="card">
@@ -286,7 +311,11 @@
     <section class="card">
       <h2><span class="num">12</span> 문의</h2>
       <p>약관에 관한 문의는 개발자 <b>재잘베니</b>에게 앱 저장소의 이슈로 남겨 주세요.</p>
-      <p><a href="https://github.com/zaezal74-sketch/soulsync/issues">github.com/zaezal74-sketch/soulsync/issues</a></p>
+      <div class="repo-box">
+        <code>https://github.com/zaezal74-sketch/soulsync/issues</code>
+        <button type="button" class="copy-btn" data-copy="https://github.com/zaezal74-sketch/soulsync/issues" data-label="복사" data-copied="복사됨" data-failed="길게 눌러 복사" aria-live="polite">복사</button>
+      </div>
+      <p class="note repo-help">Pi 브라우저에서는 GitHub이 앱 안에서 열리지 않을 수 있어, 주소를 복사해 외부 브라우저(크롬·사파리 등)에서 열어 주세요.</p>
     </section>
 
   </div>
@@ -304,7 +333,12 @@
     <section class="card">
       <h2><span class="num">1</span> The service and who runs it</h2>
       <p>SoulSync is a companion for mind care and prayer (reflection and the rosary) in the rhythm of your day. It is made by the developer known as <b>재잘베니</b> (a pen name) and entered in the Pi Next Hackathon, closing January 2027.</p>
-      <p class="note">App description and source: <a href="https://github.com/zaezal74-sketch/soulsync">github.com/zaezal74-sketch/soulsync</a></p>
+      <p class="note">App description and source</p>
+      <div class="repo-box">
+        <code>https://github.com/zaezal74-sketch/soulsync</code>
+        <button type="button" class="copy-btn" data-copy="https://github.com/zaezal74-sketch/soulsync" data-label="Copy" data-copied="Copied" data-failed="Press and hold to copy" aria-live="polite">Copy</button>
+      </div>
+      <p class="note repo-help">GitHub may not open inside Pi Browser. Please copy the address and open it in an external browser.</p>
     </section>
 
     <section class="card">
@@ -382,7 +416,11 @@
     <section class="card">
       <h2><span class="num">12</span> Contact</h2>
       <p>Questions about these terms can be left for the developer <b>재잘베니</b> as an issue on the app's repository.</p>
-      <p><a href="https://github.com/zaezal74-sketch/soulsync/issues">github.com/zaezal74-sketch/soulsync/issues</a></p>
+      <div class="repo-box">
+        <code>https://github.com/zaezal74-sketch/soulsync/issues</code>
+        <button type="button" class="copy-btn" data-copy="https://github.com/zaezal74-sketch/soulsync/issues" data-label="Copy" data-copied="Copied" data-failed="Press and hold to copy" aria-live="polite">Copy</button>
+      </div>
+      <p class="note repo-help">GitHub may not open inside Pi Browser. Please copy the address and open it in an external browser.</p>
     </section>
 
   </div>
@@ -426,6 +464,91 @@
         apply(lang);
         try { window.localStorage.setItem(KEY, lang); } catch (e) { /* ignore */ }
       });
+    }
+  })();
+</script>
+<script>
+  /* Copy buttons next to the repository addresses. The addresses are text on
+     purpose (GitHub refuses to be framed), so this only puts the URL on the
+     clipboard: the async Clipboard API first, an execCommand textarea fallback
+     for WebViews that refuse it, and if both are blocked the address is
+     selected so a long-press copies it. */
+  (function () {
+    "use strict";
+    var RESET_MS = 1800;
+
+    function legacyCopy(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.setAttribute("aria-hidden", "true");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.width = "1px";
+      ta.style.height = "1px";
+      ta.style.padding = "0";
+      ta.style.border = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      var ok = false;
+      try {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        ok = document.execCommand("copy");
+      } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function selectAddress(btn) {
+      var box = btn.parentNode;
+      var code = box && box.querySelector ? box.querySelector("code") : null;
+      if (!code) return;
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(code);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (e) { /* ignore */ }
+    }
+
+    function copyText(text) {
+      return new Promise(function (resolve) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { resolve(true); },
+            function () { resolve(legacyCopy(text)); }
+          );
+          return;
+        }
+        resolve(legacyCopy(text));
+      });
+    }
+
+    var buttons = document.querySelectorAll(".copy-btn[data-copy]");
+    for (var i = 0; i < buttons.length; i++) {
+      (function (btn) {
+        var timer = null;
+        btn.addEventListener("click", function () {
+          var text = btn.getAttribute("data-copy") || "";
+          copyText(text).then(function (ok) {
+            if (timer) clearTimeout(timer);
+            btn.textContent = ok ? btn.getAttribute("data-copied") : btn.getAttribute("data-failed");
+            btn.classList.toggle("is-copied", !!ok);
+            btn.classList.toggle("is-failed", !ok);
+            if (!ok) selectAddress(btn);
+            timer = setTimeout(function () {
+              btn.textContent = btn.getAttribute("data-label");
+              btn.classList.remove("is-copied");
+              btn.classList.remove("is-failed");
+              timer = null;
+            }, RESET_MS);
+          });
+        });
+      })(buttons[i]);
     }
   })();
 </script>
